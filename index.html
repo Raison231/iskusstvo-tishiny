@@ -1336,6 +1336,21 @@ html.light #ai22{filter:invert(1) hue-rotate(180deg)}
 <meta name="apple-mobile-web-app-title" content="Искусство тишины">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>/*V23CSS*/
+button.main:disabled,button.main[disabled]{background:rgba(255,255,255,.07)!important;color:rgba(236,230,218,.72)!important;border:1px dashed rgba(255,255,255,.28)!important;box-shadow:none!important;opacity:1!important;text-shadow:none!important}
+.fh23{text-align:center;font:500 13.5px/1.45 var(--ui);color:rgba(236,230,218,.7);margin:10px auto 0;max-width:320px}.fh23 button{all:unset;cursor:pointer;color:#9be7ff;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+#fab .fold23{display:none}
+.tabs button{flex:0 0 auto;padding-left:14px;padding-right:14px;overflow:visible}
+.n7c.imp11{padding-bottom:22px}.n7c.imp11 .n11-pin{bottom:6px}
+#menuS .cont{background:linear-gradient(135deg,rgba(18,40,66,.94),rgba(20,26,52,.94))!important}#menuS .cont i,#menuS .cont small{opacity:1}
+#rp23{position:fixed;left:0;top:0;height:3px;width:0;z-index:6;background:linear-gradient(90deg,#9be7ff,#7aa2ff,#f0c977);pointer-events:none;opacity:0;transition:opacity .3s}#rp23.on{opacity:.9}
+@media (max-width:760px){
+#fab{transition:transform .3s,opacity .3s}#fab .fold23{display:grid;order:9;position:relative}
+#fab:not(.open23)>button:not(.fold23){display:none}
+#fab.hid23:not(.open23){transform:translateY(90px);opacity:0;pointer-events:none}
+
+}
+</style>
 </head>
 <body>
 <div id="flash"></div>
@@ -1425,11 +1440,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
-const today=()=>new Date().toISOString().slice(0,10);
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const today=()=>dayKey(new Date());
 const pick=(arr,seed)=>arr[hash(seed)%arr.length];
 const isNight=()=>{const h=new Date().getHours();return h>=21||h<5};
 
 /* ================= СОСТОЯНИЕ ================= */
+const VER23='23',VERN23='Чистый путь';
 const KEY='iit-quest-v2';
 const DL=(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 const fresh=()=>({v:2,name:'',loc:-1,path:'',stage:'intro',done:[],sil:0,bal:0,journal:[],intu:[],tasks:[],inv:{},cd:{},rooms:[],meanings:[],masks:[],npc:{},quests:[],links:[],unlocked:[],ach:[],flags:[],endings:[],pos:'',cur:1,flights:0,crafted:0,reveal:false,freeFlight:0,lastDay:'',seenRooms:[],mirrorA:'',sound:false});
@@ -1659,7 +1675,7 @@ const SIGNS=['Сегодня сверни туда, куда обычно не �
 /* ================= ДОСТИЖЕНИЯ ================= */
 const ACH=[['first','Первый шаг','пройдена первая глава',()=>S.done.length>=1],['five','Половина слоя','пройдено 5 глав',()=>S.done.length>=5],['layer','Слой I','все 10 глав',()=>S.done.length>=10],['lift','Пассажир лифта','первый перелёт',()=>S.flights>=1],['rooms3','Исследователь','3 тайные комнаты',()=>visitedCount()>=3],['rooms7','Картограф','7 тайных комнат',()=>visitedCount()>=7],['masks','Без масок','сняты все 7 масок',()=>S.masks.length>=7],['mean10','Двойное дно','найдено 10 скрытых смыслов',()=>S.meanings.length>=10],['craft','Алхимик','соединены два артефакта',()=>S.crafted>=1],['npc5','Проводник','разговор с 5 персонажами',()=>Object.keys(S.npc).length>=5],['quest3','В реальности','3 задания сделаны в жизни',()=>S.quests.filter(q=>q.d).length>=3],['love','Суп, который не остывает','сказал бабушке «люблю»',()=>S.flags.includes('love')],['swap','По ту сторону стекла','поменялся местами с отражением',()=>S.flags.includes('swap')],['night','Ночной смотритель','был в обсерватории ночью',()=>S.flags.includes('night')],['source','Пустой центр','долетел до источника',()=>S.flags.includes('source')],['mid','Узнал себя','концовка «Середина»',()=>S.endings.includes('mid')],['secret','Кто центр всего','тайная концовка',()=>S.endings.includes('secret')],['sil100','Полная тишина','тишина 100',()=>S.sil>=100]];
 function checkAch(){ACH.forEach(([id,n,d,f])=>{if(!S.ach.includes(id)&&f()){S.ach.push(id);toast(`🏅 Печать: <b>${n}</b>`)}});
-Object.keys(ROOMS).forEach(id=>{if(id!=='door'&&!S.seenRooms.includes(id)&&roomOpen(id)&&S.stage!=='intro'&&S.path){S.seenRooms.push(id);toast(`${(ROOMS[id]||ROOM0).e} Открылась комната: <b>${(ROOMS[id]||ROOM0).n}</b>`)}});
+{const nr=Object.keys(ROOMS).filter(id=>id!=='door'&&!S.seenRooms.includes(id)&&roomOpen(id)&&S.stage!=='intro'&&S.path);nr.forEach(id=>S.seenRooms.push(id));const rn=id=>(ROOMS[id]||ROOM0).n;if(nr.length>2)toast(`🗝️ На карте новые комнаты: ${nr.length}. Среди них <b>${rn(nr[0])}</b> и <b>${rn(nr[1])}</b>`);else nr.forEach(id=>toast(`${(ROOMS[id]||ROOM0).e} Открылась комната: <b>${rn(id)}</b>`))}
 if(!S.seenRooms.includes('door')&&ROOMS.door.cond()){S.seenRooms.push('door');toast('🚪 Где-то на краю карты открылась дверь…')}
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -2260,7 +2276,7 @@ function eatFruit(){if(st('fruit')<1)return;addStack('fruit',-1);addSil(8,'пл�
 
 /* ---------- иллюстрации ---------- */
 const poly=(cx,cy,r,n,o)=>[...Array(n)].map((_,i)=>{const a=o+i/n*6.283-1.5708;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*.8*Math.sin(a)).toFixed(1)}`}).join(' ');
-function genHero(seed,col){const h=hash('h'+seed),k=h%4,sides=3+(h>>3)%6,dots=dr9(h%97+1);let g='';
+function genHero(seed,col){const h=hash('h'+seed),k=h%4,sides=3+(h>>>3)%6,dots=dr9(h%97+1);let g='';
 if(k===0){for(let i=0;i<4;i++){const r=24+i*18;g+=`<g>${ROT(150,90,(18+i*7)+'s',i%2)}<polygon points="${poly(150,90,r,sides,i*.3)}" fill="none" stroke="${col}" stroke-opacity="${(.9-i*.18).toFixed(2)}" stroke-width="${(2-i*.3).toFixed(1)}"/></g>`}g+=`<g>${ROT(150,90,'40s',1)}<polygon points="${poly(150,90,92,sides*2,0)}" fill="none" stroke="#b49cf5" stroke-opacity=".25" stroke-dasharray="3 6"/></g>`}
 else if(k===1){for(let i=0;i<64;i++){const r=5.2*Math.sqrt(i+1)*1.55,a=i*2.39996+h;g+=`<circle cx="${(150+r*Math.cos(a)).toFixed(1)}" cy="${(90+r*.62*Math.sin(a)).toFixed(1)}" r="${(1.5+i*.04).toFixed(1)}" fill="${i%dots===0?'#fff6df':col}" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="9s" begin="${(i*.12).toFixed(2)}s" repeatCount="indefinite"/></circle>`}}
 else if(k===2){for(let i=0;i<5;i++){const amp=10+i*6,fr=1+i*.5;let d='M0 90';for(let x=0;x<=300;x+=10)d+=` L${x} ${(90+amp*Math.sin(x/300*6.283*fr+i)).toFixed(1)}`;g+=`<path d="${d}" fill="none" stroke="${i%2?'#b49cf5':col}" stroke-opacity="${(.8-i*.12).toFixed(2)}" stroke-dasharray="6 6">${A('stroke-dashoffset','0;-24',(2+i*.5)+'s')}</path>`}}
@@ -2762,7 +2778,7 @@ function eventTrail(e){const t=nearestTarget();if(t.rm&&rnd()<.5)addMission({t:`
 function dailyMissionCheck(){if(!S.flags.includes('dm'+today())){flag('dm'+today());missionCheck()}}
 /* ---------- ежедневный дар ---------- */
 const DAILY=[['+15 тишины',()=>addSil(15)],['2 свитка',()=>addStack('scroll',2)],['семя и плод',()=>{addStack('seed');addStack('fruit')}],['снаряжение (резонансное+)',()=>dropGear(30)],['золотой ключ',()=>addStack('key')],['3 эссенции и осколок',()=>{addStack('ess',3);addStack('shard')}],['сакральный шанс + мини-книга',()=>{dropGear(70);addStack('minibook')}]];
-function dailyCheck(){const d=today();if(S.daily.last===d)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const streak=S.daily.last===y?S.daily.streak%7+1:1;openDaily(streak)}
+function dailyCheck(){const d=today();if(S.daily.last===d)return;const yd=new Date();yd.setDate(yd.getDate()-1);const y=dayKey(yd);const streak=S.daily.last===y?S.daily.streak%7+1:1;openDaily(streak)}
 function openDaily(streak){const sh=sheet(`<span class="pill">Ежедневный дар · серия ${streak}/7</span><h3>Ты вернулся — и это уже практика</h3><p class="mute" style="font-size:14px;margin:0">Каждый день подряд дар растёт. Пропустишь день — серия начнётся заново.</p><div class="days">${DAILY.map((r,i)=>`<div class="day ${i+1<streak?'got':i+1===streak?'now':''}"><small>День ${i+1}</small><b>${['🤫','📜','🍎','💠','🗝️','✦','🌟'][i]}</b><span>${r[0]}</span></div>`).join('')}</div><div class="say"><div class="who">Цель дня</div>Пройди сегодня любую главу — +120 опыта.</div><div class="row c"><button class="main" data-claim>Забрать дар</button></div>`);
 sh.querySelector('[data-claim]').onclick=()=>{S.daily={last:today(),streak};save();DAILY[streak-1][1]();addMission({t:'Цель дня: пройди одну главу',d:'Ежедневная практика.',tg:'daily',rw:{xp:120},src:'daily'});S.flags=S.flags.filter(f=>!f.startsWith('dm'));save();closeSheet();toast(`🎁 Дар дня ${streak}: ${DAILY[streak-1][0]}`)}}
 /* ---------- кодекс (из Notion) ---------- */
@@ -2967,9 +2983,9 @@ function wireSub(p,view,back){p.querySelectorAll('[data-back]').forEach(b=>b.onc
 /* ---------- главное меню ---------- */
 function showMenu(){show('menuS');renderMenu()}
 function renderMenu(){const has_=S.arch&&S.path;const slots=[1,2,3,4].some(i=>slotMeta(i));const m=$('#menuUi');const A_=ARCH[S.arch];
-m.innerHTML=`<div class="logo"><span class="kick">квест погружения к источнику</span><h1>ИСКУССТВО<br>ТИШИНЫ</h1><span class="ver">v5 · Пробуждение</span></div>
+m.innerHTML=`<div class="logo"><span class="kick">квест погружения к источнику</span><h1>ИСКУССТВО<br>ТИШИНЫ</h1><span class="ver">v${VER23} · ${VERN23}</span></div>
 ${has_?`<button class="cont" data-m="cont"><span class="ca">${avatarSvg(44,false)}</span><span><small>Продолжить</small><b>${esc(S.name)} · ${A_?A_.n:''} · ур. ${S.lvl}</b><i>${mainDone()}/108 глав · ${fmtT(S.playMs)} · ${nodeName(S.pos||'c1')}</i></span><span class="go">▶</span></button>`:''}
-<div class="mm">${[['new','Новая игра'],['load','Загрузить'],['set','Настройки'],['how','Как играть'],['about','Об авторе']].map(([k,n])=>`<button data-m="${k}" ${k==='load'&&!slots?'disabled':''}>${n}</button>`).join('')}</div><div id="menuSub"></div><p class="mfoot">Миги · «Искусство тишины» · сохранение в этом браузере</p>`;
+<div class="mm">${[['new','Новая игра'],['load','Загрузить'],['set','Настройки'],['how','Как играть'],['about','Об авторе']].map(([k,n])=>`<button data-m="${k}" ${k==='load'&&!slots?'disabled':''}>${n}</button>`).join('')}</div><div id="menuSub"></div><p class="mfoot">Макс · «Искусство тишины» · сохранение в этом браузере</p>`;
 m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;const sub=$('#menuSub');
 if(k==='cont'){chime(660);enterGame()}
 if(k==='new'){sub.innerHTML=`<div class="glass"><b>Начать путь заново?</b><p class="mute">Текущий прогресс останется только в ячейках сохранений. Печати и концовки сохранятся.</p><div class="row c"><button class="main" data-y>Начать</button><button data-n>Отмена</button></div></div>`;sub.querySelector('[data-n]').onclick=()=>sub.innerHTML='';sub.querySelector('[data-y]').onclick=()=>{const keep={ach:S.ach,endings:S.endings};S=Object.assign(fresh(),keep);norm();norm5();S.v5=1;S.xp=0;S.lvl=1;S.sp=1;save();show('promo');promoStart()}}
@@ -3679,7 +3695,7 @@ RIC.station='M5 18h14M7 18V8l5-4 5 4v10M10 18v-5h4v5M3 21h18';
 ART.station=()=>SV(`<rect x="40" y="40" width="220" height="110" rx="6" fill="none" stroke="#8fd3ff" stroke-opacity=".5"/><path d="M40 60 L150 20 L260 60" fill="none" stroke="#8fd3ff"/><circle cx="150" cy="75" r="16" fill="none" stroke="#ffd98a"><animate attributeName="r" values="14;18;14" dur="4s" repeatCount="indefinite"/></circle><line x1="150" y1="75" x2="150" y2="64" stroke="#ffd98a"/><line x1="150" y1="75" x2="158" y2="78" stroke="#ffd98a"/>${[0,1,2,3].map(i=>`<line x1="${60+i*60}" y1="150" x2="${80+i*60}" y2="170" stroke="#8fd3ff" stroke-opacity=".4"/>`).join('')}`,'Вокзал, где поезда ходят между главами');
 ROOMR.station=(b,art)=>{art.innerHTML=ART.station();const met=S.flags.includes('metMira');const steps=[['Мира',met?'Ты вернулся. Я знала, что вернёшься.':'Ты пришёл. Правда пришёл. Я столько раз писала тебе отсюда — а тут, оказывается, просто вокзал. Часы на стене остановились на 11:11.'],['Мира','Знаешь, почему я застряла? Я всё ждала правильного поезда. А поезда здесь не правильные и не неправильные. Они просто идут.']];
 b.innerHTML=`<p class="narr">Пустой вокзал. Табло мигает номерами глав. На скамейке у часов кто-то сидит — и машет тебе рукой.</p><div class="meet9"><div class="mt-av">${typeof miraAva==='function'?miraAva(90):''}</div><div class="mt-lines" id="mtL"></div></div><div id="mtC"></div>`;let k=0;const L=$('#mtL');
-const next=()=>{if(k<steps.length){const p=document.createElement('div');p.className='l7m';p.textContent=steps[k][1];L.appendChild(p);k++;setTimeout(next,1600)}else{$('#mtC').innerHTML=`<div class="chips c"><button data-c="1">Поехали дальше вместе</button><button data-c="2">Садись в любой — я подожду</button><button data-c="3">А куда хочешь ты?</button></div>`;$$('#mtC [data-c]').forEach(x=>x.onclick=()=>{const c=+x.dataset.c;const ans=['Вместе. Хорошо. Тогда я буду писать чаще — и не только про цели.','Спасибо. Мне не нужно, чтобы ждали. Мне нужно, чтобы кто-то просто был на перроне.','Никто никогда не спрашивал. Я хочу… к Источнику. Но не первой. Давай дойдём вместе.'][c-1];$('#mtC').innerHTML=`<div class="l7m">${ans}</div>`;if(!met){S.flags.push('metMira');const i=unlockCodex();addStack('ess',5);addXP(200,'встреча с Мирой');save();setTimeout(()=>{$('#mtC').insertAdjacentHTML('beforeend',`<div class="ins"><span class="kick">Встреча</span>Мира оставила тебе билет без даты.${i!=null?`<br>📜 «${esc(CODEX[i][0])}»`:''}<br>+5 эссенции · +200 опыта</div>`);checkAch()},800)}})}};setTimeout(next,700)};
+const next=()=>{if(!L||!L.isConnected)return;if(k<steps.length){const p=document.createElement('div');p.className='l7m';p.textContent=steps[k][1];L.appendChild(p);k++;setTimeout(next,1600)}else{$('#mtC').innerHTML=`<div class="chips c"><button data-c="1">Поехали дальше вместе</button><button data-c="2">Садись в любой — я подожду</button><button data-c="3">А куда хочешь ты?</button></div>`;$$('#mtC [data-c]').forEach(x=>x.onclick=()=>{const c=+x.dataset.c;const ans=['Вместе. Хорошо. Тогда я буду писать чаще — и не только про цели.','Спасибо. Мне не нужно, чтобы ждали. Мне нужно, чтобы кто-то просто был на перроне.','Никто никогда не спрашивал. Я хочу… к Источнику. Но не первой. Давай дойдём вместе.'][c-1];$('#mtC').innerHTML=`<div class="l7m">${ans}</div>`;if(!met){S.flags.push('metMira');const i=unlockCodex();addStack('ess',5);addXP(200,'встреча с Мирой');save();setTimeout(()=>{$('#mtC').insertAdjacentHTML('beforeend',`<div class="ins"><span class="kick">Встреча</span>Мира оставила тебе билет без даты.${i!=null?`<br>📜 «${esc(CODEX[i][0])}»`:''}<br>+5 эссенции · +200 опыта</div>`);checkAch()},800)}})}};setTimeout(next,700)};
 ACH.push(['meet','Перрон','встретил Миру на вокзале',()=>S.flags.includes('metMira')]);SEAL.meet=['hidden','Ты нашёл Миру на вокзале между главами. Иногда достаточно просто прийти.'];
 (function(){const _ac=afterChapter;afterChapter=function(n,first){_ac(n,first);if(first&&mainDone()>=21&&!S.flags.includes('stationMsg')){S.flags.push('stationMsg');save();setTimeout(()=>miraSay(['Я нашла место, где мы можем встретиться. Вокзал между главами — он теперь на твоей карте. Придёшь?']),2500)}}})();
 
@@ -5028,6 +5044,19 @@ function go22(k,inst){const B=$('#r8B'),s=$('#sc22-'+k);if(B&&s)B.scrollTo({top:
  if(MODE22==='stream')stream22(tab||'ov')}})();
 
 /*V22END*/</script>
+<script>/*V23START*/
+/* ================= V23 · ЧИСТЫЙ ПУТЬ: чтение без помех на телефоне, понятная кнопка главы, прогресс чтения ================= */
+(function(){const f=$('#fab');if(!f)return;const b=document.createElement('button');b.className='fold23';b.setAttribute('aria-label','Меню героя');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg><i class="badge" hidden></i>';f.appendChild(b);
+const set=o=>{f.classList.toggle('open23',o);b.setAttribute('aria-expanded',o)};b.onclick=e=>{e.stopPropagation();set(!f.classList.contains('open23'))};
+document.addEventListener('click',e=>{if(!f.contains(e.target)||e.target.closest('#fab>button:not(.fold23)'))set(false)});
+const cnt=()=>{let n=0;f.querySelectorAll(':scope>button:not(.fold23) .badge').forEach(x=>{if(!x.hidden)n+=+x.textContent||0});const g=b.querySelector('.badge');g.hidden=!n;g.textContent=n>9?'9+':n};setInterval(cnt,1200);
+const bar=document.createElement('div');bar.id='rp23';document.body.appendChild(bar);
+['chap','room'].forEach(id=>{const s=$('#'+id);if(!s)return;let ly=0;s.addEventListener('scroll',()=>{const y=s.scrollTop;if(Math.abs(y-ly)>8){f.classList.toggle('hid23',y>ly&&y>120);ly=y}if(id==='chap'){const m=s.scrollHeight-s.clientHeight;bar.style.width=(m>0?Math.min(100,y/m*100):0)+'%'}},{passive:true})});
+const _sh=show;show=function(id){_sh(id);set(false);f.classList.remove('hid23');bar.classList.toggle('on',id==='chap');bar.style.width='0'}})();
+(function(){const hint=()=>{const b=$('#finish');if(!b||!b.isConnected)return;let h=$('#fh23');if(!h){h=document.createElement('p');h.id='fh23';h.className='fh23';h.innerHTML='Откроется, когда выполнишь задание главы. <button type="button">К заданию ↑</button>';b.parentElement.insertAdjacentElement('afterend',h);h.querySelector('button').onclick=()=>{const p=$('#prac');p&&p.scrollIntoView({behavior:'smooth',block:'start'})}}
+const up=()=>{h.hidden=!b.disabled||b.style.display==='none'};up();new MutationObserver(up).observe(b,{attributes:true,attributeFilter:['disabled','style']})};
+const _oc=openChap;openChap=function(n){_oc(n);hint()};const _ob=openBonus;openBonus=function(id){_ob(id);hint()}})();
+/*V23END*/</script>
 <script>/*PWA*/if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){try{notif7({app:'Обновление',html:'Вышла новая версия игры. <b>Нажми, чтобы обновить</b>',ic:'<span class="n7-em">✨</span>',dur:0,onclick:()=>{try{save()}catch(e){}sessionStorage.setItem('iit-go','1');location.reload()}})}catch(e){}}})})}).catch(()=>{})})}</script>
 </body>
 </html>
