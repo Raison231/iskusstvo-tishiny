@@ -1364,7 +1364,14 @@ button.main:disabled,button.main[disabled]{background:rgba(255,255,255,.07)!impo
 .c24-h{display:flex;flex-direction:column;gap:6px;text-align:left;margin-top:6px}.c24-h button{display:block;text-align:left;white-space:normal;border-radius:14px;padding:10px 13px;min-height:48px}.c24-h b{display:block;font:600 14px/1.35 var(--ui);overflow-wrap:anywhere}.c24-h small{font:500 12.5px/1.35 var(--ui);color:rgba(236,230,218,.65)}
 @keyframes c24in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.c24-vo{animation-duration:.01s;animation-delay:0s!important}}
 #b24{position:absolute;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:0 15px 0 12px;display:flex;gap:8px;align-items:center;font:700 14px var(--ui);color:#f0c977;background:rgba(14,19,34,.88);border:1px solid rgba(240,201,119,.45)}#b24 i{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#62b8ff;border:2px solid #0b1020}
-body:has(#pop7) #nst7,body:has(#pop7) .q8{opacity:0;pointer-events:none}.c24-a button{transition:none}
+body:has(#pop7) #nst7,body:has(#pop7) #mq7{opacity:0;pointer-events:none}.c24-a button{transition:none}
+</style>
+<style>/*V25CSS*/
+.vx25{margin:26px auto;max-width:640px;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;padding:18px;border-radius:20px;background:color-mix(in srgb,var(--c) 8%,rgba(13,18,34,.88));border:1px solid color-mix(in srgb,var(--c) 34%,transparent);text-align:left}
+.vx25>b{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--c);color:#fff;font:800 25px var(--ui)}.vx25.own>b{box-shadow:0 0 26px color-mix(in srgb,var(--c) 55%,transparent)}
+.vx25 small{display:block;font:700 12.5px/1.4 var(--ui);color:var(--c);margin-bottom:6px}.vx25 p{margin:0 0 8px;font:500 15.5px/1.55 var(--ui);color:#ece6da}.vx25 .vq{font:italic 500 17px/1.5 "Lora",serif;color:#f5e6c4}.vx25 button{min-height:44px;border-radius:22px;padding:0 16px;font:700 14px var(--ui)}
+.vt25{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;margin-top:6px}.vt25 button{display:flex;gap:12px;align-items:center;text-align:left;white-space:normal;min-height:52px;border-radius:16px;padding:9px 13px;font:600 14px/1.35 var(--ui)}.vt25 button b{flex:none;min-width:34px;font:800 17px var(--ui);color:var(--c)}.vt25 button.dn{opacity:.6}
+.vp25{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.vp25 div{padding:10px 4px;border-radius:14px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 34%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent)}.vp25 b{display:block;font:800 22px var(--ui);color:#fff}.vp25 small{font:600 11.5px/1.3 var(--ui);color:rgba(236,230,218,.75)}.vp25 i{display:block;height:4px;border-radius:2px;margin:8px 6px 0;background:linear-gradient(90deg,var(--c) var(--p),rgba(255,255,255,.12) var(--p))}
 </style>
 </head>
 <body>
@@ -1460,7 +1467,7 @@ const pick=(arr,seed)=>arr[hash(seed)%arr.length];
 const isNight=()=>{const h=new Date().getHours();return h>=21||h<5};
 
 /* ================= СОСТОЯНИЕ ================= */
-const VER23='24',VERN23='Совет Четырёх';
+const VER23='25',VERN23='Вектор главы';
 const KEY='iit-quest-v2';
 const DL=(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 const fresh=()=>({v:2,name:'',loc:-1,path:'',stage:'intro',done:[],sil:0,bal:0,journal:[],intu:[],tasks:[],inv:{},cd:{},rooms:[],meanings:[],masks:[],npc:{},quests:[],links:[],unlocked:[],ach:[],flags:[],endings:[],pos:'',cur:1,flights:0,crafted:0,reveal:false,freeFlight:0,lastDay:'',seenRooms:[],mirrorA:'',sound:false});
@@ -5122,7 +5129,7 @@ function back24(e){frame24(`<span class="k6">совет помнит</span><h2 c
 ACH.push(['c24a','Первый совет','задал вопрос четырём векторам',()=>S.council24.length>=1],['c24b','Слово и дело','выполнил три шага Совета',()=>S.council24.filter(x=>x.state==='done').length>=3]);SEAL.c24a=['semi','Ты спросил — и услышал четыре голоса. Все они были твоими.'];SEAL.c24b=['rare','Трижды ответ вышел за пределы экрана.'];
 /* входы: карта, код героя, Мира, путь */
 (function(){const m=$('#map');if(!m||$('#b24'))return;const b=document.createElement('button');b.id='b24';b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/></svg><span>Совет</span><i hidden></i>';b.setAttribute('aria-label','Совет Четырёх: задать вопрос');b.onclick=council24;m.appendChild(b);setInterval(()=>{const o=last24();b.querySelector('i').hidden=!(o&&dayKey(new Date(o.t))!==today())},3000)})();
-(function(){const _c=codeView16;codeView16=function(){_c();const r=$('#pop7 .row13');if(S.code&&r&&!r.querySelector('[data-c24]')){const b=document.createElement('button');b.dataset.c24=1;b.className='pri';b.textContent='Спросить Совет';b.onclick=council24;r.prepend(b)}}})();
+(function(){const _c=codeView16;codeView16=function(){_c();const r=$('#pop7 .b9-s');if(S.code&&r&&!$('#pop7 [data-c24]')){const b=document.createElement('button');b.dataset.c24=1;b.className='c24-go';b.style.cssText='width:100%;margin:12px 0';b.textContent='Спросить Совет Четырёх';b.onclick=council24;r.insertAdjacentElement('afterend',b)}}})();
 (function(){const _g=go15;go15=function(k){if(k==='council'){$('#jr15')&&$('#jr15').remove();council24();return}_g(k)}})();
 (function(){const _t=threads15;threads15=function(){const T=_t();const n=S.council24.filter(x=>x.state==='done').length;T.push(['Совет Четырёх','🧭','Вопрос и ответ','Четыре вектора твоего кода отвечают на вопрос из жизни. Ответ считается, когда стал шагом.',[['Задать первый вопрос',S.council24.length>=1],['Сделать один шаг',n>=1],['Сделать три шага',n>=3],['Сделать девять шагов',n>=9]],'council']);return T}})();
 MIRA_R.unshift([/совет|вектор|спросить|вопрос/i,()=>{setTimeout(()=>{if(S.arch)council24()},2600);return 'Я не всё знаю. Но у тебя внутри четверо, и они не молчат. Открываю Совет.'}]);
@@ -5130,6 +5137,26 @@ setTimeout(()=>{if(!S.arch)return;const o=last24();if(o&&dayKey(new Date(o.t))!=
 /* пока открыт диалог, уведомления ждут своей очереди */
 (function(){const _p=pumpN;let t=0;pumpN=function(){if($('#pop7')){clearTimeout(t);t=setTimeout(pumpN,900);return}_p()}})();
 /*V24END*/</script>
+<script>/*V25START*/
+/* ================= V25 · ВЕКТОР ГЛАВЫ: каждая глава звучит по-своему для твоего кода, векторы растут от прочитанного ================= */
+const VEC25={n:n=>dr13(n),pos:d=>S.code?S.code.V.map((v,i)=>v[0]===d?i:-1).filter(i=>i>=0):[],
+ grow(){const g=[0,0,0,0];if(!S.code)return g;S.done.forEach(n=>{if(n<=108)VEC25.pos(dr13(n)).forEach(i=>g[i]++)});return g},
+ next(k=6){if(!S.code)return [];const out=[];for(let n=1;n<=108;n++)if(!S.done.includes(n)&&chOpen(n)&&VEC25.pos(dr13(n)).length)out.push(n);return out.slice(0,k)}};
+const QV25=[d=>`Что внутри тебя отзывается на эту главу? ${Q19[d]}`,d=>`Что из этой главы ты сделаешь сегодня руками? ${Q19[d]}`,d=>`Во что это превратится, если не бросить? ${Q19[d]}`,d=>`Что эта глава говорит о том, зачем ты здесь? ${Q19[d]}`];
+function card25(n){const d=VEC25.n(n);if(!S.code)return '';const ps=VEC25.pos(d),c=CYCOL18(d);
+ if(ps.length){const i=ps[(n+(S.loop||0))%ps.length];return `<div class="vx25 own" style="--c:${c}"><b>${d}</b><div><small>Эта глава звучит в твоём коде · ${POS17[i][0]}</small><p>${DP17[d][i]}</p><p class="vq">${QV25[i](d)}</p></div></div>`}
+ const j=n%4,own=S.code.V[j][0],r=rel17(d,own);return `<div class="vx25" style="--c:${c}"><b>${d}</b><div><small>Число главы ${d} · ${DIG16[d][1]}. В твоём коде его нет</small><p>Это гостья: ${DIG16[d][2]}. Рядом с твоим вектором «${POS17[j][0].toLowerCase()}» (${own}) ${r[0]==='зеркало'?'она складывается в зеркало: вместе вы даёте девять':`происходит вот что: ${r[1]}`}.</p><p class="vq">${Q19[d]}</p></div></div>`}
+(function(){const _oc=openChap;openChap=function(n){_oc(n);if(n>108)return;const b=$('#chapBody');if(!b||b.querySelector('.vx25'))return;const ib=b.querySelector('#insBox')||b.querySelector('.prac');const h=card25(n);if(!ib)return;
+ if(h)ib.insertAdjacentHTML('beforebegin',h);else if(S.arch){ib.insertAdjacentHTML('beforebegin',`<div class="vx25" style="--c:#f0c977"><b>?</b><div><small>Вектор главы</small><p>У каждой главы есть число. Если открыть код героя, глава скажет, какой из твоих четырёх векторов она задевает.</p><button type="button" data-cd25>Открыть свой код</button></div></div>`);const x=b.querySelector('[data-cd25]');x.onclick=codeView16}}})();
+/* бонус за главу в своём векторе + рост вектора */
+const STEP25=[3,7,12];
+(function(){const _ac=afterChapter;afterChapter=function(n,first){const ps=first&&n<=108?VEC25.pos(dr13(n)):[];_ac(n,first);if(!ps.length)return;addXP(25,'резонанс кода');const g=VEC25.grow();ps.forEach(i=>{const k=STEP25.indexOf(g[i]);if(k<0)return;const key='vg25-'+i+'-'+k;if(S.flags.includes(key))return;S.flags.push(key);addSil(5,'вектор вырос');save();notif7({app:'Вектор растёт',html:`«${POS17[i][0]}» поднялся до ступени <b>${k+1} из 3</b>. ${['Ты его услышал.','Ты ему доверяешь.','Вы говорите одним голосом.'][k]}`,ic:`<span class="n7-em">${DIG16[S.code.V[i][0]][0]}</span>`,imp:true,onclick:codeView16})})}})();
+/* код героя: рост векторов и ближайшие главы */
+(function(){const _c=codeView16;codeView16=function(){_c();const h=$('#pop7 .b9');if(!h||!S.code||h.querySelector('.vp25'))return;const g=VEC25.grow(),nx=VEC25.next(4);const d=document.createElement('div');d.style.cssText='width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;margin:6px 0 18px';
+ d.innerHTML=`<span class="k6">как растут твои векторы</span><div class="vp25">${S.code.V.map((v,i)=>`<div style="--c:${CYCOL18(v[0])};--p:${Math.min(100,g[i]/12*100)}%"><b>${v[0]}</b><small>${['внутри','действие','итог','суть'][i]}<br>${g[i]} из 12</small><i></i></div>`).join('')}</div>${nx.length?`<span class="k6">главы, которые звучат в твоём коде</span><div class="vt25">${nx.map(n=>{const q=dr13(n);return `<button data-n="${n}" style="--c:${CYCOL18(q)}"><b>${n}</b><span>${esc(TITLES[n-1])}</span></button>`}).join('')}</div>`:''}`;
+ const t=h.querySelector('[data-c24]')||h.querySelector('.b9-s');(t||h.firstElementChild).insertAdjacentElement('afterend',d);d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;closePop7();try{closeOv()}catch(e){}if(walkable('c'+n))walk('c'+n);else{show('map');sel='c'+n;openSheet('c'+n)}})}})();
+ACH.push(['v25a','Своя частота','вырастил один вектор до третьей ступени',()=>!!S.code&&VEC25.grow().some(x=>x>=12)],['v25b','Полный аккорд','вырастил все четыре вектора',()=>!!S.code&&VEC25.grow().every(x=>x>=7)]);SEAL.v25a=['semi','Один из твоих голосов окреп настолько, что его слышно без тишины.'];SEAL.v25b=['rare','Четыре ноты зазвучали вместе. Это и есть ты.'];
+/*V25END*/</script>
 <script>/*PWA*/if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){try{notif7({app:'Обновление',html:'Вышла новая версия игры. <b>Нажми, чтобы обновить</b>',ic:'<span class="n7-em">✨</span>',dur:0,onclick:()=>{try{save()}catch(e){}sessionStorage.setItem('iit-go','1');location.reload()}})}catch(e){}}})})}).catch(()=>{})})}</script>
 </body>
 </html>
