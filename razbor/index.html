@@ -84,6 +84,8 @@ html.light .s-logo,html.light .s-logo span{color:#0f1430}html.light .s-logo smal
 html.light body .s-top button{color:#0f1430;background:rgba(15,20,45,.04);border-color:rgba(15,20,45,.12)}
 html.light .s-top button:hover{background:rgba(15,20,45,.08)}
 html.light body .s-nav .on{background:#0f1430;color:#fff;border-color:transparent}
+.h21-v .fl21{z-index:0}#tor21{position:relative;z-index:1;touch-action:none}
+.h21-v::after{content:'тяни, чтобы вращать · нажми на цифру';position:absolute;left:0;right:0;top:2%;text-align:center;font:500 12px var(--ui);color:rgba(232,238,247,.4);pointer-events:none}
 
 /* ================= V17 · Разбор ================= */
 #rz17w{position:fixed;inset:0;z-index:146;background:radial-gradient(circle at 50% 0,#151c36,#05070f 70%);display:flex;flex-direction:column;animation:fade .5s}
@@ -304,6 +306,11 @@ html.light #ai22{filter:invert(1) hue-rotate(180deg)}
 #rz18 .r8-b{overflow-x:clip}.pp-add input,.pp-add select{min-width:0;width:100%}
 @media(max-width:560px){.cd22{grid-template-columns:repeat(2,1fr)}#rz18.rz22 .rz-lg{display:none}#rz18.rz22 .r8-top>button{min-width:36px;min-height:36px;padding:0 8px}#rz18.rz22 .r8-id small{font-size:10.5px}}
 .cd22>div{min-width:0}
+.tc22{position:absolute;left:50%;bottom:4%;transform:translate(-50%,14px);width:min(420px,92%);display:flex;gap:12px;align-items:flex-start;padding:12px 40px 12px 14px;border-radius:20px;background:rgba(14,18,42,.88);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);z-index:3;text-align:left}
+.tc22.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.tc22>b{font:600 34px/1 var(--disp,Manrope);flex:none;min-width:30px;text-align:center}.tc22 span{display:block;font:700 15px var(--ui,Manrope);color:#fff}.tc22 p{margin:2px 0 4px!important;font:400 13px/1.45 var(--ui,Manrope)!important;color:rgba(232,238,247,.8)!important}.tc22 small{font:500 11.5px var(--ui,Manrope);color:#c9e9ff}
+.tc22-x{position:absolute;right:8px;top:8px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:12px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.ai-tor .ai-name{pointer-events:none}
 
 /* ================= V23 · взаимодействия ================= */
 .pr23{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap}.pr23-m{display:flex;flex-direction:column;align-items:center;gap:6px}.pr23-m small{font:600 12px var(--ui);color:#e6cfff}
@@ -814,11 +821,19 @@ function tor22(svg,code){const NS='http://www.w3.org/2000/svg';const mk=(t,a,p)=
  const parts=[];for(let i=0;i<18;i++)parts.push({e:mk('circle',{r:2.4,fill:i%3?'#ff9ec7':'#fff',filter:'url(#t22g)'}),p:i/18});
  const gn=mk('g',{});const lit=new Set();const N=[0,1,2,3,4,5,6,7,8,9].map(k=>{const g=mk('g',{},gn);const c=CYCOL18(k);const ci=mk('circle',{r:17,fill:'rgba(10,14,32,.9)',stroke:c,'stroke-width':1.6},g);const t=mk('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':15,'font-weight':600,'font-family':'Unbounded,Onest,sans-serif'},g);t.textContent=k;return {k,g,ci}});
  const R=1,r=.42,sc=172,cx=300,cy=300;const pos=k=>{const u=(-90+k*40)*Math.PI/180;return [u,[3,6,9].includes(k)?Math.PI:0]};const P3=(u,v)=>[(R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u)];
- let ry=.5,tilt=1.05,tx=0,ty=0,routeOn=0;svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.6;ty=((e.clientY-b.top)/b.height-.5)*.4});svg.addEventListener('pointerleave',()=>{tx=ty=0});
+ let ry=.5,tilt=1.05,tx=0,ty=0,routeOn=0,vy=0,vt=0,drag=null,idle=0,sel=-1;const NP={};svg.style.touchAction='none';svg.style.cursor='grab';
+ const selP=mk('path',{fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#t22g)',opacity:0});
+ const host=svg.parentElement;let card=host.querySelector('.tc22');if(!card){card=document.createElement('div');card.className='tc22';host.appendChild(card)}
+ const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}};
+ const pick=k=>{if(k===sel||k<0){sel=-1;card.classList.remove('on');selP.setAttribute('opacity',0);return}sel=k;const cyc=k?CYC19[(k-1)%3]:null;const seq=[k];if(k&&![3,6,9].includes(k)){let x=k;for(let i=0;i<6;i++){x=dr13(x*2);seq.push(x)}}else if([3,6].includes(k))seq.push(k===3?6:3,k);
+  card.innerHTML=`<button class="tc22-x" aria-label="Закрыть">✕</button><b style="color:${CYCOL18(k)}">${k}</b><div><span>${DIG16[k][1]}</span><p>${DIG16[k][2]}.</p><small>${cyc?`${cyc.k} · ${cyc.n.toLowerCase()}`:'центр · пространство'} · ${SOL19[k]} Гц${seq.length>1?` · удвоение: ${seq.join(' → ')}`:k===9?' · 9 всегда возвращается к себе':''}</small></div>`;card.classList.add('on');card.querySelector('.tc22-x').onclick=ev=>{ev.stopPropagation();pick(-1)};selP.dataset.seq=seq.join(',');selP.setAttribute('opacity',seq.length>1?.9:0);chime(SOL19[k]);if(typeof window.onTor22==='function')window.onTor22(k)};
+ svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),m:0};vy=vt=0;svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);const k=4/Math.max(200,svg.getBoundingClientRect().width);ry+=dx*k;tilt+=dy*k;vy=dx*k;vt=dy*k;idle=0});
+ const end=e=>{if(!drag)return;if(drag.m<6){const p=toSvg(e);let best=-1,bd=30;for(const k in NP){const d=Math.hypot(NP[k][0]-p.x,NP[k][1]-p.y);if(d<bd){bd=d;best=+k}}pick(best)}drag=null;svg.style.cursor='grab'};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.style.cursor='grab'});
  const slow=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;const RG=[1,2,4,8,7,5,1];
  const pr=(p,a,t)=>{let [x,y,z]=p;const c1=Math.cos(a),s1=Math.sin(a);[x,z]=[x*c1-z*s1,x*s1+z*c1];const c2=Math.cos(t),s2=Math.sin(t);[y,z]=[y*c2-z*s2,y*s2+z*c2];return [cx+x*sc,cy+y*sc,z]};
  const seg=(i,f,a,t)=>{const [u1]=pos(RG[i]);let [u2]=pos(RG[i+1]);if(u2<u1)u2+=6.283;return pr(P3(u1+(u2-u1)*f,f*6.283),a,t)};const np=(k,a,t)=>k?pr(P3(...pos(k)),a,t):pr([0,0,0],a,t);
- (function fr(ts){if(!svg.isConnected)return;ry+=.0035*slow;const a=ry+tx,t=tilt+ty+Math.sin(ts*.0003)*.12;
+ (function fr(ts){if(!svg.isConnected)return;if(!drag){ry+=vy;tilt+=vt;vy*=.95;vt*=.95;idle++;if(Math.abs(vy)<.002)ry+=.0035*slow*Math.min(1,idle/120);}const a=ry,t=tilt+(drag?0:Math.sin(ts*.0003)*.06);
   M.forEach((m,i)=>{const u=i/22*6.283;let d='';for(let j=0;j<=24;j++){const q=pr(P3(u,j/24*6.283),a,t);d+=(j?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}m.setAttribute('d',d);m.setAttribute('opacity',.16+.16*Math.cos(u+a))});
   P.forEach((m,j)=>{const v=j/10*6.283;let d='';for(let i=0;i<=44;i++){const q=pr(P3(i/44*6.283,v),a,t);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}m.setAttribute('d',d)});
   let d='';for(let i=0;i<6;i++)for(let s=0;s<=36;s++){const q=seg(i,s/36,a,t);d+=(i||s?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}ring.setAttribute('d',d);
@@ -826,7 +841,8 @@ function tor22(svg,code){const NS='http://www.w3.org/2000/svg';const mk=(t,a,p)=
   tri.setAttribute('d',[3,6,9,3].map((k,i)=>{const q=np(k,a,t);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(''));
   if(code&&routeOn){route.setAttribute('d',code.map((k,i)=>{const q=np(k,a,t);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(''));route.setAttribute('opacity',Math.min(1,routeOn+=.02))}
   parts.forEach(p=>{p.p=(p.p+.0009*slow)%1;const x=p.p*6,i=Math.floor(x);const q=seg(i,x-i,a,t);p.e.setAttribute('cx',q[0]);p.e.setAttribute('cy',q[1]);p.e.setAttribute('opacity',.35+.65*(q[2]+1.4)/2.8)});
-  N.map(n=>[n,np(n.k,a,t),1+.08*Math.sin(ts*.003+n.k)]).sort((x,y)=>x[1][2]-y[1][2]).forEach(([n,q,pl])=>{const on=lit.has(n.k);const s=(.78+.28*(q[2]+1.4)/2.8)*pl*(on?1.35:1);n.g.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${s.toFixed(3)})`);n.g.setAttribute('opacity',on?1:(code&&lit.size?.35:(.45+.55*(q[2]+1.4)/2.8)).toFixed(2));gn.appendChild(n.g)});
+  N.map(n=>[n,np(n.k,a,t),1+.08*Math.sin(ts*.003+n.k)]).sort((x,y)=>x[1][2]-y[1][2]).forEach(([n,q,pl])=>{const on=lit.has(n.k);const s=(.78+.28*(q[2]+1.4)/2.8)*pl*(on?1.35:1);n.g.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${s.toFixed(3)})`);n.g.setAttribute('opacity',on?1:(code&&lit.size?.35:(.45+.55*(q[2]+1.4)/2.8)).toFixed(2));gn.appendChild(n.g);NP[n.k]=[q[0],q[1]];if(n.k===sel){n.g.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(1.45)`);n.g.setAttribute('opacity',1)}});
+  if(sel>=0&&selP.dataset.seq){const sq=selP.dataset.seq.split(',').map(Number);selP.setAttribute('d',sq.map((k,i)=>{const q=np(k,a,t);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(''))}
   requestAnimationFrame(fr)})(0);
  return {lit:k=>{lit.add(k);const n=N[k];n.ci.setAttribute('stroke-width',3);n.ci.setAttribute('filter','url(#t22g)')},route:()=>{routeOn=.01}}}
 /* ---------- блоки распаковки ---------- */
@@ -1107,26 +1123,7 @@ function pairOut20(a,an,b,bn){const k=compat18(a,b);$('#pO').innerHTML=`<div cla
 /* ================= MIGI · Код резонанса — лендинг, тор, логотип, имя ================= */
 const LOGO21=(s=34)=>`<svg viewBox="0 0 44 30" width="${s*1.47}" height="${s}" class="lg21" aria-label="MIGI"><defs><linearGradient id="lgG" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset=".5" stop-color="#c79bff"/><stop offset="1" stop-color="#f3cd7d"/></linearGradient><filter id="lgF"><feGaussianBlur stdDeviation="1.2"/></filter></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26V4l18 16L40 4v22" stroke="url(#lgG)" stroke-width="5" opacity=".35" filter="url(#lgF)"/><path class="lgM" d="M4 26V4l18 16L40 4v22" stroke="url(#lgG)" stroke-width="3"/><path class="lgW" d="M4 4v22l18-16 18 16V4" stroke="url(#lgG)" stroke-width="2" opacity=".6"/></g></svg>`;
 /* ---------- герой: живой тор с цифрами ---------- */
-function heroTor21(svg){const NS='http://www.w3.org/2000/svg';const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
- svg.innerHTML=`<defs><linearGradient id="h21a" x1="0" x2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient><linearGradient id="h21b" x1="0" x2="1"><stop offset="0" stop-color="#f3cd7d"/><stop offset="1" stop-color="#ff9ec7"/></linearGradient><linearGradient id="h21c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3cd7d" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3a3"/><stop offset="1" stop-color="#f3cd7d" stop-opacity="0"/></linearGradient><radialGradient id="h21r"><stop offset="0" stop-color="#c79bff" stop-opacity=".35"/><stop offset=".6" stop-color="#8fe3ff" stop-opacity=".06"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient><filter id="h21g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="300" cy="300" r="280" fill="url(#h21r)"/>`;
- const gw=mk('g',{});const M=[],P=[];for(let i=0;i<22;i++)M.push(mk('path',{fill:'none',stroke:'url(#h21a)','stroke-width':.8},gw));for(let j=0;j<10;j++)P.push(mk('path',{fill:'none',stroke:'url(#h21b)','stroke-width':.7},gw));
- const ring=mk('path',{fill:'none',stroke:'#ff9ec7','stroke-width':1.8,opacity:.85,filter:'url(#h21g)'});const axis=mk('line',{stroke:'url(#h21c)','stroke-width':4,filter:'url(#h21g)'});const tri=mk('path',{fill:'none',stroke:'#f3cd7d','stroke-width':1.4,'stroke-dasharray':'6 6',opacity:.75});
- const parts=[];for(let i=0;i<18;i++)parts.push({e:mk('circle',{r:2.4,fill:i%3?'#ff9ec7':'#fff',filter:'url(#h21g)'}),p:i/18});
- const gn=mk('g',{});const N=[0,1,2,3,4,5,6,7,8,9].map(k=>{const g=mk('g',{},gn);const c=k===0?'#e8eef7':[1,4,7].includes(k)?'#8fe3ff':[2,5,8].includes(k)?'#ff9ec7':'#f3cd7d';mk('circle',{r:17,fill:'rgba(10,14,32,.88)',stroke:c,'stroke-width':1.6},g);const t=mk('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':15,'font-weight':600,'font-family':'Unbounded,Onest,sans-serif'},g);t.textContent=k;return {k,g}});
- const R=1,r=.42,sc=172,cx=300,cy=300;const pos=k=>{const u=(-90+k*40)*Math.PI/180;return [u,[3,6,9].includes(k)?Math.PI:0]};const P3=(u,v)=>[(R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u)];
- let ry=.5,tilt=1.05,tx=0,ty=0;svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.6;ty=((e.clientY-b.top)/b.height-.5)*.4});svg.addEventListener('pointerleave',()=>{tx=ty=0});
- const slow=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;const RG=[1,2,4,8,7,5,1];
- const pr=(p,a,t)=>{let [x,y,z]=p;const c1=Math.cos(a),s1=Math.sin(a);[x,z]=[x*c1-z*s1,x*s1+z*c1];const c2=Math.cos(t),s2=Math.sin(t);[y,z]=[y*c2-z*s2,y*s2+z*c2];return [cx+x*sc,cy+y*sc,z]};
- const seg=(i,f,a,t)=>{const [u1]=pos(RG[i]);let [u2]=pos(RG[i+1]);if(u2<u1)u2+=6.283;return pr(P3(u1+(u2-u1)*f,f*6.283),a,t)};
- (function fr(ts){if(!svg.isConnected)return;ry+=.0035*slow;const a=ry+tx,t=tilt+ty+Math.sin(ts*.0003)*.12;
-  M.forEach((m,i)=>{const u=i/22*6.283;let d='';for(let j=0;j<=24;j++){const q=pr(P3(u,j/24*6.283),a,t);d+=(j?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}m.setAttribute('d',d);m.setAttribute('opacity',.18+.18*Math.cos(u+a))});
-  P.forEach((m,j)=>{const v=j/10*6.283;let d='';for(let i=0;i<=44;i++){const q=pr(P3(i/44*6.283,v),a,t);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}m.setAttribute('d',d);m.setAttribute('opacity',.14)});
-  let d='';for(let i=0;i<6;i++)for(let s=0;s<=36;s++){const q=seg(i,s/36,a,t);d+=(i||s?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}ring.setAttribute('d',d);
-  const a1=pr([0,-1.25,0],a,t),a2=pr([0,1.25,0],a,t);axis.setAttribute('x1',a1[0]);axis.setAttribute('y1',a1[1]);axis.setAttribute('x2',a2[0]);axis.setAttribute('y2',a2[1]);
-  tri.setAttribute('d',[3,6,9,3].map((k,i)=>{const q=pr(P3(...pos(k)),a,t);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(''));
-  parts.forEach(p=>{p.p=(p.p+.0009*slow)%1;const x=p.p*6,i=Math.floor(x);const q=seg(i,x-i,a,t);p.e.setAttribute('cx',q[0]);p.e.setAttribute('cy',q[1]);p.e.setAttribute('opacity',.35+.65*(q[2]+1.4)/2.8)});
-  N.map(n=>{const q=n.k?pr(P3(...pos(n.k)),a,t):pr([0,0,0],a,t);const pulse=1+.08*Math.sin(ts*.003+n.k);return [n,q,pulse]}).sort((x,y)=>x[1][2]-y[1][2]).forEach(([n,q,pl])=>{const s=(.78+.28*(q[2]+1.4)/2.8)*pl;n.g.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${s.toFixed(3)})`);n.g.setAttribute('opacity',(.45+.55*(q[2]+1.4)/2.8).toFixed(2));gn.appendChild(n.g)});
-  requestAnimationFrame(fr)})(0)}
+function heroTor21(svg){return tor22(svg,null)}
 /* ---------- мини-иллюстрации ---------- */
 const MINI21={
 in:`<svg viewBox="0 0 120 80"><g fill="none" stroke-width="1.5">${[34,26,18,10].map((r,i)=>`<circle cx="60" cy="40" r="${r}" stroke="${['#8fe3ff','#ff9ec7','#f3cd7d','#c79bff'][i]}" stroke-dasharray="${i%2?'3 4':'0'}" opacity=".8"/>`).join('')}</g><circle cx="60" cy="6" r="6" fill="#0b1024" stroke="#8fe3ff"/><text x="60" y="9" fill="#fff" font-size="8" text-anchor="middle" font-weight="700">1</text></svg>`,
