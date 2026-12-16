@@ -1382,6 +1382,11 @@ body:has(#pop7) #nst7,body:has(#pop7) #mq7{opacity:0;pointer-events:none}.c24-a 
 @keyframes m26p{50%{transform:scale(1.09);opacity:.9}}@media(prefers-reduced-motion:reduce){.m26-o:before,.m26-o:after,.m26 .sp{animation:none}}
 .m26 .ch .c24-go{text-align:center}.m26 .k6,.c24>.k6:first-child{padding:0 40px}
 </style>
+<style>/*V28CSS*/
+#n28{position:absolute;left:14px;right:126px;max-width:420px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:5px 14px 5px 8px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(14,19,34,.9);border:1px solid rgba(155,231,255,.35);color:#ece6da;overflow:hidden}#n28[hidden]{display:none}
+#n28>i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--ui);font-style:normal;color:#06162a;background:var(--acc)}#n28 span{min-width:0;flex:1}#n28 small{display:block;font:600 11.5px/1.2 var(--ui);color:#9be7ff}#n28 b{display:block;font:700 13.5px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#n28.hot{border-color:rgba(240,201,119,.6)}#n28.hot>i{background:linear-gradient(135deg,#f0c977,#ffe3a3)}#n28.hot small{color:#f0c977}
+</style>
 </head>
 <body>
 <div id="flash"></div>
@@ -1476,7 +1481,7 @@ const pick=(arr,seed)=>arr[hash(seed)%arr.length];
 const isNight=()=>{const h=new Date().getHours();return h>=21||h<5};
 
 /* ================= СОСТОЯНИЕ ================= */
-const VER23='27',VERN23='Ровный вход';
+const VER23='28',VERN23='Нить';
 const KEY='iit-quest-v2';
 const DL=(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 const fresh=()=>({v:2,name:'',loc:-1,path:'',stage:'intro',done:[],sil:0,bal:0,journal:[],intu:[],tasks:[],inv:{},cd:{},rooms:[],meanings:[],masks:[],npc:{},quests:[],links:[],unlocked:[],ach:[],flags:[],endings:[],pos:'',cur:1,flights:0,crafted:0,reveal:false,freeFlight:0,lastDay:'',seenRooms:[],mirrorA:'',sound:false});
@@ -1811,7 +1816,7 @@ else if(k.startsWith('r:')){const id=k.slice(2),R_=ROOMS[id],op=roomOpen(id);bod
 else{const n=+k.slice(1),L=LAYERS[layerOf(n)];let act='';
 if(n<=113){if(chOpen(n)){act=walkable(k)?`<button class="main" data-walk="${k}">${S.done.includes(n)?'Пройти снова':'Войти'} · пешком</button>`:`<button class="main" data-fly="${k}">🛗 Лететь · тишина ${liftCost(k)}</button>`}else act=`<p class="mute" style="font-size:15px">Закрыта. ${chWhy(n)}</p>${has('chair')&&S.inv.chair.c>0?`<button data-unlock="${n}">🪑 Взять управление (${S.inv.chair.c})</button>`:''}`}
 else act=`<p class="mute" style="font-size:15px">Слой ${L[0]} откроется с обновлением квеста 🔔${NOTION[n]?'. Текст главы уже можно прочитать в книге:':'.'}</p>${NOTION[n]?`<a href="https://app.notion.com/p/${NOTION[n]}" target="_blank" rel="noopener"><button>Открыть в Notion</button></a>`:''}`;
-body=`<span class="pill">Глава ${n} из 113</span><span class="pill" style="color:${L[2]};border-color:${L[2]}">Слой ${L[0]} · ${esc(L[1])}</span>${S.done.includes(n)?'<span class="pill" style="color:var(--gold)">пройдена</span>':''}<h3>${esc(TITLES[n-1])}</h3><div class="row">${act}<button data-x>Закрыть</button></div>`}
+body=`<span class="pill">Глава ${n}${n<=108?" из 108":" · ключ"}</span><span class="pill" style="color:${L[2]};border-color:${L[2]}">Слой ${L[0]} · ${esc(L[1])}</span>${S.done.includes(n)?'<span class="pill" style="color:var(--gold)">пройдена</span>':''}<h3>${esc(TITLES[n-1])}</h3><div class="row">${act}<button data-x>Закрыть</button></div>`}
 const sh=$('#sheet');sh.innerHTML=body;sh.classList.add('on');
 sh.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);sh.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>travel(b.dataset.fly));sh.querySelectorAll('[data-walk]').forEach(b=>b.onclick=()=>walk(b.dataset.walk));sh.querySelectorAll('[data-unlock]').forEach(b=>b.onclick=()=>{if(use1('chair')){S.unlocked.push(+b.dataset.unlock);save();toast('🪑 Глава открыта');openSheet(k)}})}
 function closeSheet(){$('#sheet').classList.remove('on');sel=null}
@@ -4507,7 +4512,7 @@ function scene16(id){const C=SCN16[id];pop7(`<div class="sc16"><span class="k6">
 (function(){const _g=go15;go15=function(k){if(k==='code'){$('#jr15')&&$('#jr15').remove();codeView16();return}_g(k)}})();
 /* время суток: грань часа */
 const HOUR16=()=>{const h=new Date().getHours();return h<5?['ночь','sky']:h<11?['утро','body']:h<17?['день','life']:h<21?['вечер','sound']:['ночь','sky']};
-(function(){const _mx=mapExtra;mapExtra=function(x,cx,cy,R){_mx(x,cx,cy,R);const [t,f]=HOUR16();const c=FACET14[f][1];x.save();x.font='600 11px Manrope,sans-serif';x.fillStyle=hexA(c,.8);x.textAlign='left';x.fillText(`${t.toUpperCase()} · СИЛЬНЕЕ ГРАНЬ «${FACET14[f][0].toUpperCase()}»`,16,x.canvas.height/(window.devicePixelRatio||1)-92);x.restore()}})();
+(function(){const _mx=mapExtra;mapExtra=function(x,cx,cy,R){_mx(x,cx,cy,R);const [t,f]=HOUR16();const c=FACET14[f][1];x.save();x.font='600 11px Manrope,sans-serif';x.fillStyle=hexA(c,.8);x.textAlign='left';x.fillText(`${t.toUpperCase()} · СИЛЬНЕЕ ГРАНЬ «${FACET14[f][0].toUpperCase()}»`,16,innerWidth<700?152:x.canvas.height/(window.devicePixelRatio||1)-138);x.restore()}})();
 (function(){const _or=openRoom;openRoom=function(id){const first=!S.hourRoom16||S.hourRoom16!==id+today();_or(id);const [,f]=HOUR16();if(RF14[id]===f&&first){S.hourRoom16=id+today();addSil(2,'грань часа')}}})();
 /* звук грани */
 const FQ16={body:396,num:432,sound:528,sky:963,mem:417,mirror:639,life:741};
@@ -5201,6 +5206,21 @@ setTimeout(()=>{if(S.arch&&S.path){S.call26=-1;call26()}},14000);
 (function(){const _c=codeView16;codeView16=function(){_c();const t=$('#pop7 [data-c24]');const i=ready26();if(!t||i<0||$('#pop7 [data-m26]'))return;const b=document.createElement('button');b.dataset.m26=1;b.className='c24-go';b.style.cssText='width:100%;margin:12px 0 0;background:linear-gradient(135deg,#f0c977,#ffe3a3)';b.textContent=`Тебя ждёт вектор «${SC26[i].n}»`;b.onclick=()=>{closePop7();meet26(i)};t.insertAdjacentElement('beforebegin',b)}})();
 ACH.push(['m26a','Первая встреча','поговорил со своим вектором',()=>S.meet26[0]!=null],['m26b','Пятый голос','встретил все четыре вектора',full26]);SEAL.m26a=['semi','Число вышло к тебе и оказалось похожим на тебя.'];SEAL.m26b=['rare','Четверо перестали спорить. Ты услышал, кем становишься.'];
 /*V26END*/</script>
+<script>/*V28START*/
+/* ================= V28 · НИТЬ: на карте всегда виден один следующий шаг ================= */
+function next28(){if(!S.arch||!S.path)return null;
+ const i=typeof ready26==='function'?ready26():-1;if(i>=0)return {ic:DIG16[S.code.V[i][0]][0],k:'Тебя ждут',t:`Встреча: ${SC26[i].n}`,hot:1,go:()=>meet26(i)};
+ const o=last24();if(o&&dayKey(new Date(o.t))!==today())return {ic:'?',k:'Совет спрашивает',t:o.act,hot:1,go:()=>back24(o)};
+ const key=KEYS7.find(n=>keyOpen(n)&&!S.done.includes(n));if(key)return {ic:'✦',k:'Открыт ключ',t:KEYN[KEYS7.indexOf(key)],hot:1,go:()=>go28('c'+key)};
+ const own=VEC25.next(1)[0],any=nextCh15();const near=own&&any&&own-any<=6?own:any;
+ if(near)return {ic:near,k:own===near?'Глава в твоём коде':'Дальше по спирали',t:TITLES[near-1],go:()=>go28('c'+near)};
+ const a=ACTS15[curAct15()];const st=a&&a[3].find(x=>!x[1]());if(st)return {ic:a[0],k:`Акт ${a[0]} · ${a[1]}`,t:st[0],hot:1,go:()=>{const g=st[2]();g==='book'?openOv('book'):go15(g)}};
+ return {ic:'∞',k:'Всё пройдено',t:'Посмотреть концовки',go:()=>journal15('end')}}
+function go28(k){if(walkable(k))walk(k);else{sel=k;openSheet(k)}}
+(function(){const m=$('#map');if(!m||$('#n28'))return;const b=document.createElement('button');b.id='n28';b.hidden=true;b.innerHTML='<i></i><span><small></small><b></b></span>';m.appendChild(b);let cur=null;
+ const up=()=>{if(!m.classList.contains('on'))return;let n=null;try{n=next28()}catch(e){}cur=n;b.hidden=!n;if(!n)return;b.classList.toggle('hot',!!n.hot);b.querySelector('i').textContent=n.ic;b.querySelector('small').textContent=n.k;b.querySelector('b').textContent=n.t;b.setAttribute('aria-label',`Следующий шаг. ${n.k}: ${n.t}`)};
+ b.onclick=()=>{up();cur&&cur.go()};setInterval(up,1500);const _s=show;show=function(id){_s(id);if(id==='map')up()};const _c=closePop7;closePop7=function(){_c();setTimeout(up,50)};up()})();
+/*V28END*/</script>
 <script>/*PWA*/if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){try{notif7({app:'Обновление',html:'Вышла новая версия игры. <b>Нажми, чтобы обновить</b>',ic:'<span class="n7-em">✨</span>',dur:0,onclick:()=>{try{save()}catch(e){}sessionStorage.setItem('iit-go','1');location.reload()}})}catch(e){}}})})}).catch(()=>{})})}</script>
 </body>
 </html>
