@@ -78,6 +78,12 @@ html.light body{background:#f4f5fb}html.light body::before{opacity:.55}
 .cta21{text-align:center}.cta21 h2{margin:0 auto 18px}.cta21 .go21{max-width:380px;margin:0 auto}
 .s-foot{display:flex;align-items:center;justify-content:center;gap:8px}
 .s-proc .en19{max-width:300px}
+/* светлая шапка без инверсии */
+html.light body .s-top{filter:none!important;background:rgba(255,255,255,.75);border-bottom:1px solid rgba(15,20,45,.08);box-shadow:0 4px 20px rgba(15,20,45,.05)}
+html.light .s-logo,html.light .s-logo span{color:#0f1430}html.light .s-logo small{color:rgba(15,20,45,.55)}
+html.light body .s-top button{color:#0f1430;background:rgba(15,20,45,.04);border-color:rgba(15,20,45,.12)}
+html.light .s-top button:hover{background:rgba(15,20,45,.08)}
+html.light body .s-nav .on{background:#0f1430;color:#fff;border-color:transparent}
 
 /* ================= V17 · Разбор ================= */
 #rz17w{position:fixed;inset:0;z-index:146;background:radial-gradient(circle at 50% 0,#151c36,#05070f 70%);display:flex;flex-direction:column;animation:fade .5s}
