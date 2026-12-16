@@ -459,6 +459,78 @@ html.light #ai22{filter:invert(1) hue-rotate(180deg)}
 .my29-e{display:flex;justify-content:center}.my29-e .emb25{filter:drop-shadow(0 0 40px color-mix(in srgb,var(--cc) 55%,transparent));animation:born26 1.4s both}
 .my29-h h1{font:600 clamp(34px,6vw,56px)/1 var(--disp);letter-spacing:-.04em;margin:8px 0;color:#fff}.my29-c{font:600 40px var(--disp)!important;margin:4px 0!important}.my29-c i{color:rgba(255,255,255,.25);font-style:normal;margin:0 4px}.my29-h .go21{width:auto;padding:0 20px;min-height:46px;font-size:14.5px}
 .my29-today{display:flex;gap:16px;align-items:center}
+
+/* ===== v30 · фильм-история ===== */
+html.fm-lock,html.fm-lock body{overflow:hidden!important;overscroll-behavior:none}
+.fm30{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.fm30 .f9-flow{width:min(760px,100%);padding:0 22px 46vh;box-sizing:border-box}
+.fm30 .f9-open{min-height:calc(100dvh - 160px);transition:min-height .8s}
+.fm30 .f9-open.min{min-height:0;padding:30px 0 0}.fm30 .f9-open.min .f9-open-tor{width:150px}
+.f9-open-n{margin-top:10px!important;font:600 12px var(--ui)!important;letter-spacing:.14em;text-transform:uppercase;color:#8fe3ff!important}
+.f30-dock{position:fixed;z-index:7;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(12,16,36,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.f30-dock span#fmN{font:600 13px var(--ui);color:rgba(232,238,247,.7);min-width:48px}
+.f30-dock .go21{width:auto!important;min-height:48px;padding:0 26px;margin:0}
+.f30-dock .go21.pulse{animation:pulse28 1.6s ease-in-out infinite}
+.fm30 .f9-sc{text-align:left;padding:70px 0 10px}
+.fm30 .f9-head{justify-content:center}.fm30 .f9-sc h2{text-align:center}
+.fm30 .f9-num{right:4px}
+.f30-body{opacity:0;transform:translateY(24px);transition:opacity .8s .15s,transform .9s .15s cubic-bezier(.2,.8,.2,1)}.f30-body.in{opacity:1;transform:none}
+.f30-vis{display:flex;flex-direction:column;align-items:center;margin:6px 0 22px}
+.f30-story p,.f30-story{font:400 17.5px/1.72 var(--ui);color:rgba(236,241,250,.92);margin:0}
+.f30-story b{color:#fff;font-weight:650}
+.f30-gen{display:flex;flex-direction:column;gap:12px}
+.f30-gen p{font:400 16.5px/1.65 var(--ui);color:rgba(236,241,250,.9);margin:6px 0}.f30-gen .lead22{font:500 19px/1.5 var(--ui);color:#fff}
+.f30-gen .r9,.f30-gen .born26,.f30-gen .pt22>div,.f30-gen .yn22>div,.f30-gen .cd22>div,.f30-gen .bx26{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px 18px;box-sizing:border-box}
+.f30-gen .born26{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.f30-gen .born26>*{max-width:100%}
+.f30-gen .yn22{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.f30-gen .yn22{grid-template-columns:1fr}}
+.f30-gen [class*="ab"]>div,.f30-gen .ab25>div{padding:14px 16px}
+.f30-btw{margin:22px 0 0;padding:16px 18px 16px 18px;border-radius:20px;background:linear-gradient(120deg,rgba(243,205,125,.1),rgba(199,155,255,.09));border:1px solid rgba(243,205,125,.26)}
+.f30-btw span{display:block;font:700 10.5px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f3cd7d;margin-bottom:6px}
+.f30-btw p{margin:0;font:500 15px/1.6 var(--ui);color:rgba(255,238,205,.95)}.f30-btw b{color:#fff}
+.f30-r{margin:22px 0 0;text-align:center}.f30-r small{display:block;font:700 10.5px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(232,238,247,.5);margin-bottom:10px}
+.f30-r>div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.f30-r button{min-height:42px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 14px var(--ui);transition:all .25s}
+.f30-r button.on{background:linear-gradient(110deg,#3d8bff,#8b6bff 60%,#ff7fbf);border-color:transparent;transform:scale(1.05)}
+.f30-r p{margin:12px auto 0;max-width:560px;font:500 14.5px/1.55 var(--ui);color:rgba(232,238,247,.85);animation:fmIn .6s both}.f30-r p b{color:#f3cd7d}
+.f30-g{text-align:center;margin:4px 0 14px}.f30-g>p{font:500 17px/1.5 var(--ui);color:#fff;margin:0 0 14px}
+.f30-g>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.f30-g button{min-height:0;padding:16px 8px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .3s}
+.f30-g button b{font:600 38px/1 var(--disp);color:var(--c)}.f30-g button span{font:500 12.5px var(--ui);color:rgba(232,238,247,.75)}
+.f30-g button:not(:disabled):hover{transform:translateY(-3px);border-color:var(--c)}
+.f30-g button.ok{border-color:#7dffb0;background:rgba(125,255,176,.12);box-shadow:0 0 30px rgba(125,255,176,.25);transform:scale(1.04)}.f30-g button.no{border-color:#ff7f9f;background:rgba(255,127,159,.1);opacity:.7}
+.f30-g button:disabled:not(.ok):not(.no){opacity:.4}
+.f30-gr{font:500 15px var(--ui)!important;color:#c9e9ff!important;margin:14px 0 0!important}
+/* визуалы */
+.o30{position:relative;width:200px;height:200px;display:grid;place-items:center;align-content:center;text-align:center}
+.o30 i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);animation:orb30 6s linear infinite}.o30 i+i{inset:18px;border-style:dashed;animation-duration:14s;animation-direction:reverse}
+.o30::before{content:'';position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 34%,transparent),transparent 70%);animation:breath30 3.4s ease-in-out infinite}
+@keyframes orb30{to{transform:rotate(360deg)}}@keyframes breath30{50%{transform:scale(1.15);opacity:.7}}
+.o30 b{position:relative;font:600 76px/1 var(--disp);color:var(--c);text-shadow:0 0 40px var(--c);animation:pop29 .8s .1s both}
+.o30 span{position:relative;font:600 13px var(--ui);color:#fff;margin-top:4px}.o30 em{position:relative;font:500 12px var(--ui);color:rgba(232,238,247,.6);font-style:normal}.o30 small{position:absolute;bottom:-6px;font:700 10px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.d30{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.d30 b{font:600 clamp(34px,8vw,58px)/1 var(--disp);color:#fff;animation:drop30 .7s calc(var(--i)*90ms) both}.d30 b.dot{color:rgba(255,255,255,.3)}
+@keyframes drop30{from{opacity:0;transform:translateY(-40px) scale(.6);filter:blur(6px)}}
+.d30w{font:600 13px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:#c79bff;margin:10px 0 0}
+.n30{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}.n30 span{display:flex;flex-direction:column;align-items:center;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.05);min-width:28px;animation:drop30 .6s calc(var(--i)*70ms) both}.n30 b{font:600 20px var(--disp);color:#fff}.n30 i{font-style:normal;font:700 12px var(--ui);color:var(--c)}
+.m30{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(340px,100%)}.m30 div{aspect-ratio:1.3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);animation:drop30 .6s calc(var(--i)*70ms) both}.m30 div.e{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)}.m30 b{font:600 20px var(--disp);color:var(--c)}.m30 .e b{color:rgba(255,255,255,.25)}.m30 small{font:600 10.5px var(--ui);color:rgba(232,238,247,.6)}
+.t30{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.t30 div{position:relative;padding:14px 6px;border-radius:16px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);animation:drop30 .6s calc(var(--i)*110ms) both}.t30 .was{opacity:.5}.t30 .on{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--c) 30%,transparent)}
+.t30 small{font:600 11px var(--ui);color:rgba(232,238,247,.6)}.t30 b{display:block;font:600 30px/1.1 var(--disp);color:var(--c)}.t30 span{font:500 11.5px var(--ui);color:#fff}.t30 em{display:block;margin-top:6px;font:700 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-style:normal}
+.c30,.w30{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.w30 span,.w30 b{padding:10px 14px;border-radius:14px;font:600 22px var(--disp);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);animation:drop30 .6s calc(var(--i,4)*120ms) both}.w30 i{font-style:normal;color:rgba(255,255,255,.4)}.w30 b{box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent)}
+.q30{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.q30 span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 18px var(--disp);transition:all .4s}.q30 .m{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);border:1px solid var(--c)}.q30 .h{color:var(--c);border:1px dashed var(--c);animation:breath30 3s ease-in-out infinite}.q30 .q{color:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.1)}
+.q30l{font:500 12px var(--ui);color:rgba(232,238,247,.6);margin:10px 0 0;display:flex;gap:12px;align-items:center}.q30l i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:-6px}.q30l .m{background:#c79bff}.q30l .h{border:1px dashed #c79bff}.q30l .q{border:1px solid rgba(255,255,255,.3)}
+.y30{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.y30 div{min-width:120px;padding:14px;border-radius:18px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent)}.y30 .on{border-color:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 30%,transparent);transform:scale(1.05)}.y30 .off{opacity:.4;border-style:dashed}.y30 b{display:block;font:600 22px var(--disp);color:var(--c)}.y30 small{font:500 12px var(--ui);color:#fff}.y30 span{display:block;color:var(--c);letter-spacing:3px;margin-top:4px}
+.h30{filter:drop-shadow(0 0 50px color-mix(in srgb,var(--c) 55%,transparent));animation:born26 1.4s both}
+.s30{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.s30 div{width:92px;height:92px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(#f3cd7d calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative;isolation:isolate}.s30 div::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#0b1024;z-index:-1}.s30 b{font:600 20px var(--disp);color:#fff}.s30 small{font:500 11px var(--ui);color:rgba(232,238,247,.6)}
+.p30{display:flex;flex-direction:column;gap:8px;width:min(460px,100%)}.p30>div{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto 6px;column-gap:12px;align-items:center;padding:8px 14px 10px 8px;border-radius:18px;background:rgba(255,255,255,.04);animation:drop30 .6s calc(var(--i)*100ms) both}.p30 svg,.p30 .emb25{grid-row:span 2}.p30 b{font:600 15px var(--ui);color:#fff}.p30 span{font:600 15px var(--disp);color:var(--c)}.p30 i{grid-column:2/4;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.p30 i em{display:block;height:100%;background:var(--c);animation:grow30 1.2s .4s both}
+@keyframes grow30{from{width:0!important}}
+.v30{display:flex;align-items:center;justify-content:center;gap:14px}.v30>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--c,#c79bff) 10%,transparent);border:1px solid color-mix(in srgb,var(--c,#c79bff) 35%,transparent)}.v30 b{font:600 15px var(--ui);color:#fff}.v30 span{font:500 12px var(--ui);color:rgba(232,238,247,.6)}.v30>i{font:600 26px var(--disp);font-style:normal;background:linear-gradient(110deg,#8fe3ff,#c79bff,#ff9ec7);-webkit-background-clip:text;background-clip:text;color:transparent;animation:breath30 2.6s ease-in-out infinite}
+.f30-epi .f30-story p{font-size:19px;line-height:1.75}
+.f30-sum{display:flex;gap:12px;justify-content:center;margin:8px 0 14px}.f30-sum div{padding:14px 20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.f30-sum b{display:block;font:600 30px var(--disp);color:#f3cd7d}.f30-sum small{font:500 12px var(--ui);color:rgba(232,238,247,.7)}
+@media(max-width:560px){.fm30 .f9-flow{padding:0 16px 46vh}.f30-story p,.f30-story{font-size:16.5px}.o30{width:170px;height:170px}.o30 b{font-size:62px}.t30{grid-template-columns:repeat(2,1fr)}.f30-g button b{font-size:30px}}
+/* мой код: кольцо процента */
+.my29-today .pp-s{flex:none;width:86px!important;height:86px!important;aspect-ratio:1;font-size:20px}
+#fm28.fm29{display:block;overflow-y:auto!important;overflow-x:hidden!important;scroll-behavior:auto}
+@media(max-width:560px){.fm30 .f9-rail{display:none}}
 </style></head><body><script>/* shim: минимальное окружение движка разборов вне игры */
 const $=s=>document.querySelector(s);const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1323,6 +1395,144 @@ close28=function(){const st=FM28;if(st){clearTimeout(st.tm);amb28(st,false);remo
 /* фильмы получают кадр тора по коду и тип */
 (function(){const _p=filmPersonal28;filmPersonal28=function(c,n){const B=blocks22(c,n);const D=c.V.map(v=>v[0]);film28({kind:'фильм твоего кода',title:esc(n||'Твой код'),sub:c.date+' · '+D.join('·'),route:D,scenes:[...fromBlocks28(B,4),focusScene28([`Включай ${DIG16[D[1]][1].toLowerCase()} каждый день: ${MINE18[D[1]][0]}.`,`Следи за ловушкой: ${TRAP19[D[0]]}.`,`Держи формулу: «${AFF19[D[3]]}»`])],endT:'Твоя история в числах',endP:'Полный разбор ждёт тебя.',endBtn:['Открыть полный разбор',()=>reading18(c,n||'','ov')]})}})();
 filmGen28=function(cfg){film28({kind:cfg.kind||'фильм',title:cfg.title,sub:cfg.small,route:cfg.route,scenes:[...fromBlocks28(cfg.blocks,3),...(cfg.focus?[focusScene28(cfg.focus)]:[])],endT:'Конец истории',endP:`Полный разбор: ${cfg.tabs.length} разделов.`,endBtn:['Открыть полный разбор',()=>cfg.full(cfg.tabs[0][0])]})};
+
+/* ================= FILM30 · «Фильм о тебе»: история по главам, «Далее», угадайки, связи, люди ================= */
+const lc30=s=>s?s.charAt(0).toLowerCase()+s.slice(1):'';
+const nm30=d=>DIG16[d][1];const nml30=d=>lc30(DIG16[d][1]);
+const pick30=(a,seed)=>a[Math.abs(seed)%a.length];
+const REL30={'двойник':'одна и та же сила звучит дважды — и талант, и тень у тебя в двойном размере','зеркало':'они складываются в 9 — в Источник: одно закрывает то, чего не хватает другому','полярность':'это одна энергия в двух направлениях — то вглубь, то в масштаб','порождение':'одно рождает другое по кольцу 1-2-4-8-7-5: у тебя внутри работает естественный двигатель','резонанс':'они звучат в одном цикле — поэтому тебе легко быть цельным','буст':'одно усиливает другое, как турбина: вместе они дают больше, чем по отдельности','поле':'они из разных миров — и между ними натянуто поле, в котором ты растёшь'};
+const rel30=(a,b)=>{const r=rel17(a,b);return [r[0],REL30[r[0]]||r[1]]};
+/* ---------- визуалы ---------- */
+const orb30=(d,sub,chain)=>`<div class="o30" style="--c:${CYCOL18(d)}"><i></i><i></i><b>${d}</b><span>${nm30(d)}</span>${chain&&chain.length>1?`<em>${chain.join(' → ')}</em>`:''}${sub?`<small>${sub}</small>`:''}</div>`;
+const chain30=c=>`<div class="c30">${c.V.map((v,i)=>`<span style="--c:${CYCOL18(v[0])};--i:${i}"><small>${['день','дата','1+2','1+2+3'][i]}</small><b>${v[2][0]}</b><em>${v[0]}</em></span>`).join('')}</div>`;
+const mx30=N=>`<div class="m30">${[1,4,7,2,5,8,3,6,9].map((k,i)=>`<div style="--c:${CYCOL18(k)};--i:${i}" class="${N.sq[k]?'':'e'}"><b>${N.sq[k]?String(k).repeat(N.sq[k]):'—'}</b><small>${ZONE18[k]}</small></div>`).join('')}</div>`;
+const tl30=N=>{const ch=N.ages.findIndex(a=>N.age>=a[0]&&N.age<=a[1]);return `<div class="t30">${N.ages.map((a,i)=>`<div class="${i===ch?'on':i<ch?'was':''}" style="--c:${CYCOL18(N.P[i])};--i:${i}"><small>${a[0]}–${a[1]===99?'∞':a[1]}</small><b>${N.P[i]}</b><span>${nm30(N.P[i])}</span>${i===ch?`<em>ты здесь · ${N.age}</em>`:''}</div>`).join('')}</div>`};
+const ppl30=L=>`<div class="p30">${L.map(([p,s,pc],i)=>`<div style="--i:${i};--c:${CL25[autoCls25(pc)].c}">${emb25(autoCls25(pc),44)}<b>${esc(p.n)}</b><span>${s}%</span><i><em style="width:${s}%"></em></i></div>`).join('')}</div>`;
+/* ---------- данные о людях ---------- */
+function people30(c){const me=S.me&&S.me.d===c.date;return (S.people||[]).map(p=>[p,code16(p.d)]).filter(([p,pc])=>pc&&!(pc.date===c.date&&me)).map(([p,pc])=>[p,compat18(c,pc).score,pc])}
+/* ---------- сценарий личного фильма ---------- */
+function story30(c,n){const N=num18(c),D=c.V.map(v=>v[0]),name=n||'Ты',k=autoCls25(c),C=CL25[k],seed=D.reduce((a,b)=>a*7+b,N.lp);
+ const [dd,mm,yy]=c.date.split('.').map(Number);const wd=new Date(yy,mm-1,dd).toLocaleDateString('ru',{weekday:'long'});
+ const cy=[0,0,0];D.forEach(d=>{if(d)cy[cyOf19(d)]++});const lead=cy.indexOf(Math.max(...cy));const miss=cy.map((x,i)=>x?-1:i).filter(i=>i>=0);
+ const P=people30(c).sort((a,b)=>b[1]-a[1]);const CH=[];
+ const opts3=(d)=>{const o=new Set([d]);let s=seed;while(o.size<3){s=s*31+7;o.add(Math.abs(s)%9+1)}return [...o].sort((a,b)=>((a*seed)%5)-((b*seed)%5))};
+ /* 1. пролог */
+ CH.push({ic:'✦',k:'пролог',t:`${esc(name)}, это фильм о тебе`,vis:`<div class="d30">${c.date.split('').map((x,i)=>`<b style="--i:${i}" class="${x==='.'?'dot':''}">${x}</b>`).join('')}</div><p class="d30w">${wd}</p>`,
+  story:`${wd[0].toUpperCase()+wd.slice(1)}, ${c.date}. В этот день в мир пришёл человек с кодом <b>${D.join(' · ')}</b>. Дата — не набор цифр, а партитура: из неё по авторской системе собираются четыре слоя тебя, твой герой, частота целого, скрытые цифры, главы жизни${P.length?` и то, как ты звучишь с ${P.length} ${P.length===1?'человеком':'людьми'} из твоего круга`:''}. Я сведу всё это в одну историю и подсвечу то, что легко пропустить между строк.`,
+  btw:`Все ${N.digs.length} цифр даты в сумме дают <b>${c.V[1][2][0]}</b>${c.V[1][2].length>1?` → ${c.V[1][2].slice(1).join(' → ')}`:''}. ${N.zeros?`В дате ${N.zeros} ${N.zeros===1?'ноль':'нуля'} — пространство: в твоей жизни важны паузы, из которых рождаются рывки.`:'В дате нет нулей: ты живёшь без пауз, тебе важно научиться их брать.'}${c.master.length?` И есть мастер-числа ${c.master.join(', ')} — редкая настройка, она есть далеко не у всех.`:''}`,
+  q:'start'});
+ /* 2. имя */
+ if(n){const w=word18(n);if(w.s){const r=rel30(w.v,D[3]);CH.push({ic:'Aa',k:'код имени',t:'Что звучит в твоём имени',vis:`<div class="n30">${String(n).toUpperCase().split('').filter(ch=>LET18[ch]).map((ch,i)=>`<span style="--c:${CYCOL18(LET18[ch])};--i:${i}"><b>${ch}</b><i>${LET18[ch]}</i></span>`).join('')}</div>${orb30(w.v,'число имени')}`,
+  story:`Имя — первое, что слышат о тебе люди. Буквы «${esc(n)}» складываются в <b>${w.s}${w.s>9?' → '+w.v:''}</b> — это ${nml30(w.v)}. Гласные, душа имени, дают ${w.soul} (${nml30(w.soul)}), согласные, его маска, — ${w.mask} (${nml30(w.mask)}). Душа — то, что люди чувствуют, маска — то, что они видят первым.`,
+  btw:`Имя и ядро кода — <b>${r[0]}</b>: ${r[1]}. ${D.includes(w.v)?'Число имени уже стоит в твоём коде — имя подтверждает тебя.':'Числа имени нет в коде даты — имя добавляет тебе грань, которой не было от рождения.'}`,q:'react',d:w.v})}}
+ /* 3. внутри */
+ const r01=rel30(D[0],D[3]);CH.push({ic:'◉',k:'глава 1 · внутренний мир',t:'Какой ты, когда никто не смотрит',vis:orb30(D[0],'внутри',c.V[0][2]),
+  story:`${DP17[D[0]][0]} Твоя внутренняя цифра — ${D[0]}, ${nml30(D[0])}: ${DIG16[D[0]][2]}. Тебя заряжает ${lc30(F18[D[0]][3])}. В близости ты такой: ${F18[D[0]][1]}.`,
+  btw:`Внутри ${nml30(D[0])}, а в ядре ${nml30(D[3])} — это <b>${r01[0]}</b>: ${r01[1]}. ${c.V[0][1]>9?`А день ${c.V[0][1]} даёт проводник: энергия входит через ${nml30(+String(c.V[0][1])[0])} и выходит через ${nml30(+String(c.V[0][1])[1])}.`:''}`,q:'react',d:D[0]});
+ /* 4. действие */
+ const r12=rel30(D[0],D[1]);CH.push({ic:'➜',k:'глава 2 · действие',t:'Как ты двигаешься в мире',vis:orb30(D[1],'в действии',c.V[1][2]),
+  story:`${DP17[D[1]][1]} Твоё — ${MINE18[D[1]][0]}. Не твоё — ${MINE18[D[1]][1]}. Людям рядом ты даёшь ${GIVE19[D[1]]}. А чтобы говорить с тобой, нужно так: ${TALK19[D[1]]}.`,
+  btw:`Между тем, что ты чувствуешь (${D[0]}), и тем, как действуешь (${D[1]}), — <b>${r12[0]}</b>: ${r12[1]}. ${r12[0]==='поле'?'Поэтому иногда кажется, что внутри одно, а снаружи получается другое. Это не ошибка, а твой диапазон.':'Поэтому, когда ты в себе, действие идёт само.'}`,q:'react',d:D[1]});
+ /* 5. реализация */
+ const r23=rel30(D[1],D[2]);CH.push({ic:'✚',k:'глава 3 · реализация',t:'Где ты становишься результатом',vis:orb30(D[2],'реализация',c.V[2][2]),
+  story:`${DP17[D[2]][2]} Деньги у тебя ведут себя так: ${F18[D[2]][0]}. Твои сферы — ${WORK19[D[2]]}. Жизнь подсказывает: ${LIFE17[D[2]][1]}.`,
+  btw:`${c.type==='axis'?`Реализация стоит на оси 3-6-9 — ты <b>осевой</b> тип: к тебе возвращаются, через тебя проходит поток, твоё дело — держать канал.`:`Реализация вне оси 3-6-9 — ты <b>кольцевой</b> тип: результат рождается в движении по кругу, через людей и циклы.`} Действие и результат — ${r23[0]}: ${r23[1]}.`,q:'react',d:D[2]});
+ /* 6. ядро — угадайка */
+ const lpR=N.lp===D[3]?'Путь жизни и ядро совпадают — дорога и цель у тебя одно и то же. Это редкая прямая линия.':`Путь жизни — ${N.lp} (${nml30(N.lp)}), а ядро — ${D[3]}: ты идёшь через ${nml30(N.lp)}, чтобы прийти к ${nml30(D[3])}.`;
+ CH.push({ic:'◎',k:'глава 4 · ядро',t:'Зачем ты здесь',guess:{q:'Угадай: что, по-твоему, у тебя в ядре — в самом глубоком слое?',a:D[3],o:opts3(D[3]).map(d=>[d,nm30(d)])},vis:orb30(D[3],'ядро',c.V[3][2]),
+  story:`${DP17[D[3]][3]} Твоя суперсила — «${SUP17[D[3]][0]}»: ${SUP17[D[3]][1]} Формула, которую стоит повторять: <b>«${AFF19[D[3]]}»</b>`,
+  btw:lpR,q:'react',d:D[3]});
+ /* 7. герой */
+ CH.push({ic:C.e||'✦',k:'глава 5 · твой герой',t:C.n,vis:`<div class="h30" style="--c:${C.c}">${emb25(k,190)}</div>`,
+  story:`${C.t}. ${C.why} В игре «Искусство тишины» этот класс получает пассивную силу: ${lc30(C.pass)}. Навыки — «${C.sk.join('» и «')}».${LIFE26[k]?` В жизни это выглядит так: ты ${LIFE26[k][0]}; твои поля — ${LIFE26[k][1]}.`:''}`,
+  btw:`Класс собирается из ядра${c.master.length?` и мастер-чисел ${c.master.join(', ')}`:''}. ${c.master.length?'Мастер-число в цепочке — это открытая антенна: интуиция у тебя работает сильнее среднего.':'Мастер-чисел в цепочках нет: твоя сила — в чистом звучании четырёх цифр, без посредников.'}`,q:'react',d:D[3]});
+ /* 8. целое и мост */
+ CH.push({ic:'∑',k:'глава 6 · число целого',t:'Как тебя чувствуют до слов',guess:{q:'Сумма всех четырёх полных чисел — твоя частота. Как думаешь, какая?',a:c.v5,o:opts3(c.v5).map(d=>[d,nm30(d)])},vis:`<div class="w30">${c.V.map((v,i)=>`<span style="--c:${CYCOL18(v[0])};--i:${i}">${v[2][0]}</span>`).join('<i>+</i>')}<i>=</i><b style="--c:${CYCOL18(c.v5)}">${c.whole.join(' → ')}</b></div>`,
+  story:`Сложи все четыре слоя целиком — ${c.V.map(v=>v[2][0]).join(' + ')} = ${c.whole.join(' → ')}. Это <b>${nml30(c.v5)}</b>: ${DIG16[c.v5][2]}. Так тебя чувствуют люди и пространство ещё до того, как ты что-то сказал. Сила этой частоты — ${DIG16[c.v5][3]}.`,
+  btw:`Мост между внутренним и ядром — <b>${c.bridge}</b> (${nml30(c.bridge)}): чтобы из «${nml30(D[0])}» дойти до «${nml30(D[3])}», тебе нужно пройти через ${nml30(c.bridge)}. ${c.v5===D[3]?'Целое совпадает с ядром — ты звучишь тем, кем являешься. Тебя трудно не понять.':D.includes(c.v5)?'Частота целого уже есть в коде — она усиливает один из слоёв.':'Частоты целого нет среди четырёх слоёв — это твоё пятое измерение, которое люди замечают раньше тебя самого.'}`,q:'react',d:c.v5});
+ /* 9. скрытые и тихие */
+ const carriers=d=>P.filter(([p,s,pc])=>pc.V.some(v=>v[0]===d)).map(x=>x[0].n);
+ CH.push({ic:'◌',k:'глава 7 · между строк',t:'Цифры, которых нет на витрине',vis:`<div class="q30">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<span class="${D.includes(d)?'m':c.hidden.includes(d)?'h':'q'}" style="--c:${CYCOL18(d)}">${d}</span>`).join('')}</div><p class="q30l"><i class="m"></i>в коде <i class="h"></i>скрытые <i class="q"></i>тихие</p>`,
+  story:`${c.hidden.length?`Скрытые цифры — ${c.hidden.join(', ')} — живут внутри проводников (${c.V.filter(v=>v[1]>9).map(v=>v[1]).join(', ')||'цепочек'}). Их не видно в коде, но они работают фоном: ${c.hidden.map(d=>nml30(d)).join(', ')}. Это то, что ты умеешь, но сам об этом не говоришь.`:'Скрытых цифр почти нет: что у тебя в коде, то и в жизни, без двойного дна.'} ${c.quiet.length?`Тихие цифры — ${c.quiet.join(', ')} — не звучат нигде: ни в слоях, ни в проводниках. Их энергию ты берёшь у мира — через людей, места и практики.`:'Тихих цифр нет — у тебя звучит весь спектр.'}`,
+  btw:c.quiet.length?c.quiet.slice(0,3).map(d=>{const cr=carriers(d);return `<b>${d} · ${nml30(d)}</b> — ${cr.length?`её приносят в твою жизнь: ${cr.slice(0,3).map(esc).join(', ')}`:`ищи людей с ${d} в коде; а пока включай сам: ${lc30(DIG16[d][5])}`}.`}).join('<br>'):'Ты самодостаточен по цифрам — твоя задача не брать, а отдавать.',q:'react',d:c.quiet[0]??D[0]});
+ /* 10. матрица */
+ const strong=[1,2,3,4,5,6,7,8,9].sort((a,b)=>N.sq[b]-N.sq[a])[0];const emp=[1,2,3,4,5,6,7,8,9].filter(k=>!N.sq[k]);const lines=LINES18.filter(l=>l[2].every(x=>N.sq[x]));
+ CH.push({ic:'▦',k:'глава 8 · матрица',t:'Где у тебя густо, а где пусто',vis:mx30(N),
+  story:`Цифры даты раскладываются по девяти зонам. Гуще всего — <b>${ZONE18[strong]}</b> (${String(strong).repeat(N.sq[strong])}): ${ZTXT18[strong][Math.min(N.sq[strong],3)]}. ${emp.length?`Пустые зоны — ${emp.map(k=>ZONE18[k]).join(', ')}: здесь ты не от природы силён, а учишься.`:'Пустых зон нет — редкая полнота.'}`,
+  btw:lines.length?`Собранные линии: ${lines.map(l=>`<b>${l[0]}</b> (${l[1]}) — ${l[3]}`).join('; ')}.`:'Ни одна линия квадрата не собрана целиком — твоя сила не в готовых связках, а в том, как ты соединяешь разное.',q:'react',d:strong});
+ /* 11. циклы и узоры */
+ const pt=pat19(c,N).slice(0,3);CH.push({ic:'⟳',k:'глава 9 · узоры',t:CYC19[lead].n,vis:`<div class="y30">${CYC19.map((y,i)=>`<div class="${i===lead?'on':cy[i]?'':'off'}" style="--c:${y.col}"><b>${y.k}</b><small>${y.n}</small><span>${'●'.repeat(cy[i])||'○'}</span></div>`).join('')}</div>`,
+  story:`${CYC19[lead].lot} ${CYC19[lead].e} ${miss.length?`Цикла ${miss.map(i=>CYC19[i].k).join(' и ')} в коде нет. ${miss.map(i=>CYC19[i].miss).join(' ')}`:'Все три цикла звучат — ты можешь и создавать, и соединять, и держать ось.'}`,
+  btw:pt.map(p=>`<b>${p[1]}</b> — ${p[2]}`).join('<br>'),q:'react',d:D[lead]||D[3]});
+ /* 12. тень */
+ CH.push({ic:'◐',k:'глава 10 · тень',t:'Где ты сам себе мешаешь',vis:orb30(D[1],'ловушка'),
+  story:`У каждой силы есть обратная сторона. Твоя главная ловушка — ${TRAP19[D[1]]}. Внутри это ощущается так: ${lc30(PR17[D[0]][0])} А в ядре тень звучит как «${DIG16[D[3]][4]}».`,
+  btw:`Выход не в борьбе, а в практике: ${PR17[D[0]][1]} ${HACK17[D[1]]?HACK17[D[1]][0]:''}`,q:'react',d:D[1],qt:['Узнаю','Бывает','Не про меня']});
+ /* 13. главы жизни */
+ const ch=N.ages.findIndex(a=>N.age>=a[0]&&N.age<=a[1]);CH.push({ic:'⌛',k:'глава 11 · главы жизни',t:`Сейчас идёт ${['первая','вторая','третья','четвёртая'][ch]} глава`,vis:tl30(N),
+  story:`Жизнь делится на четыре главы с вершинами. Тебе ${N.age}, и сейчас вершина — <b>${N.P[ch]} · ${nml30(N.P[ch])}</b>: ${DIG16[N.P[ch]][2]}. Урок этой главы — ${N.C[ch]?nml30(N.C[ch]):'выбор без подсказок'}.${ch<3?` Следующая глава начнётся в ${N.ages[ch+1][0]} и принесёт ${nml30(N.P[ch+1])}.`:' Это последняя и самая свободная глава — время отдавать.'}`,
+  btw:`Каждая глава учит тому, чего не хватало в прошлой. ${N.P[ch]===D[3]?'Вершина совпадает с ядром — ты сейчас в своём лучшем возрасте.':D.includes(N.P[ch])?'Вершина главы есть в твоём коде — сейчас ты в своей стихии.':'Вершины главы нет в коде — жизнь сейчас учит тебя новому языку.'}`,q:'react',d:N.P[ch]});
+ /* 14. сейчас */
+ const t=new Date(),td=dayScore18(c,t);const best=[];for(let i=1;i<21&&best.length<3;i++){const dt=new Date(t);dt.setDate(t.getDate()+i);const r=dayScore18(c,dt);if(r.score>=80)best.push([dt,r.score])}
+ CH.push({ic:'☀',k:'глава 12 · сейчас',t:`Личный год ${N.py}`,vis:`<div class="s30"><div style="--p:${td.score}"><b>${td.score}%</b><small>сегодня</small></div>${best.map(([dt,s])=>`<div style="--p:${s}"><b>${s}%</b><small>${dt.toLocaleDateString('ru',{day:'numeric',month:'short'})}</small></div>`).join('')}</div>`,
+  story:`Этот год для тебя — ${nml30(N.py)}: ${DAYACT18[N.py]}. Месяц — ${N.pm} (${DAYACT18[N.pm]}), а сегодня личный день ${N.pd}: ${DAYACT18[N.pd]}. ${best.length?`Ближайшие сильные дни — ${best.map(([dt])=>dt.toLocaleDateString('ru',{day:'numeric',month:'long'})).join(', ')}: планируй важное на них.`:''}`,
+  btw:`Вопрос, с которым стоит прожить сегодня: <b>${Q19[td.dc.V[0][0]]}</b>`,q:'react',d:N.py});
+ /* 15. люди */
+ if(P.length){const top=P.slice(0,5);const mir=P.find(([p,s,pc])=>pc.V[3][0]+D[3]===9);const tw=P.find(([p,s,pc])=>pc.V[3][0]===D[3]);const fill=miss.length?P.find(([p,s,pc])=>pc.V.some(v=>v[0]&&miss.includes(cyOf19(v[0])))):null;const low=P[P.length-1];
+  CH.push({ic:'◎',k:'глава 13 · твои люди',t:`Ты не один: ${P.length} ${P.length===1?'человек':'людей'} в круге`,vis:ppl30(top),
+   story:`Сильнее всего ты звучишь с <b>${esc(top[0][0].n)}</b> — ${top[0][1]}%. ${top[1]?`Дальше ${top.slice(1,3).map(x=>`${esc(x[0].n)} (${x[1]}%)`).join(' и ')}. `:''}${mir?`${esc(mir[0].n)} — твоё зеркало: ваши ядра складываются в 9, рядом с этим человеком закрывается то, чего тебе не хватает. `:''}${tw?`${esc(tw[0].n)} — твой двойник по ядру: вы понимаете друг друга без слов, но и тени у вас общие. `:''}`,
+   btw:`${fill?`${esc(fill[0].n)} приносит в твою жизнь цикл ${miss.map(i=>CYC19[i].k).join('/')}, которого нет в твоём коде — держи этого человека ближе в делах.`:'Твой круг звучит в твоих же циклах — добавь людей из других циклов, чтобы расти.'}${P.length>1&&low[1]<60?` С ${esc(low[0].n)} резонанс самый низкий (${low[1]}%) — это не плохо: такие люди учат тебя тому, чего ты не умеешь.`:''}`,q:'react',d:D[3]});
+  top.slice(0,Math.min(3,top.length)).forEach(([p,s,pc],i)=>{const k2=compat18(c,pc);const rr=rel30(D[3],pc.V[3][0]);const best=k2.rows.slice().sort((a,b)=>b[4]-a[4])[0];const L=['внутри','в действии','в реализации','в ядре'];const J=k2.J.map(x=>x[0]);
+   CH.push({ic:'⟷',k:`ты и ${esc(p.n)}`,t:`${s}% · ${rr[0]}`,vis:`<div class="v30"><div style="--c:${CL25[k].c}">${emb25(k,70)}<b>${esc(name)}</b><span>${D.join('·')}</span></div><i>${s}%</i><div style="--c:${CL25[autoCls25(pc)].c}">${emb25(autoCls25(pc),70)}<b>${esc(p.n)}</b><span>${pc.V.map(v=>v[0]).join('·')}</span></div></div>`,
+    story:`Ваши ядра — ${D[3]} и ${pc.V[3][0]}: <b>${rr[0]}</b>, ${rr[1]}. Сильнее всего вы совпадаете ${L[best[0]]}: ${best[1]} и ${best[2]} — ${best[3][0]}. ${esc(p.n)} — ${CL25[autoCls25(pc)].n.toLowerCase()}, а ты — ${C.n.toLowerCase()}: ${autoCls25(pc)===k?'два одинаковых героя, вам легко, но важно не застрять в одном сценарии':'разные герои, и в этом ваша сила — вы закрываете друг другу слепые зоны'}.`,
+    btw:`Общий код пары — <b>${J.join(' · ')}</b>. Вместе вы ${DAYACT18[J[3]]||'создаёте новое'}. ${p.note?`Твоя заметка: «${esc(p.note)}».`:''} Совет: ${TALK19[pc.V[1][0]]} — так с ${esc(p.n)} говорить проще всего.`,q:'react',d:J[3]})});
+  let E={};try{E=engine26([{n:name,c,d:c.date,me:1,cat:'me',cats:['me']},...P.map(([p,s,pc])=>({n:p.n,d:p.d,c:pc,cat:(p.cats||[p.cat||'other'])[0],cats:p.cats||[p.cat||'other']}))])}catch(e){}if(E.intro&&E.intro.length){const [a,b,s]=E.intro[0];const Nn=[name,...P.map(x=>x[0].n)];CH.push({ic:'🔗',k:'глава 14 · проводник',t:'Кого тебе стоит познакомить',vis:`<div class="v30"><div><b>${esc(Nn[a])}</b></div><i>${s}%</i><div><b>${esc(Nn[b])}</b></div></div>`,story:`Ты — тот, через кого люди находят друг друга. В твоём круге <b>${esc(Nn[a])}</b> и <b>${esc(Nn[b])}</b> из разных частей твоей жизни, но звучат вместе на ${s}%. Познакомь их — и посмотри, что вырастет.`,btw:'Ты знаешь обоих, а они друг друга — нет. Это и есть роль проводника: соединять людей и проекты.',q:'react',d:D[1]})}}
+ else CH.push({ic:'◎',k:'глава 13 · твои люди',t:'Кого тебе искать',vis:`<div class="y30">${[9-D[3]||9,...miss.map(i=>CYC19[i].a[0])].slice(0,3).map(d=>`<div style="--c:${CYCOL18(d)}" class="on"><b>${d}</b><small>${nm30(d)}</small></div>`).join('')}</div>`,
+  story:`Пока в фильме только ты. Твоё зеркало — люди с <b>${9-D[3]||9}</b> в ядре (${nml30(9-D[3]||9)}): рядом с ними закрывается то, чего тебе не хватает. ${miss.length?miss.map(i=>CYC19[i].miss).join(' '):''} Твой партнёр по жизни: ${F18[D[3]][11]}.`,
+  btw:'Добавь людей в «Круг» — и этот фильм станет другим: в нём появятся главы о каждом из них и инсайты между вами.',q:'react',d:9-D[3]||9});
+ /* 16. эпилог */
+ CH.push({ic:'∞',k:'эпилог',t:'Твоя история целиком',epi:1,vis:`<div class="h30 sm" style="--c:${C.c}">${emb25(k,120)}</div>`,
+  story:`${esc(name)}, если собрать всё вместе: внутри ты — ${nml30(D[0])}, в мир выходишь через ${nml30(D[1])}, результатом становишься через ${nml30(D[2])}, а в ядре у тебя ${nml30(D[3])}. Люди чувствуют тебя как ${nml30(c.v5)} ещё до слов. Твой герой — ${C.n.toLowerCase()}: ${lc30(C.t)}. Сейчас идёт глава ${nml30(N.P[ch])}, а этот год про ${DAYACT18[N.py].split(',')[0]}. ${P.length?`И ты не один: ${P.slice(0,3).map(x=>esc(x[0].n)).join(', ')} звучат с тобой сильнее всего.`:''} Всё это — не предсказание, а карта. Идти по ней — тебе.`,
+  btw:`Твоя формула: <b>«${AFF19[D[3]]}»</b>`});
+ return CH}
+/* ---------- движок ---------- */
+const ANS30={yes:['Да, это я','Отчасти','Не про меня'],key:['yes','mid','no']};
+function film30(cfg){close28();const CH=cfg.chapters;const el=document.createElement('div');el.id='fm28';el.className='fm29 fm30';
+ el.innerHTML=`<div class="f9-top"><span class="fm-lg">${typeof LG22==='function'?LG22(18):''}</span><div class="f9-tt"><b>${cfg.title}</b><small>${cfg.sub||''}</small></div><button id="fmS" title="Звук">♪</button><button id="fmA" title="Показать всё">⏭</button><button id="fmX" title="Закрыть">✕</button><i class="f9-pr"><b id="fmBar"></b></i></div>
+ <nav class="f9-rail" id="fmRail">${CH.map((s,i)=>`<button data-j="${i}" title="${(s.t||'').replace(/<[^>]+>/g,'').replace(/"/g,'')}"><i></i></button>`).join('')}</nav>
+ <div class="f9-flow" id="fmFlow"><section class="f9-open"><div class="f9-open-t"><span class="k6">${cfg.kind||'фильм'}</span><h1>${cfg.title}</h1><p>${cfg.sub||''}</p><p class="f9-open-n">${CH.length} глав · ≈ ${Math.max(3,Math.round(CH.length*0.6))} мин</p></div><div class="f9-open-tor"><svg viewBox="0 0 600 600" id="fmTor"></svg></div></section></div>
+ <div class="f30-dock"><span id="fmN">0 / ${CH.length}</span><button class="go21" id="fmNext">Начать <span>▶</span></button></div>`;
+ document.body.appendChild(el);document.documentElement.classList.add('fm-lock');
+ const st={i:-1,el,cfg,amb:null,ans:{},cur:null};FM28=st;try{tor22($('#fmTor'),cfg.route||null)}catch(e){}
+ const flow=$('#fmFlow'),nx=$('#fmNext');
+ const bar=()=>{$('#fmBar').style.width=((st.i+1)/CH.length*100)+'%';$('#fmN').textContent=`${st.i+1} / ${CH.length}`;$$('#fmRail [data-j]').forEach((b,k)=>{b.classList.toggle('ok',k<=st.i);b.classList.toggle('now',k===st.i)})};
+ const label=()=>{const s=CH[st.i];if(st.i+1>=CH.length&&!(s&&s.guess&&!s.done)){nx.innerHTML='Финал <span>∞</span>'}else if(s&&s.guess&&!s.done)nx.innerHTML='Показать ответ <span>✓</span>';else nx.innerHTML=st.i<0?'Начать <span>▶</span>':'Далее <span>↓</span>'};
+ const goTo=sec=>{const top=sec.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-70;el.scrollTo({top,behavior:'smooth'})};
+ const reveal=(i,sec,fast)=>{const s=CH[i];s.done=1;const b=sec.querySelector('.f30-body');b.hidden=false;if(!fast){const nw=words22(b.querySelector('.f30-story'),900);}if(s.on)try{s.on(sec)}catch(e){}requestAnimationFrame(()=>b.classList.add('in'));label()};
+ const render=(i,fast)=>{const s=CH[i];const sec=document.createElement('section');sec.className='f9-sc f30-ch'+(s.epi?' f30-epi':'');sec.id='fs'+i;if(s.col)sec.style.setProperty('--cc',s.col);
+  const g=s.guess;sec.innerHTML=`<div class="f9-num">${String(i+1).padStart(2,'0')}</div><div class="f9-head"><i>${s.ic||'✦'}</i><span>${s.k||''}</span></div><h2><span>${s.t||''}</span></h2>
+  ${g?`<div class="f30-g"><p>${g.q}</p><div>${g.o.map(([d,t])=>`<button data-g="${d}" style="--c:${CYCOL18(d)}"><b>${d}</b><span>${t}</span></button>`).join('')}</div><p class="f30-gr" hidden></p></div>`:''}
+  <div class="f30-body" ${g&&!fast?'hidden':''}>${s.vis?`<div class="f30-vis">${s.vis}</div>`:''}${s.story?`<div class="f30-story">${/^\s*</.test(s.story)?s.story:`<p>${s.story}</p>`}</div>`:''}${s.h?`<div class="f30-gen">${s.h}</div>`:''}${s.btw?`<div class="f30-btw"><span>✦ между строк</span><p>${s.btw}</p></div>`:''}
+  ${s.q==='react'?`<div class="f30-r"><small>узнаёшь себя?</small><div>${(s.qt||ANS30.yes).map((t,j)=>`<button data-r="${ANS30.key[j]}">${t}</button>`).join('')}</div><p hidden></p></div>`:''}</div>`;
+  flow.appendChild(sec);requestAnimationFrame(()=>sec.classList.add('in'));
+  if(g){const gr=sec.querySelector('.f30-gr');sec.querySelectorAll('[data-g]').forEach(btn=>btn.onclick=()=>{if(s.done)return;const ok=+btn.dataset.g===g.a;st.ans['g'+i]=ok;sec.querySelectorAll('[data-g]').forEach(x=>{x.disabled=true;if(+x.dataset.g===g.a)x.classList.add('ok');else if(x===btn)x.classList.add('no')});gr.hidden=false;gr.innerHTML=ok?'✓ В точку. Ты себя чувствуешь.':`Не угадал — у тебя <b>${g.a}</b>. Самое интересное как раз в этом:`;chime(ok?639:396);reveal(i,sec)});if(fast){sec.querySelectorAll('[data-g]').forEach(x=>{x.disabled=true;if(+x.dataset.g===g.a)x.classList.add('ok')})}}
+  else if(!fast){words22(sec.querySelector('.f30-story')||sec.querySelector('.f30-gen')||document.createElement('div'),900);s.done=1;if(s.on)try{s.on(sec)}catch(e){}requestAnimationFrame(()=>sec.querySelector('.f30-body').classList.add('in'))}else{s.done=1;sec.querySelector('.f30-body').classList.add('in');if(s.on)try{s.on(sec)}catch(e){}}
+  sec.querySelectorAll('[data-r]').forEach(btn=>btn.onclick=()=>{const v=btn.dataset.r;st.ans['r'+i]=v;sec.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===btn));const p=sec.querySelector('.f30-r p');p.hidden=false;const d=s.d??0;p.innerHTML=v==='yes'?`Значит, эта грань включена. Держи её: <b>${AFF19[d]}</b>`:v==='mid'?`Грань наполовину спит. Включай её так: ${lc30((HACK17[d]||[DIG16[d][5]])[0])}`:`Эта грань пока молчит — значит, тут твой рост. Разбуди её: ${lc30(DIG16[d][5])}.`;chime(v==='yes'?528:v==='mid'?417:285);nx.classList.add('pulse')});
+  return sec};
+ const next=()=>{nx.classList.remove('pulse');const s=CH[st.i];if(s&&s.guess&&!s.done){const sec=$('#fs'+st.i);sec.querySelector(`[data-g="${s.guess.a}"]`).click();return}if(st.i+1>=CH.length){finish();return}st.i++;$('.f9-open-tor')&&st.i===0&&el.querySelector('.f9-open').classList.add('min');const sec=render(st.i);bar();label();chime(396+st.i*20);setTimeout(()=>chime((396+st.i*20)*1.5),160);setTimeout(()=>goTo(sec),60)};
+ const finish=()=>{if(flow.querySelector('.f9-end')){goTo(flow.querySelector('.f9-end'));return}const R=Object.entries(st.ans).filter(([k])=>k[0]==='r'),y=R.filter(([,v])=>v==='yes').length,G=Object.entries(st.ans).filter(([k])=>k[0]==='g'),gy=G.filter(([,v])=>v).length;const sleep=R.filter(([,v])=>v==='no').map(([k])=>CH[+k.slice(1)].k.replace(/^глава \d+ · /,''));
+  const e=document.createElement('section');e.className='f9-sc f9-end in';e.innerHTML=`<div class="f9-head"><i>∞</i><span>финал</span></div><h2><span>${cfg.endT||'Конец истории'}</span></h2>${R.length||G.length?`<div class="f30-sum">${R.length?`<div><b>${y}/${R.length}</b><small>глав, где ты узнал себя</small></div>`:''}${G.length?`<div><b>${gy}/${G.length}</b><small>угадано</small></div>`:''}</div>${sleep.length?`<p class="fm-p">Спящие грани — твоя зона роста: <b>${sleep.join(', ')}</b>.</p>`:''}`:''}<p class="fm-p">${cfg.endP||''}</p><div class="row9" style="justify-content:center"><button class="go21" id="fmR" style="width:auto;padding:0 22px">↺ Смотреть снова</button>${cfg.endBtn?`<button class="pri" id="fmE">${cfg.endBtn[0]}</button>`:''}${cfg.endBtn2?`<button id="fmE2">${cfg.endBtn2[0]}</button>`:''}<button id="fmL">Закрыть</button></div>`;flow.appendChild(e);chime(528);setTimeout(()=>chime(639),220);setTimeout(()=>chime(741),440);goTo(e);nx.innerHTML='Закрыть <span>✕</span>';nx.onclick=close28;$('#fmN').textContent='конец';
+  $('#fmR').onclick=()=>{const c=st.cfg;CH.forEach(s=>delete s.done);close28();film30(c)};$('#fmL').onclick=close28;const b=$('#fmE');if(b)b.onclick=()=>{close28();cfg.endBtn[1]()};const b2=$('#fmE2');if(b2)b2.onclick=()=>{close28();cfg.endBtn2[1]()}};
+ nx.onclick=next;$('#fmX').onclick=close28;
+ $('#fmA').onclick=()=>{while(st.i+1<CH.length){st.i++;render(st.i,true)}CH.forEach((s,i)=>{if(s.guess&&!s.done){const sec=$('#fs'+i);reveal(i,sec,true)}});bar();finish()};
+ $('#fmS').onclick=()=>{S.sound=!S.sound;$('#fmS').style.opacity=S.sound?1:.4;amb28(st,S.sound);save()};$('#fmS').style.opacity=S.sound?1:.4;
+ $$('#fmRail [data-j]').forEach(b=>b.onclick=()=>{const t=$('#fs'+b.dataset.j);if(t)goTo(t)});
+ addEventListener('keydown',st.key=e=>{if(!el.isConnected)return;if(e.key==='Escape')close28();else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();nx.click()}});
+ amb28(st,S.sound)}
+close28=function(){const st=FM28;if(st){clearTimeout(st.tm);try{amb28(st,false)}catch(e){}removeEventListener('keydown',st.key)}const e=$('#fm28');e&&e.remove();document.documentElement.classList.remove('fm-lock');FM28=null};
+/* старый film28 (пара/команда/бизнес/круг) → главы с «Далее» */
+film28=function(cfg){film30({kind:cfg.kind,title:cfg.title,sub:cfg.sub,route:cfg.route,endT:cfg.endT,endP:cfg.endP,endBtn:cfg.endBtn,chapters:cfg.scenes.map(s=>({ic:s.ic,k:s.k,t:s.t,h:s.h,on:s.on,col:s.col,btw:s.x||expl29(s.k,s.t)||''}))})};
+filmPersonal28=function(c,n){const D=c.V.map(v=>v[0]);film30({kind:'фильм о тебе',title:esc(n||'Твой код'),sub:c.date+' · '+D.join('·'),route:D,chapters:story30(c,n),endT:'Это твоя история',endP:'Фильм меняется вместе с тобой: добавляй людей в круг — и в нём появятся новые главы.',endBtn:['Полный разбор',()=>reading18(c,n||'','ov')],endBtn2:['Мой круг',()=>{try{nav20('circle')}catch(e){}}]})};
 
 /* ================= Страница разборов «Резонанс кода» ================= */
 const V20={me:'Мой код',pair:'Пара',team:'Команда',biz:'Бизнес',mine:'Сохранённые'};
