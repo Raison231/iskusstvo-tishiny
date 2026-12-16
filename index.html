@@ -1386,6 +1386,9 @@ body:has(#pop7) #nst7,body:has(#pop7) #mq7{opacity:0;pointer-events:none}.c24-a 
 #n28{position:absolute;left:14px;right:126px;max-width:420px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:5px 14px 5px 8px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(14,19,34,.9);border:1px solid rgba(155,231,255,.35);color:#ece6da;overflow:hidden}#n28[hidden]{display:none}
 #n28>i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--ui);font-style:normal;color:#06162a;background:var(--acc)}#n28 span{min-width:0;flex:1}#n28 small{display:block;font:600 11.5px/1.2 var(--ui);color:#9be7ff}#n28 b{display:block;font:700 13.5px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #n28.hot{border-color:rgba(240,201,119,.6)}#n28.hot>i{background:linear-gradient(135deg,#f0c977,#ffe3a3)}#n28.hot small{color:#f0c977}
+/* скрытая панель не выглядывает снизу */
+.sheet:not(.on){visibility:hidden;transform:translateY(calc(105% + 40px));transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
+#promo{scrollbar-width:none}#promo::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
