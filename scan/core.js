@@ -148,7 +148,8 @@ const FACT = ME.FACT = [
   ['stress', 'Общее напряжение лица', .3, 'брови сведены, губы сжаты, суета'],
   ['gazeVar', 'Бегающий взгляд', .2, 'разброс направления взгляда против базы'],
   ['touch', 'Руки к лицу', .35, 'касания лица, шеи, рта (нужно тело в кадре)'],
-  ['closed', 'Закрытая поза', .25, 'скрещённые руки или спрятанные кисти']
+  ['closed', 'Закрытая поза', .25, 'скрещённые руки или спрятанные кисти'],
+  ['words', 'Речевые маркеры', .45, 'мало «я», много отрицаний, «честно говоря», нет деталей, повтор вопроса (субтитры)']
 ];
 const W0 = () => ({ w: FACT.map(f => f[2]), b: -1.6, n: 0, hit: 0 });
 let MODEL = LS.get('mg-scan-w', null);
@@ -177,6 +178,7 @@ ME.newSession = kind => {
   X.S = { id: Date.now().toString(36), kind, t0: Date.now(), frames: [], utt: [], segs: [], marks: [], tr: [newTrack(), newTrack()], hr: [], geoN: 0, geoSum: null, cal: null, body: { touches: [], gest: 0, last: null, base: null, pre: [] }, thumbs: [] };
   const S = X.S; S.blinks = S.tr[0].blinks; S.micro = S.tr[0].micro; S.heads = S.tr[0].heads; S.gaze = S.tr[0].gazeSum;
   X.ST = { voice: false, vOn: 0, vOff: 0, noise: .004, rgb: [], hrv: 0, hrAt: 0, hrQ: 0 };
+  if (ME.stt) ME.stt.reset();
   return S;
 };
 ME.now = () => X.SRC === 'file' ? vid.currentTime * 1000 : performance.now() - X.T0;
@@ -307,14 +309,20 @@ async function frameScan(file) {
   for (let t = 0; t < dur && !X.FRAME_STOP; t += stepS) {
     await new Promise(r => { vid.onseeked = r; vid.currentTime = Math.min(t, dur - .01); });
     await step(vid);
+    X._fd = frameDiff();
     process(_faces, _pose, t * 1000);
     if (prog) prog(t / dur);
     if ((t * fps) % 6 < 1) await new Promise(r => setTimeout(r, 0));
   }
-  X.FRAME_MODE = false; OFF = null; if (prog) prog(1);
+  X.FRAME_MODE = false; X._fd = null; FD_PREV = null; OFF = null; if (prog) prog(1);
   ME.hooks.end && ME.hooks.end('frames');
 }
 ME.cancelFrames = () => { X.FRAME_STOP = true; };
+const fdc = document.createElement('canvas'); fdc.width = 32; fdc.height = 18; const fdg = fdc.getContext('2d', { willReadFrequently: true }); let FD_PREV = null;
+function frameDiff() {
+  try { fdg.drawImage(vid, 0, 0, 32, 18); const d = fdg.getImageData(0, 0, 32, 18).data, cur = new Uint8Array(576); for (let i = 0; i < 576; i++) cur[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+    let s = 0; if (FD_PREV) for (let i = 0; i < 576; i++) s += Math.abs(cur[i] - FD_PREV[i]); FD_PREV = cur; return +(s / 576 / 255).toFixed(4); } catch (e) { return 0; }
+}
 ME.seekThumb = async (t, w = 240) => {
   if (X.SRC !== 'file') return null;
   await new Promise(r => { vid.onseeked = r; vid.currentTime = t / 1000; });
@@ -465,7 +473,7 @@ function rateOf(arr, a, b) { const S = X.S; if (!S || !S.frames.length) return 0
 ME.blinkRate = (a, b) => rateOf(X.S ? X.S.blinks : [], a, b);
 function process(faces, pose, t) {
   const S = X.S; if (!S) return;
-  const ST = X.ST, rec = { t, ok: 0 };
+  const ST = X.ST, rec = { t, ok: 0 }; if (X._fd != null) rec.fd = X._fd;
   const a = audioSample(t);
   if (a) {
     ST.noise = a.r < ST.noise ? ST.noise * .9 + a.r * .1 : ST.noise * .999 + a.r * .001;
@@ -625,6 +633,19 @@ ME.scoreSeg = seg => {
   const tD = S.body.touches.filter(x => x.t >= seg.t0 && x.t <= tA + 1500).length; if (X.BODY) c[14] = Math.min(2, tD * 1.2);
   const cD = bfrac(D, 1), cB = bfrac(Bf, 1), hDn = bfrac(D, 3), hBn = bfrac(Bf, 3);
   if (cD != null && cB != null) c[15] = clamp(((cD - cB) + (hDn - hBn) * .6) / .3, 0, 2);
+  if (ME.stt && ME.stt.words.length) {
+    const ws = ME.stt.words.filter(w => w.t >= seg.t0 && w.t0 <= tA + 1500);
+    if (ws.length) {
+      const A = ME.lingSum(ws), bw = ME.stt.words.filter(w => w.t >= b0 && w.t <= b1 && !(w.t >= seg.t0 && w.t <= tA + 1500)), Bs = bw.length ? ME.lingSum(bw) : null;
+      const baseSelf = Bs && Bs.n > 6 ? Bs.self / Bs.n : .08, baseNeg = Bs && Bs.n > 6 ? Bs.neg / Bs.n : .05;
+      let v = 0;
+      if (A.n >= 5) v += clamp((baseSelf - A.self / A.n) / .05, 0, 1) * .5;
+      if (A.n >= 4) v += clamp((A.neg / A.n - baseNeg) / .05, 0, 1) * .45;
+      v += Math.min(2, A.hedge.length) * .55 + (A.n > 10 && !A.detail ? .35 : 0) + Math.min(.4, A.filler * .1);
+      const qw = new Set(ME.tokens(seg.text || '').filter(w => w.length > 2)); if (qw.size && A.n < 14) { const ov = ME.tokens(A.text).filter(w => qw.has(w)).length / qw.size; if (ov > .5) { v += .5; A.echo = 1; } }
+      c[16] = clamp(v, 0, 2.5); seg.tx = A.text; seg.ling = A;
+    }
+  }
   const okF = D.length ? D.filter(f => f.ok).length / D.length : 0, bDur = (b1 - b0) / 1000;
   seg.q = okF > .85 && bDur >= 12 ? 'высокая' : okF > .6 && bDur >= 6 ? 'средняя' : 'низкая';
   seg.c = c.map(x => +x.toFixed(2)); seg.p = predict(c);
@@ -654,4 +675,103 @@ ME.say = txt => {
   if (!ME.voiceOn || !window.speechSynthesis || !txt) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.04; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
 };
+
+/* ---------- речь в текст и речевые маркеры ---------- */
+const SELF = new Set(['я', 'меня', 'мне', 'мной', 'мой', 'моя', 'моё', 'мое', 'мои', 'моих', 'моим', 'моему', 'моей', 'мою', 'сам', 'сама']);
+const NEGW = new Set(['не', 'нет', 'никогда', 'ни', 'ничего', 'никто', 'нигде', 'никак', 'ничем', 'никого', 'нисколько']);
+const FILL = new Set(['э', 'ээ', 'эм', 'ммм', 'ну', 'короче', 'типа', 'вот', 'значит']);
+const HEDGE = ['честно говоря', 'если честно', 'по правде', 'клянусь', 'поверь', 'поверьте', 'на самом деле', 'вообще-то', 'как бы', 'наверное', 'может быть', 'не помню', 'не знаю', 'вроде', 'кажется', 'насколько я помню', 'зачем мне', 'с чего бы', 'я бы никогда', 'честное слово', 'стопроцентно', 'абсолютно точно', 'чем угодно'];
+const DETAIL = /\d|час|минут|утр|вечер|ночь|вчера|сегодня|завтра|понедельник|вторник|среда|среду|четверг|пятниц|суббот|воскресен|январ|феврал|март|апрел|мая|май|июн|июл|август|сентябр|октябр|ноябр|декабр|улиц|метро|дом|офис|кафе|магазин/;
+ME.tokens = txt => String(txt || '').toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9-]+/g) || [];
+ME.ling = txt => {
+  const low = ' ' + String(txt).toLowerCase().replace(/ё/g, 'е') + ' ', tk = ME.tokens(txt);
+  const r = { text: txt, n: tk.length, self: 0, neg: 0, filler: 0, detail: 0, hedge: [] };
+  for (const w of tk) { if (SELF.has(w)) r.self++; if (NEGW.has(w)) r.neg++; if (FILL.has(w)) r.filler++; if (DETAIL.test(w)) r.detail++; }
+  for (const h of HEDGE) if (low.includes(' ' + h.replace(/ё/g, 'е') + ' ') || low.includes(' ' + h.replace(/ё/g, 'е') + ',')) r.hedge.push(h);
+  return r;
+};
+ME.lingSum = ws => { const A = { text: ws.map(w => w.text).join(' '), n: 0, self: 0, neg: 0, filler: 0, detail: 0, hedge: [] }; for (const w of ws) { const m = w.m; A.n += m.n; A.self += m.self; A.neg += m.neg; A.filler += m.filler; A.detail += m.detail; A.hedge.push(...m.hedge); } return A; };
+ME.markHTML = txt => {
+  let h = ME.esc(txt);
+  for (const p of HEDGE) h = h.replace(new RegExp('(^|[\\s,.!?])(' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[\\s,.!?]|$)', 'gi'), '$1<mark class="mh">$2</mark>');
+  return h.replace(/(^|[\s,.!?>])([А-Яа-яЁёA-Za-z0-9-]+)(?=[\s,.!?<]|$)/g, (m, a, w) => { const l = w.toLowerCase(); const k = SELF.has(l) ? 'ms' : NEGW.has(l) ? 'mn' : FILL.has(l) ? 'mf' : DETAIL.test(l) ? 'md' : ''; return a + (k ? `<span class="${k}">${w}</span>` : w); });
+};
+ME.stt = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const o = { ok: !!SR, on: false, words: [], interim: '', rec: null, err: '' };
+  o.start = () => {
+    if (!SR || o.on) return o.on;
+    try {
+      const r = new SR(); r.lang = 'ru-RU'; r.continuous = true; r.interimResults = true;
+      r.onresult = e => { let im = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], txt = res[0].transcript.trim(); if (res.isFinal) { if (txt) { const t = ME.now(); const w = { t, t0: o.t0 != null ? o.t0 : t - ME.tokens(txt).length * 330, text: txt, m: ME.ling(txt) }; o.words.push(w); o.t0 = null; o.onfinal && o.onfinal(w); } } else { im += txt + ' '; if (o.t0 == null) o.t0 = ME.now(); } } o.interim = im.trim(); o.onupdate && o.onupdate(); };
+      r.onend = () => { if (o.on) setTimeout(() => { try { r.start(); } catch (e) {} }, 250); };
+      r.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { o.on = false; o.err = e.error; o.onupdate && o.onupdate(); } };
+      o.rec = r; o.on = true; o.err = ''; r.start();
+    } catch (e) { o.on = false; o.err = String(e.message || e); }
+    o.onupdate && o.onupdate(); return o.on;
+  };
+  o.stop = () => { o.on = false; try { o.rec && o.rec.stop(); } catch (e) {} o.interim = ''; o.onupdate && o.onupdate(); };
+  o.reset = () => { o.words = []; o.interim = ''; o.t0 = null; };
+  return o;
+})();
+
+/* ---------- шёпот в наушник ---------- */
+ME.whisperOn = LS.get('mg-scan-whisper', false);
+ME.whisper = txt => {
+  if (!ME.whisperOn || !window.speechSynthesis || !txt) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.15; u.volume = .7; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+};
+
+/* ---------- рендер вертикального клипа ---------- */
+ME.clipMime = () => { try { return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } };
+ME.renderClip = o => new Promise(async (resolve, reject) => {
+  try {
+    if (X.SRC !== 'file' || typeof MediaRecorder === 'undefined') throw new Error('Нарезка работает с загруженным видео в браузере с MediaRecorder');
+    X.RUN = false; X.RENDER = true;
+    const W = o.W || 720, H = o.H || 1280, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') await AC.resume();
+    if (!MEDIA_SRC) MEDIA_SRC = AC.createMediaElementSource(vid);
+    const dest = AC.createMediaStreamDestination(); try { MEDIA_SRC.disconnect(); } catch (e) {} MEDIA_SRC.connect(dest);
+    const stream = c.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const mime = ME.clipMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6 } : {}), ch = [];
+    mr.ondataavailable = e => e.data.size && ch.push(e.data);
+    await new Promise(r => { vid.onseeked = r; vid.currentTime = o.t0 / 1000; });
+    vid.muted = false;
+    const base = X.S && X.S.tr[0].base; let cx = o.cx != null ? o.cx : .5, cy = .45, lm = null, busy = false, emo = null, tick = 0;
+    const done = () => { vid.pause(); X.RENDER = false; try { MEDIA_SRC.disconnect(); } catch (e) {} if (AN) MEDIA_SRC.connect(AN); const type = (mr.mimeType || mime || 'video/webm').split(';')[0]; resolve({ blob: new Blob(ch, { type }), type, ext: /mp4/.test(type) ? 'mp4' : 'webm' }); };
+    mr.onstop = done;
+    const vw = vid.videoWidth, vh = vid.videoHeight, sc = Math.max(W / vw, H / vh), dw = vw * sc, dh = vh * sc;
+    const draw = () => {
+      const t = vid.currentTime * 1000;
+      if (t >= o.t1 || vid.ended) { if (mr.state === 'recording') mr.stop(); return; }
+      if (!busy && FM && o.face !== false) { busy = true; _faces = null; FM.send({ image: vid }).then(() => { lm = _faces && _faces[0] || null; if (lm) { cx += (lm[1].x - cx) * .12; cy += (lm[1].y - cy) * .12; if (base) { const F = extract(lm, vw, vh), z = {}; for (const k of KEYS) z[k] = zOf(base, F, k); emo = emotions(z); } } busy = false; }).catch(() => { busy = false; }); }
+      let dx = W / 2 - cx * dw; dx = clamp(dx, W - dw, 0); let dy = H * .42 - cy * dh; dy = clamp(dy, H - dh, 0);
+      g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, W, H); g.drawImage(vid, dx, dy, dw, dh);
+      const P = i => [dx + lm[i].x * dw, dy + lm[i].y * dh];
+      if (lm && o.mesh) {
+        g.fillStyle = 'rgba(237,237,230,.55)'; for (let i = 0; i < 468; i += 3) { const p = P(i); g.fillRect(p[0] - 1.2, p[1] - 1.2, 2.4, 2.4); }
+        const pl = (ids, col, w) => { g.beginPath(); ids.forEach((i, k) => { const p = P(i); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+        pl(CONT.browA, '#C8FF2E', 3); pl(CONT.browB, '#C8FF2E', 3); pl(CONT.eyeA, '#C8FF2E', 2); pl(CONT.eyeB, '#C8FF2E', 2); pl(CONT.lipsO, 'rgba(200,255,46,.9)', 2.4);
+        if (lm.length > 473) for (const i of [468, 473]) { const p = P(i); g.beginPath(); g.arc(p[0], p[1], 5, 0, 7); g.fillStyle = '#C8FF2E'; g.fill(); }
+      }
+      const gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(11,11,13,.85)'); gr.addColorStop(1, 'rgba(11,11,13,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, 300);
+      g.fillStyle = '#C8FF2E'; g.beginPath(); g.arc(58, 74, 16, 0, 7); g.fill(); g.fillStyle = '#0B0B0D'; g.beginPath(); g.arc(58, 74, 6, 0, 7); g.fill();
+      g.fillStyle = '#EDEDE6'; g.font = '700 30px Geist, sans-serif'; g.textBaseline = 'middle'; g.fillText('MIGI · Считывание', 86, 75);
+      if (o.title) { g.font = '800 56px Geist, sans-serif'; wrapT(g, o.title, 40, 160, W - 80, 62); }
+      if (o.sub) { g.globalAlpha = .7; g.font = '500 28px Geist, sans-serif'; g.fillText(o.sub, 40, 250); g.globalAlpha = 1; }
+      if (o.labels) {
+        const chips = [];
+        if (emo) { const tp = ME.top(emo.e); chips.push([tp[1] + ' ' + Math.round(tp[0] * 100) + '%', tp[2]]); }
+        if (o.chip) chips.push([o.chip, o.chipCol || '#C8FF2E']);
+        let y = H - 120; for (const [txt, col] of chips.reverse()) { g.font = '700 34px Geist, sans-serif'; const w = g.measureText(txt).width + 64; g.fillStyle = 'rgba(11,11,13,.82)'; rrg(g, 40, y - 32, w, 64, 32); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(68, y, 9, 0, 7); g.fill(); g.fillStyle = '#EDEDE6'; g.fillText(txt, 88, y + 2); y -= 80; }
+      }
+      const pr = clamp((t - o.t0) / (o.t1 - o.t0), 0, 1); g.fillStyle = 'rgba(237,237,230,.2)'; g.fillRect(40, H - 40, W - 80, 6); g.fillStyle = '#C8FF2E'; g.fillRect(40, H - 40, (W - 80) * pr, 6);
+      if (o.onProgress && (tick++ % 6 === 0)) o.onProgress(pr);
+      requestAnimationFrame(draw);
+    };
+    mr.start(250); await vid.play(); draw();
+  } catch (e) { X.RENDER = false; reject(e); }
+});
+function wrapT(g, txt, x, y, w, lh) { const ws = String(txt).split(' '); let line = ''; for (const wd of ws) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = wd; } else line = t; } g.fillText(line, x, y); }
+function rrg(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 })();

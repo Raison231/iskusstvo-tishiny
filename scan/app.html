@@ -77,13 +77,26 @@ textarea{padding:10px 14px;min-height:80px;width:100%}
 .layers label{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--ln);cursor:pointer}
 .layers input{min-height:0;width:15px;height:15px;accent-color:#C8FF2E}
 #note{font-size:13px;color:var(--mu);margin:8px 2px 0}
+.subs{position:absolute;left:12px;right:12px;bottom:14px;pointer-events:none;text-align:center;font-size:16px;line-height:1.75}
+.subs:empty{display:none}.subs .bx{background:rgba(11,11,13,.8);color:#EDEDE6;padding:4px 10px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.subs .im{opacity:.6}
+.stage.subs-on .big{bottom:84px}
+.subs .ms{color:#C8FF2E;text-decoration:underline}.subs .mn{color:#FF8A8A}.subs .mf{opacity:.55}.subs .md{border-bottom:1px dashed #EDEDE6}
+mark.mh{background:#F5C451;color:#0B0B0D;border-radius:4px;padding:0 3px}
+.tx{font-size:14px;line-height:1.6;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.tx .ms{color:var(--acT);text-decoration:underline;font-weight:600}.tx .mn{color:var(--bad);font-weight:600}.tx .mf{opacity:.55}.tx .md{border-bottom:1px dashed currentColor}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mu)}.legend span{display:inline-flex;gap:6px;align-items:center}
+.clips{display:grid;gap:8px}.clip{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px;border-radius:18px;border:1px solid var(--ln);background:var(--cd);align-items:center}
+.clip img{width:120px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000}.clip.off{opacity:.45}
+.clip h4{margin:0 0 4px;font-size:17px;letter-spacing:-.02em}.clip .row button{min-height:36px;font-size:13px;padding:0 12px}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.outs figure{margin:0}.outs video{width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;display:block}.outs figcaption{font-size:13px;margin-top:6px;display:flex;justify-content:space-between;gap:6px;align-items:center}.outs figcaption button{min-height:34px;font-size:13px;padding:0 12px}
 </style>
 <main class="wrap"><div class="grid">
 <section class="leftcol">
  <div class="stage" id="stage">
   <video id="vid" playsinline muted></video><img id="pic" class="hide" alt=""><canvas id="ov"></canvas>
   <div class="empty" id="empty"><div><svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="70" rx="92" ry="56" fill="none" stroke="#EDEDE6" stroke-opacity=".5" stroke-width="2"/><circle cx="100" cy="70" r="30" fill="none" stroke="#C8FF2E" stroke-width="3"/><circle cx="100" cy="70" r="12" fill="#C8FF2E"/><path d="M8 70h50M142 70h50" stroke="#EDEDE6" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/></svg><p style="margin:12px 0 2px;font-weight:600">Выбери режим и нажми «Начать»</p><p style="margin:0;font-size:14px;opacity:.65">Всё считается на устройстве. Видео никуда не уходит.</p></div></div>
-  <div class="hud" id="hud"></div><div class="big" id="big"></div><div class="prog"><i id="prog"></i></div>
+  <div class="hud" id="hud"></div><div class="big" id="big"></div><div class="subs" id="subs"></div><div class="prog"><i id="prog"></i></div>
  </div>
  <style>
  .guide{margin-top:12px;border-radius:24px;border:1px solid var(--ln);background:var(--cd);padding:16px;position:relative;overflow:hidden}

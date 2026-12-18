@@ -22,6 +22,21 @@ ME.sayP = (txt) => new Promise(res => {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.04; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + txt.length * 85); speechSynthesis.speak(u); } catch (e) { res(); }
 });
 
+/* ================= СУБТИТРЫ ================= */
+ME.sttPref = LS.get('mg-scan-stt', true);
+function subsRender() {
+  const el = $('#subs'), st = ME.stt; if (!el) return;
+  const on = st.on && ME.sttPref; $('#stage').classList.toggle('subs-on', !!on);
+  if (!on) { el.innerHTML = ''; return; }
+  const last = st.words.slice(-2).map(w => ME.markHTML(w.text)).join(' ');
+  el.innerHTML = last || st.interim ? `<span class="bx">${last}${st.interim ? ' <span class="im">' + ME.esc(st.interim) + '</span>' : ''}</span>` : '';
+  const b = $('#bStt'); if (b) b.classList.toggle('on', st.on);
+}
+ME.stt.onupdate = subsRender;
+ME.stt.onfinal = w => { const M = MODES[MODE]; M.onWords && M.onWords(w); };
+function sttAuto() { if (ME.stt.ok && ME.sttPref && MODES[MODE].stt) setTimeout(() => ME.stt.start(), 300); }
+const LEGEND = `<div class="legend"><span><span class="tx" style="padding:0 6px;margin:0"><span class="ms">я</span></span> о себе</span><span><span class="tx" style="padding:0 6px;margin:0"><span class="mn">не</span></span> отрицание</span><span><mark class="mh">честно говоря</mark> оговорка</span><span><span class="tx" style="padding:0 6px;margin:0"><span class="md">вчера</span></span> деталь</span></div>`;
+
 /* ================= ГРАФИКИ ================= */
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function prep(c) { const w = c.clientWidth || 300, h = c.clientHeight || 160, d = devicePixelRatio || 1; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
@@ -218,10 +233,10 @@ function sheet(o) {
   </div></div>`;
   box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; box.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b)); o.onRole && o.onRole(role); });
   $('#shX').onclick = () => { box.innerHTML = ''; };
-  $('#shGo').onclick = async () => { box.innerHTML = ''; await o.go(role); };
+  $('#shGo').onclick = async () => { const pr = o.go(role); box.innerHTML = ''; await pr; };
   o.bind && o.bind(box);
 }
-async function camFor(role) { X.FACES = MODES[MODE].faces || 1; X.BODY = !!MODES[MODE].body || !!MODES[MODE].bodyOpt; return ME.startCam(role === 'other' || role === 'back' || role === 'meet' ? 'environment' : 'user'); }
+async function camFor(role) { X.FACES = MODES[MODE].faces || 1; X.BODY = !!MODES[MODE].body || !!MODES[MODE].bodyOpt; const ok = await ME.startCam(role === 'other' || role === 'back' || role === 'meet' ? 'environment' : 'user'); if (ok) sttAuto(); return ok; }
 
 /* ================= ПОРТРЕТ ================= */
 function portrait(g) {
@@ -316,7 +331,7 @@ function segCard(s, opts = {}) {
   const i = S().segs.indexOf(s);
   return `<div class="q"><div><b>${esc(s.text || 'Вопрос')}</b><br><span class="k">${fmtT(s.t0)}${s.lat != null ? ' · задержка ' + (s.lat / 1000).toFixed(1) + ' с' : ''} · замер: ${s.q || '—'}</span></div>
   <div class="p" style="color:${pColor(s.p)}">${s.p == null ? '…' : pct(s.p) + '%'}</div>
-  <div class="f"><div class="pbar"><i style="left:${pct(s.p)}%"></i></div>${esc(f)} ${lab}</div>${s.img ? `<img src="${s.img}" alt="">` : ''}
+  <div class="f"><div class="pbar"><i style="left:${pct(s.p)}%"></i></div>${esc(f)} ${lab}${s.tx ? `<div class="tx">${ME.markHTML(s.tx)}${s.ling ? `<div class="k" style="margin-top:4px">слов ${s.ling.n} · «я» ${s.ling.self} · отрицаний ${s.ling.neg}${s.ling.hedge.length ? ' · оговорки: ' + esc(s.ling.hedge.join(', ')) : ''}${s.ling.echo ? ' · повтор вопроса' : ''}${s.ling.n > 10 && !s.ling.detail ? ' · без деталей' : ''}</div>` : ''}</div>` : ''}</div>${s.img ? `<img src="${s.img}" alt="">` : ''}
   ${opts.label && s.label == null ? `<div class="lbl"><span class="k">Как было на самом деле?</span><button data-lb="${i}" data-y="0">Правда</button><button data-lb="${i}" data-y="1">Неправда</button></div>` : ''}</div>`;
 }
 function bindLabels(root, after) {
@@ -374,9 +389,10 @@ let MODE = 'emo';
 const panel = $('#panel');
 const srcBtns = list => {
   const map = { front: ['Фронтальная', () => camFor('self')], back: ['Основная камера', () => camFor('other')], file: ['Видео-файл', () => pickFile()], screen: ['Экран созвона', () => ME.startScreen()], photo: ['Фото', () => $('#fPic').click()] };
-  $('#srcs').innerHTML = list.map(k => `<button data-src="${k}">${map[k][0]}</button>`).join('') + '<button id="bStop">Стоп</button><button id="bRecV" class="hide">● Запись с разметкой</button>';
+  $('#srcs').innerHTML = list.map(k => `<button data-src="${k}">${map[k][0]}</button>`).join('') + '<button id="bStop">Стоп</button>' + (ME.stt.ok && MODES[MODE].stt ? `<button id="bStt" class="${ME.stt.on ? 'on' : ''}" title="Живые субтитры с речевыми маркерами">Субтитры</button>` : '') + '<button id="bRecV" class="hide">● Запись с разметкой</button>';
+  const bs = $('#bStt'); if (bs) bs.onclick = () => { if (ME.stt.on) { ME.stt.stop(); ME.sttPref = false; } else { ME.sttPref = true; if (!X.RUN) toast('Субтитры включатся вместе с камерой'); else ME.stt.start(); } LS.set('mg-scan-stt', ME.sttPref); subsRender(); };
   $('#srcs').querySelectorAll('[data-src]').forEach(b => b.onclick = map[b.dataset.src][1]);
-  $('#bStop').onclick = () => { ME.stop(); Q.stop(); big(''); MODES[MODE].finish && MODES[MODE].finish(); };
+  $('#bStop').onclick = () => { ME.stop(); ME.stt.stop(); Q.stop(); big(''); MODES[MODE].finish && MODES[MODE].finish(); };
   const rv = $('#bRecV'); if (typeof MediaRecorder !== 'undefined') { rv.classList.remove('hide'); rv.onclick = () => { if (ME.rec) { ME.stopRec(); rv.textContent = '● Запись с разметкой'; } else if (X.RUN && X.SRC === 'cam' && ME.startRec()) rv.textContent = '■ Остановить запись'; else toast('Запись работает с живой камерой'); }; }
 };
 let FILE_FRAMES = true;
@@ -425,7 +441,7 @@ emo: {
 
 /* ---------- 2. Детектор ---------- */
 det: {
-  name: 'Детектор', srcs: ['front', 'back', 'screen', 'file'],
+  name: 'Детектор', srcs: ['front', 'back', 'screen', 'file'], stt: true,
   idle() { idleGuide('Детектор: вероятность неправды', 'Калибровка на честных ответах, потом твои вопросы. На каждый ответ — процент и что его выдало. Можно проверить себя (вопросы задаёт ведущий голосом) или другого человека.'); },
   intro() {
     const self = this;
@@ -433,7 +449,7 @@ det: {
       roles: [{ k: 'self', t: 'Проверить себя', d: 'Фронтальная камера. Ведущий сам читает вопросы вслух — ты отвечаешь в камеру.' }, { k: 'other', t: 'Проверить другого', d: 'Основная камера на человека. Вопросы на экране — ты читаешь их вслух, человек отвечает.' }, { k: 'meet', t: 'По видеосвязи', d: 'С компьютера: захват окна Zoom или Meet с собеседником.' }],
       extra: `<div class="k" style="margin-top:8px">Набор вопросов</div><select id="shSet" style="width:100%;margin:6px 0">${Object.entries(SETN).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}<option value="own">Свои вопросы</option></select><textarea id="shOwn" class="hide" placeholder="Каждый вопрос с новой строки"></textarea><label class="row k" style="margin:6px 0"><input type="checkbox" id="shBody" style="min-height:0;width:16px;height:16px"> Учитывать тело (руки, поза) — нужен человек в кадре по пояс</label>`,
       bind: box => { box.querySelector('#shSet').onchange = e => box.querySelector('#shOwn').classList.toggle('hide', e.target.value !== 'own'); },
-      need: ['лицо крупно', 'тихое место', '3–5 минут'],
+      need: ['лицо крупно', 'тихое место', '3–5 минут', ME.stt.ok ? 'субтитры со словами — включатся сами' : 'субтитры: нужен Chrome или Safari'],
       steps: ['Проверка камеры и света', 'Норма: 6 секунд спокойно', 'Три контрольных вопроса — отвечать честно', 'Твои вопросы по одному: процент сразу после ответа', 'Итог с графиками; можно отметить, где была правда — алгоритм учится'],
       go: async r => {
         const set = $('#shSet') ? $('#shSet').value : 'self'; const own = ($('#shOwn') ? $('#shOwn').value : '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -445,7 +461,7 @@ det: {
     const selfR = this.role === 'self', who = selfR ? 'Отвечай' : 'Пусть человек отвечает';
     const steps = [step.cam(selfR ? 'Лицо' : 'Лицо человека'), step.still(6, 'Норма лица', (selfR ? 'Сиди спокойно' : 'Попроси человека сидеть спокойно') + ' и смотреть в камеру 6 секунд.', 'Сиди спокойно и смотри в камеру.')];
     CTRL.forEach((q, i) => steps.push(Object.assign(askStep({ text: q, kind: 'ctrl', self: selfR, show: false, yesno: false, onDone: () => { if (i === 2) { const s = S(), cs = s.segs.filter(x => x.kind === 'ctrl'); s.cal = { t0: Math.min(s.cal ? s.cal.t0 : Infinity, cs[0].t0), t1: cs[cs.length - 1].ta, arr: [], done: true }; } } }), { title: `Контрольный ${i + 1} из 3`, tag: who + ' честно' })));
-    this.qs.forEach((q, i) => steps.push(Object.assign(askStep({ text: q, self: selfR, onDone: seg => { bigP(seg.p, verdictWord(seg.p), true); this.list(); } }), { title: `Вопрос ${i + 1} из ${this.qs.length}`, tag: 'проверка' })));
+    this.qs.forEach((q, i) => steps.push(Object.assign(askStep({ text: q, self: selfR, onDone: seg => { bigP(seg.p, verdictWord(seg.p), true); if (!selfR) ME.whisper(pct(seg.p) + ' процентов'); setTimeout(() => { ME.scoreSeg(seg); this.list(); }, 1600); this.list(); } }), { title: `Вопрос ${i + 1} из ${this.qs.length}`, tag: 'проверка' })));
     steps.push({ k: 'fin', title: 'Итог', text: 'Отметь в списке ответов, где на самом деле была правда, а где нет — так алгоритм учится на твоих людях.', say: 'Готово. Смотри итог.', enter: () => this.finish(), btns: [['Ещё вопрос', '', () => this.more()], ['Копировать отчёт', '', () => copy(report('детектор'))], ['Заново', 'pri', () => this.intro()]] });
     Q.run(steps);
   },
@@ -457,10 +473,10 @@ det: {
   panel() { return `<div class="k">Детектор</div><h2>Вероятность неправды</h2><p class="lead">Процент — насколько ответ отличается от нормы этого человека. Ниже — что именно повлияло.</p>
     <div class="meters" id="dM"></div>
     <div class="sec"><h3>Лента</h3><canvas class="ch" id="dTL"></canvas><p class="k" style="margin:6px 0 0">Линия — напряжение лица; полосы — ответы (цвет по проценту); штрихи снизу — моргания; точки сверху — микровыражения.</p></div>
-    <div class="sec"><h3>Ответы</h3><div class="qs" id="dList"><p class="k">Ответы появятся здесь.</p></div></div>
+    <div class="sec"><h3>Ответы</h3>${ME.stt.ok ? `<div style="margin-bottom:8px">${LEGEND}</div>` : ''}<div class="row" style="margin-bottom:8px"><label class="row k"><input type="checkbox" id="dWh" ${ME.whisperOn ? 'checked' : ''} style="min-height:0;width:16px;height:16px"> 🎧 Шептать процент в наушник после ответа</label></div><div class="qs" id="dList"><p class="k">Ответы появятся здесь.</p></div></div>
     <div class="sec" id="dMat"></div>
     <div class="sec card"><div class="k">Алгоритм MIGI Veritas</div><p style="margin:6px 0">Обучен на ${ME.model().n} размеченных ответах${ME.model().n ? `, попаданий ${pct(ME.model().hit / ME.model().n)}%` : ''}.</p><button id="dReset" style="font-size:13px;min-height:36px">Сбросить обучение</button></div>`; },
-  bindPanel() { $('#dReset').onclick = () => { ME.resetModel(); toast('Веса сброшены'); }; },
+  bindPanel() { $('#dReset').onclick = () => { ME.resetModel(); toast('Веса сброшены'); }; $('#dWh').onchange = e => { ME.whisperOn = e.target.checked; LS.set('mg-scan-whisper', ME.whisperOn); if (ME.whisperOn) { ME.whisper('Проверка. Слышишь меня?'); toast('Только с наушниками: иначе голос попадёт в микрофон'); } }; },
   list() {
     const el = $('#dList'), s = S(); if (!el || !s) return; const qs = s.segs.filter(x => x.kind !== 'ctrl' && x.p != null);
     el.innerHTML = qs.length ? qs.slice().reverse().map(x => segCard(x, { label: true })).join('') : '<p class="k">Ответы появятся здесь.</p>';
@@ -484,7 +500,7 @@ det: {
 
 /* ---------- 3. Клиент ---------- */
 client: {
-  name: 'Клиент', srcs: ['back', 'front', 'screen', 'file'], bodyOpt: true,
+  name: 'Клиент', srcs: ['back', 'front', 'screen', 'file'], bodyOpt: true, stt: true,
   idle() { idleGuide('Переговоры с клиентом', 'Подсказчик на встрече: интерес, согласие, сомнение и напряжение клиента в реальном времени. Отмечаешь тему — «цена», «условия», — и видишь, как он на неё отреагировал.'); },
   intro() {
     sheet({ title: 'Клиент', sub: 'Положи телефон на стол основной камерой на клиента или захвати окно созвона. Система не говорит «врёт», она показывает, где интерес растёт, а где появляется сопротивление.',
@@ -501,11 +517,12 @@ client: {
     this.renderTopics();
   },
   panel() { return `<div class="k">Клиент</div><h2>Пульс переговоров</h2><p class="lead">Интерес, согласие, сомнение и напряжение клиента — относительно его собственной нормы.</p>
+    <div class="card" style="margin-bottom:10px"><label class="row" style="justify-content:space-between;gap:10px"><span><b>🎧 Подсказки в наушник</b><br><span class="k">Ведущий тихо скажет: «сомнение», «согласие — предлагай». Клиент не слышит, если ты в наушниках.</span></span><input type="checkbox" id="cWh" ${ME.whisperOn ? 'checked' : ''} style="min-height:0;width:22px;height:22px;accent-color:#C8FF2E"></label></div>
     <div class="gauges" id="cG"></div><div class="tip" id="cTip"><small>Подсказка</small>Начни встречу — подсказки появятся здесь.</div>
     <div class="sec"><h3>Темы</h3><p class="k" style="margin:0 0 6px">Нажимай в момент, когда говоришь об этом. Реакция считается 8 секунд.</p><div class="topics" id="cT"></div><div class="row" style="margin-top:6px"><input id="cOwn" placeholder="Своя тема" style="flex:1"><button id="cAdd">Отметить</button></div></div>
     <div class="sec"><h3>Динамика встречи</h3><canvas class="ch" id="cTL"></canvas></div>
     <div class="sec"><h3>Реакция на темы</h3><div id="cR"><p class="k">Отметь хотя бы одну тему.</p></div></div><div class="sec" id="cRep"></div>`; },
-  bindPanel() { this.renderTopics(); $('#cAdd').onclick = () => { const v = $('#cOwn').value.trim(); if (v) { this.mark(v); $('#cOwn').value = ''; } }; },
+  bindPanel() { this.renderTopics(); $('#cWh').onchange = e => { ME.whisperOn = e.target.checked; LS.set('mg-scan-whisper', ME.whisperOn); if (ME.whisperOn) { ME.whisper('Подсказки включены'); toast('Надень наушники: без них голос услышит клиент и микрофон'); } }; $('#cAdd').onclick = () => { const v = $('#cOwn').value.trim(); if (v) { this.mark(v); $('#cOwn').value = ''; } }; },
   renderTopics() { const el = $('#cT'); if (!el) return; el.innerHTML = ['Цена', 'Предложение', 'Сроки', 'Условия', 'Гарантии', 'Конкуренты', 'Следующий шаг', 'Решение'].map(n => `<button data-tp="${n}">${n}</button>`).join(''); el.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => this.mark(b.dataset.tp)); },
   mark(name) { if (!X.RUN || !this.m) { toast('Сначала начни встречу'); return; } const t = now(); this.m.topics.push({ name, t0: t, t1: t + 8000, pre: this.snap(t - 8000, t) }); toast('Отмечено: ' + name); },
   snap(a, b) { const h = this.m.hist.filter(x => x[0] >= a && x[0] <= b); return h.length ? { I: mean(h.map(x => x[1])), A: mean(h.map(x => x[2])), D: mean(h.map(x => x[3])) } : { I: this.m.I, A: this.m.A, D: this.m.D }; },
@@ -520,10 +537,12 @@ client: {
     const T = clamp(s.tr[0].stress * 1.6, 0, 1);
     m.I += (I - m.I) * .05; m.A += (A - m.A) * .05; m.D += (D - m.D) * .05; m.T += (T - m.T) * .05;
     if (!m.lh || t - m.lh > 250) { m.lh = t; m.hist.push([t, m.I, m.A, m.D, m.T]); }
-    for (const tp of m.topics) if (!tp.done && t >= tp.t1) { tp.done = true; const po = this.snap(tp.t0, tp.t1); const mic = s.micro.filter(x => x.t >= tp.t0 && x.t <= tp.t1 && NEG.has(x.k)).length; tp.react = clamp((po.I - tp.pre.I) + (po.A - tp.pre.A) - (po.D - tp.pre.D) * 1.3 - mic * .12, -1, 1); tp.post = po; tp.mic = mic; this.reacts(); }
+    for (const tp of m.topics) if (!tp.done && t >= tp.t1) { tp.done = true; const po = this.snap(tp.t0, tp.t1); const mic = s.micro.filter(x => x.t >= tp.t0 && x.t <= tp.t1 && NEG.has(x.k)).length; tp.react = clamp((po.I - tp.pre.I) + (po.A - tp.pre.A) - (po.D - tp.pre.D) * 1.3 - mic * .12, -1, 1); tp.post = po; tp.mic = mic; this.reacts(); ME.whisper(tp.name + ': ' + (tp.react > .08 ? 'позитив' : tp.react < -.08 ? 'сопротивление' : 'ровно')); m.whAt = t; }
     if (t - m.tipAt > 3000) { m.tipAt = t; const tip = m.D > .45 ? ['Сомнение', 'Спроси прямо: «Что вас смущает?» — и замолчи.'] : m.T > .55 ? ['Напряжение', 'Снизь давление: сделай паузу, расскажи историю, предложи воду.'] : m.I < .35 ? ['Интерес падает', 'Задай вопрос о его задаче — верни внимание к нему.'] : m.A > .5 ? ['Согласие', 'Хороший момент: зафиксируй договорённость и предложи следующий шаг.'] : m.I > .6 ? ['Интерес высокий', 'Продолжай в том же направлении, добавь конкретику и цифры.'] : ['Нейтрально', 'Задавай открытые вопросы, наблюдай за реакцией на темы.'];
       if (s.micro.length && t - s.micro[s.micro.length - 1].t < 3000 && NEG.has(s.micro[s.micro.length - 1].k)) tip.splice(0, 2, 'Мелькнула негативная эмоция', 'Последняя фраза задела. Уточни: «Как вам такой вариант?»');
-      const el = $('#cTip'); if (el) el.innerHTML = `<small>${esc(tip[0])}</small>${esc(tip[1])}`; }
+      const el = $('#cTip'); if (el) el.innerHTML = `<small>${esc(tip[0])}</small>${esc(tip[1])}`;
+      const WH = { 'Сомнение': 'Сомнение. Спроси, что смущает.', 'Напряжение': 'Напряжение. Сделай паузу.', 'Интерес падает': 'Интерес падает. Задай вопрос.', 'Согласие': 'Согласие. Предлагай шаг.', 'Интерес высокий': 'Интерес высокий.', 'Мелькнула негативная эмоция': 'Задело. Уточни.' };
+      if (WH[tip[0]] && (tip[0] !== m.lastWh || t - (m.whAt || 0) > 25000) && t - (m.whAt || 0) > 8000 && Q.cur() && Q.cur().k === 'live') { m.lastWh = tip[0]; m.whAt = t; ME.whisper(WH[tip[0]]); } }
     if (!m.lg || t - m.lg > 400) { m.lg = t; const g = $('#cG'); if (g) g.innerHTML = C.gauge(m.I, 'Интерес', '', 'var(--ac)') + C.gauge(m.A, 'Согласие', '', 'var(--ac)') + C.gauge(m.D, 'Сомнение', '', 'var(--bad)') + C.gauge(m.T, 'Напряжение', '', '#F5C451'); }
   },
   reacts() { const el = $('#cR'); if (!el) return; const tp = this.m.topics.filter(x => x.done); el.innerHTML = tp.length ? C.bars(tp.map(x => [x.name, x.react, null, x.react > .08 ? 'позитив' : x.react < -.08 ? 'против' : 'ровно']), true) : '<p class="k">Реакция появится через 8 секунд после отметки.</p>'; },
@@ -547,7 +566,7 @@ client: {
 
 /* ---------- 4. Эфир ---------- */
 live: {
-  name: 'Эфир', srcs: ['front', 'back'],
+  name: 'Эфир', srcs: ['front', 'back'], stt: true,
   idle() { idleGuide('Шоу для прямого эфира', 'Сценарий для TikTok: калибровка-челлендж на глазах у зрителей, вопросы из чата с большим вердиктом на экране, история на правдоподобие и финальная карточка.'); },
   intro() {
     sheet({ title: 'Эфир', sub: 'Ведущий голосом ведёт шоу, на экране крупные вердикты. Для эфира с компьютера: TikTok LIVE Studio → захват окна браузера, кнопка «Сцена» сделает кадр вертикальным.',
@@ -770,7 +789,103 @@ games: {
   tick() { const el = $('#gBars'); if (el && (!this._b || performance.now() - this._b > 300)) { this._b = performance.now(); el.innerHTML = liveEmo(); } }
 },
 
-/* ---------- 10. Сессии ---------- */
+/* ---------- 10. Клипы ---------- */
+clips: {
+  name: 'Клипы', srcs: ['file'],
+  opt: LS.get('mg-clip-opt', { n: 5, len: 12, mesh: true, labels: true }),
+  idle() { idleGuide('Нарезка клипов', 'Загрузи любое видео — эфир, интервью, влог, тренировку. Система найдёт самые живые моменты: смех, удивление, напряжение, громкие и динамичные места — и нарежет вертикальные клипы 9:16 с разметкой лица для TikTok и Reels.'); },
+  intro() {
+    const o = this.opt;
+    sheet({ title: 'Нарезка клипов', sub: 'Сначала система проходит видео покадрово и ищет моменты. Потом ты выбираешь, какие нарезать, и получаешь готовые вертикальные ролики со звуком.',
+      extra: `<div class="two" style="margin:8px 0"><label class="k">Сколько клипов<select id="clN" style="width:100%;margin-top:4px">${[3, 5, 8, 10].map(n => `<option ${n === o.n ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="k">Длина клипа<select id="clL" style="width:100%;margin-top:4px">${[8, 12, 15, 20, 30].map(n => `<option value="${n}" ${n === o.len ? 'selected' : ''}>${n} секунд</option>`).join('')}</select></label></div>
+      <label class="row k"><input type="checkbox" id="clM" ${o.mesh ? 'checked' : ''} style="min-height:0;width:16px;height:16px"> Разметка лица на клипе</label><label class="row k" style="margin-top:6px"><input type="checkbox" id="clLb" ${o.labels ? 'checked' : ''} style="min-height:0;width:16px;height:16px"> Подпись момента и эмоция на экране</label>`,
+      need: ['любое видео до ~10 минут', 'MP4 или MOV', typeof MediaRecorder === 'undefined' ? '⚠ этот браузер не умеет записывать видео' : 'клипы сохраняются в ' + (/mp4/.test(ME.clipMime()) ? 'MP4' : 'WebM')],
+      steps: ['Выбрать видео', 'Поиск живых моментов: лицо, эмоции, звук, движение', 'Выбрать моменты, посмотреть превью', 'Нарезка вертикальных клипов 9:16', 'Скачать по одному или все'],
+      cta: 'Выбрать видео',
+      go: () => { o.n = +$('#clN').value; o.len = +$('#clL').value; o.mesh = $('#clM').checked; o.labels = $('#clLb').checked; LS.set('mg-clip-opt', o); X.FACES = 1; X.BODY = false; pickFile(true); } });
+  },
+  begin() {
+    this.cl = []; this.out = []; $('#clList') && ($('#clList').innerHTML = ''); $('#clOut') && ($('#clOut').innerHTML = '');
+    Q.run([{ k: 'scan', title: 'Ищу живые моменты', text: 'Прохожу видео покадрово: эмоции, звук, движение. Можно не смотреть.', noskip: true, live: () => `${pct(MODES.video.p || 0)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`, btns: [['Остановить и искать', '', () => ME.cancelFrames()]] },
+      { k: 'pick', title: 'Моменты найдены', text: 'Отметь в панели режима, какие нарезать. «Смотреть» — превью прямо в кадре.', btns: [['Нарезать выбранные', 'pri', () => this.render()], ['Настройки', '', () => this.intro()]] },
+      { k: 'rend', title: 'Нарезаю клипы', text: 'Каждый клип записывается в реальном времени — не сворачивай вкладку.', noskip: true, live: () => this.status || '', btns: [] },
+      { k: 'fin', title: 'Клипы готовы', text: 'Смотри и скачивай в панели режима.', btns: [['Скачать все', 'pri', () => this.dlAll()], ['Другое видео', '', () => this.intro()]] }]);
+  },
+  end() { this.find(); Q.jump('pick'); },
+  find() {
+    const s = S(); if (!s || !s.frames.length) return;
+    const fr = s.frames, dur = Math.max(fr[fr.length - 1].t, (ME.vid.duration || 0) * 1000), L = Math.min(this.opt.len * 1000, dur);
+    const q95 = a => { const b = a.filter(x => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length * .95)] || b[b.length - 1] : 1; };
+    const rq = q95(fr.map(f => f.rms || 0)) || 1, fq = q95(fr.map(f => f.fd || 0)) || 1;
+    this.rq = rq; this.fq = fq;
+    const sc = fr.map(f => { const emo = f.e ? 1 - f.e[7] : 0, pk = f.e ? Math.max(f.e[0], f.e[1]) : 0; return .3 * emo + .25 * pk + .2 * clamp((f.rms || 0) / rq, 0, 1) + .15 * clamp((f.fd || 0) / fq, 0, 1) + .1 * clamp((f.st || 0) * 1.6, 0, 1); });
+    this.sc = fr.map((f, i) => [f.t, sc[i]]);
+    if (!s.segs.length) { s.utt.filter(u => u.t1 - u.t0 > 900).slice(0, 60).forEach(u => s.segs.push({ kind: 'utt', t0: Math.max(0, u.t0 - 1200), ta: u.t1, text: 'Фрагмент ' + fmtT(u.t0) })); s.segs.forEach(x => ME.scoreSeg(x)); }
+    const win = (a, b) => { let sum = 0, n = 0; for (let i = 0; i < fr.length; i++) if (fr[i].t >= a && fr[i].t < b) { sum += sc[i]; n++; } let v = n ? sum / n : 0; v += s.micro.filter(m => m.t >= a && m.t < b && NEG.has(m.k)).length * .04; const hp = s.segs.filter(x => x.p > .6 && x.t0 < b && x.ta > a).length; v += hp * .08; return v; };
+    const cand = []; for (let a = 0; a + L <= dur + 1; a += 500) cand.push([a, win(a, a + L)]);
+    if (!cand.length) cand.push([0, win(0, dur)]);
+    cand.sort((x, y) => y[1] - x[1]);
+    const pick = [];
+    for (const [a, v] of cand) { if (pick.length >= this.opt.n) break; if (pick.some(p => a < p.t1 + 1000 && a + L > p.t0 - 1000)) continue; let t0 = a; const u = s.utt.find(u => u.t0 >= a - 2000 && u.t0 <= a + 1500); if (u) t0 = clamp(u.t0 - 300, 0, Math.max(0, dur - L)); pick.push({ t0, t1: t0 + L, v }); }
+    this.cl = pick.sort((a, b) => a.t0 - b.t0).map((c, i) => Object.assign(c, this.reason(c), { on: true, i }));
+    this.list(); this.charts(); this.thumbs();
+  },
+  reason(c) {
+    const s = S(), fr = s.frames.filter(f => f.t >= c.t0 && f.t < c.t1), avg = i => mean(fr.filter(f => f.e).map(f => f.e[i]));
+    const seg = s.segs.filter(x => x.p != null && x.t0 < c.t1 && x.ta > c.t0).sort((a, b) => b.p - a.p)[0];
+    const r = [[avg(0) * 1.6, 'Смех и радость', '#F5C451'], [avg(1) * 1.8, 'Удивление', '#5CC8FF'], [mean(fr.map(f => (f.st || 0) * 1.6)) * .9, 'Напряжение', '#FF5C5C'], [s.micro.filter(m => m.t >= c.t0 && m.t < c.t1).length * .18, 'Эмоциональный всплеск', '#A98BFF'], [(seg && seg.p > .55 ? seg.p : 0), seg ? 'Похоже на ложь · ' + pct(seg.p) + '%' : '', '#FF5C5C'], [mean(fr.map(f => f.rms || 0)) / (this.rq || 1) * .45, 'Громкий момент', '#EDEDE6'], [mean(fr.map(f => f.fd || 0)) / (this.fq || 1) * .4, 'Динамика', '#C8FF2E']].filter(x => x[1]).sort((a, b) => b[0] - a[0])[0];
+    return { why: r[1], col: r[2], chip: seg && seg.p > .55 ? 'Похоже на ложь ' + pct(seg.p) + '%' : '' };
+  },
+  async thumbs() { for (const c of this.cl) { if (c.img) continue; c.img = await ME.seekThumb((c.t0 + c.t1) / 2, 200); const im = $('#clImg' + c.i); if (im && c.img) im.src = c.img; } },
+  list() {
+    const el = $('#clList'); if (!el) return;
+    el.innerHTML = this.cl.length ? this.cl.map(c => `<div class="clip${c.on ? '' : ' off'}"><img id="clImg${c.i}" alt="" ${c.img ? `src="${c.img}"` : ''}><div><div class="k num">${fmtT(c.t0)}–${fmtT(c.t1)} · живость ${pct(clamp(c.v * 1.6, 0, 1))}</div><h4>${esc(c.why)}</h4><div class="row"><button data-cv="${c.i}">▶ Смотреть</button><button data-ct="${c.i}" class="${c.on ? 'on' : ''}">${c.on ? '✓ В нарезке' : 'Добавить'}</button><button data-cm="${c.i}" title="Сдвинуть на 2 секунды раньше">−2 с</button><button data-cp="${c.i}" title="Сдвинуть на 2 секунды позже">+2 с</button></div></div></div>`).join('') : '<p class="k">Моменты появятся после поиска.</p>';
+    el.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { const c = this.cl[+b.dataset.ct]; c.on = !c.on; this.list(); });
+    el.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => this.preview(this.cl[+b.dataset.cv]));
+    const shift = (i, d) => { const c = this.cl[i], dur = (ME.vid.duration || 0) * 1000, L = c.t1 - c.t0; c.t0 = clamp(c.t0 + d, 0, Math.max(0, dur - L)); c.t1 = c.t0 + L; c.img = null; this.list(); this.charts(); this.thumbs(); };
+    el.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => shift(+b.dataset.cm, -2000));
+    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => shift(+b.dataset.cp, 2000));
+  },
+  async preview(c) {
+    const v = ME.vid; v.muted = false; ME.ov.getContext('2d').clearRect(0, 0, ME.ov.width, ME.ov.height);
+    await new Promise(r => { v.onseeked = r; v.currentTime = c.t0 / 1000; });
+    const stop = () => { if (v.currentTime * 1000 >= c.t1) { v.pause(); v.removeEventListener('timeupdate', stop); } };
+    v.addEventListener('timeupdate', stop); try { await v.play(); } catch (e) { v.muted = true; v.play(); }
+    big(`<div class="l">${fmtT(c.t0)}–${fmtT(c.t1)}</div><div class="v" style="font-size:clamp(18px,4vw,28px)">${esc(c.why)}</div>`);
+  },
+  async render() {
+    const sel = this.cl.filter(c => c.on); if (!sel.length) { toast('Отметь хотя бы один момент'); return; }
+    if (typeof MediaRecorder === 'undefined') { toast('Этот браузер не умеет записывать видео'); return; }
+    Q.jump('rend'); big(''); this.out = [];
+    for (let k = 0; k < sel.length; k++) {
+      const c = sel[k]; this.status = `Клип ${k + 1} из ${sel.length} · ${esc(c.why)}`;
+      try {
+        const r = await ME.renderClip({ t0: c.t0, t1: c.t1, mesh: this.opt.mesh, labels: this.opt.labels, title: this.opt.labels ? c.why : '', sub: this.opt.labels ? 'момент ' + fmtT(c.t0) : '', chip: c.chip, chipCol: '#FF5C5C', onProgress: p => { this.status = `Клип ${k + 1} из ${sel.length} · ${esc(c.why)} · ${pct(p)}%`; $('#prog').style.width = ((k + p) / sel.length * 100) + '%'; } });
+        this.out.push({ c, ...r, url: URL.createObjectURL(r.blob) }); this.outs();
+      } catch (e) { toast('Ошибка нарезки: ' + (e.message || e)); break; }
+    }
+    $('#prog').style.width = '0'; this.status = '';
+    saveHist({ kind: 'Клипы', title: this.out.length + ' клипов', sum: this.out.map(o => o.c.why).join(' · ') });
+    Q.jump('fin'); toast('Клипы готовы');
+  },
+  outs() {
+    const el = $('#clOut'); if (!el) return;
+    el.innerHTML = this.out.length ? `<h3>Готовые клипы</h3><div class="outs">${this.out.map((o, i) => `<figure><video src="${o.url}" controls playsinline preload="metadata"></video><figcaption><span>${esc(o.c.why)}<br><span class="k num">${fmtT(o.c.t0)} · ${(o.blob.size / 1048576).toFixed(1)} МБ</span></span><button data-dl="${i}">Скачать</button></figcaption></figure>`).join('')}</div><p class="k">На iPhone: открой клип, нажми «Поделиться» → «Сохранить видео».</p>` : '';
+    el.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { const o = this.out[+b.dataset.dl]; ME.download(o.blob, `migi-klip-${+b.dataset.dl + 1}.${o.ext}`); });
+  },
+  dlAll() { this.out.forEach((o, i) => setTimeout(() => ME.download(o.blob, `migi-klip-${i + 1}.${o.ext}`), i * 600)); },
+  panel() { return `<div class="k">Клипы</div><h2>Нарезка живых моментов</h2><p class="lead">Система оценивает каждую секунду видео по эмоциям, звуку, движению и напряжению — и выбирает лучшие отрезки для вертикальных клипов.</p>
+    <div class="sec"><h3>Живость видео</h3><canvas class="ch" id="clTL"></canvas><p class="k" style="margin:6px 0 0">Линия — насколько «живой» каждый момент; лаймовые полосы — выбранные клипы.</p></div>
+    <div class="sec"><h3>Моменты</h3><div class="clips" id="clList"><p class="k">Моменты появятся после поиска.</p></div></div><div class="sec" id="clOut"></div>`; },
+  charts() {
+    const s = S(); if (!s || !s.frames.length) return; const fr = s.frames, t1 = Math.max(1000, fr[fr.length - 1].t);
+    let pts = this.sc; if (!pts) { const rq = Math.max(...fr.map(f => f.rms || 0)) || 1, fq = Math.max(...fr.map(f => f.fd || 0)) || 1; pts = fr.map(f => [f.t, .3 * (f.e ? 1 - f.e[7] : 0) + .25 * (f.e ? Math.max(f.e[0], f.e[1]) : 0) + .2 * (f.rms || 0) / rq + .15 * (f.fd || 0) / fq]); }
+    const sm = pts.map((p, i) => [p[0], mean(pts.slice(Math.max(0, i - 6), i + 7).map(x => x[1]))]);
+    C.lines($('#clTL'), [{ pts: sm, col: '#C8FF2E', w: 2.2, fill: 'rgba(200,255,46,.12)', label: 'живость' }], { t0: 0, t1, y1: Math.max(.3, ...sm.map(p => p[1])) * 1.1, bands: (this.cl || []).filter(c => c.on).map((c, i) => ({ t0: c.t0, t1: c.t1, col: 'rgba(200,255,46,.22)', label: String(i + 1) })) });
+  }
+},
+
+/* ---------- 11. Сессии ---------- */
 hist: {
   name: 'Сессии', srcs: [],
   idle() { $('#guide').innerHTML = `<div class="sn">Архив</div><h3>Сессии</h3><p>Итоги хранятся только в этом браузере. Видео не сохраняется.</p>`; },
@@ -816,12 +931,12 @@ function bodyReport(s) {
 }
 
 /* ================= НАВИГАЦИЯ ================= */
-const ORDER = ['emo', 'det', 'client', 'live', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
+const ORDER = ['emo', 'det', 'client', 'live', 'clips', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
 $('#modes').innerHTML = ORDER.map(k => `<button data-m="${k}">${MODES[k].name}</button>`).join('');
 $('#modes').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.m));
 function go(m, auto) {
   if (!MODES[m]) m = 'emo';
-  if (m !== MODE || !auto) { ME.stop(); Q.stop(); big(''); $('#stage').classList.remove('tall'); $('#empty').classList.remove('hide'); ME.ov.getContext('2d').clearRect(0, 0, ME.ov.width, ME.ov.height); $('#hud').innerHTML = ''; $('#prog').style.width = '0'; X.S = null; }
+  if (m !== MODE || !auto) { ME.stop(); ME.stt.stop(); Q.stop(); big(''); $('#stage').classList.remove('tall'); $('#empty').classList.remove('hide'); ME.ov.getContext('2d').clearRect(0, 0, ME.ov.width, ME.ov.height); $('#hud').innerHTML = ''; $('#prog').style.width = '0'; X.S = null; }
   MODE = m; const M = MODES[m];
   $('#modes').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); if (b.dataset.m === m) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
   panel.innerHTML = M.panel(); M.bindPanel && M.bindPanel();
@@ -838,16 +953,17 @@ ME.hooks.frame = (t, rec) => {
   hud(); Q.tick(t); const M = MODES[MODE]; M.tick && M.tick(t, rec);
   const n = performance.now(); if (n - chAt > 900) { chAt = n; M.charts && M.charts(); }
 };
-ME.hooks.progress = p => { MODES.video.p = p; $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.video.charts(); } };
+ME.hooks.progress = p => { MODES.video.p = p; if (MODE === 'clips') { $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.clips.charts(); } return; } $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.video.charts(); } };
 ME.hooks.end = kind => { const M = MODES[MODE]; if (M.end) M.end(kind); else if (kind === 'file' && M.finish) M.finish(); $('#prog').style.width = '0'; };
 
 /* ---------- файлы ---------- */
 const fin = document.createElement('div'); fin.innerHTML = '<input type="file" id="fVid" accept="video/*" class="hide"><input type="file" id="fPic" accept="image/*" class="hide">'; document.body.appendChild(fin);
 $('#fVid').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (MODE !== 'video' && MODE !== 'det' && MODE !== 'client' && MODE !== 'body' && MODE !== 'pair' && MODE !== 'emo') go('video');
+  if (!['video', 'clips', 'det', 'client', 'body', 'pair', 'emo'].includes(MODE)) go('video');
   X.FACES = MODES[MODE].faces || 1; if (MODE === 'body') X.BODY = true;
-  if (MODE === 'video') { MODES.video.begin(FILE_FRAMES); await ME.startFile(f, FILE_FRAMES); }
+  if (MODE === 'clips') { MODES.clips.begin(); await ME.startFile(f, true); }
+  else if (MODE === 'video') { MODES.video.begin(FILE_FRAMES); await ME.startFile(f, FILE_FRAMES); }
   else { await ME.startFile(f, false); MODES[MODE].start && MODES[MODE].start(); }
 };
 $('#fPic').onchange = async e => {
