@@ -57,7 +57,7 @@ const C = {
     for (const k of o.ticks || []) { if (k.t < t0) continue; g.fillStyle = k.col; g.fillRect(Xp(k.t) - 1, h - bot + 4, 2, 8); }
     for (const d of o.dots || []) { if (d.t < t0) continue; g.beginPath(); g.arc(Xp(d.t), top - 8, 4, 0, 7); g.fillStyle = d.col; g.fill(); }
     g.fillStyle = mu; g.font = '11px Geist Mono,monospace'; g.textBaseline = 'alphabetic';
-    g.fillText(fmtT(t0), pad, h - 3); const e = fmtT(t1); g.fillText(e, w - pad - g.measureText(e).width, h - 3);
+    if (!o.noTime) { g.fillText(fmtT(t0), pad, h - 3); const e = fmtT(t1); g.fillText(e, w - pad - g.measureText(e).width, h - 3); }
     let lx = pad + 50; for (const s of series) if (s.label) { g.fillStyle = s.col; g.fillRect(lx, 6, 10, 3); g.fillStyle = mu; g.font = '11px Geist,sans-serif'; g.fillText(s.label, lx + 14, 11); lx += g.measureText(s.label).width + 30; }
   },
   stream(c, frames, t0, t1) {
@@ -412,6 +412,104 @@ const CTRL = ['Как тебя зовут?', 'В каком городе ты с
 
 const MODES = {
 /* ---------- 1. Эмоции ---------- */
+/* ---------- Уверенность ---------- */
+conf: {
+  name: 'Уверенность', srcs: ['front', 'back'], stt: true,
+  opt: LS.get('mg-conf-opt', { scen: 'client', len: 60, script: '' }),
+  SC: {
+    client: ['Питч объекта клиенту', 'Где объект, чем он хорош, цена и следующий шаг.'],
+    investor: ['Питч инвестору', 'Проблема, решение, цифры, сколько нужно и что получит инвестор.'],
+    price: ['Назвать цену', 'Назови цену спокойно и обоснуй её. Без извинений.'],
+    objection: ['Ответ на «дорого»', 'Клиент сказал «дорого». Ответь уверенно, без оправданий.'],
+    self: ['Самопрезентация', 'Кто ты, что делаешь, почему с тобой стоит работать.'],
+    own: ['Свой текст', 'Свой сценарий — вставь его, он будет бежать суфлёром.']
+  },
+  idle() { idleGuide('Тренажёр уверенности', 'Репетируешь питч клиенту или инвестору — получаешь оценку по 9 параметрам: взгляд, голос, темп, паузы, слова-паразиты, мимика, голова, моргание и «как ты называешь цену». Дубль за дублем, с графиком прогресса.'); },
+  intro() {
+    const o = this.opt;
+    sheet({ title: 'Тренажёр уверенности', sub: 'Ставишь телефон на уровне глаз и говоришь в камеру, как будто перед тобой клиент. После каждого дубля — оценка, слабые места с временем и словами, и что исправить в следующем дубле.',
+      extra: `<div class="two" style="margin:8px 0"><label class="k">Сценарий<select id="cfS" style="width:100%;margin-top:4px">${Object.entries(this.SC).map(([k, v]) => `<option value="${k}" ${k === o.scen ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label><label class="k">Длина дубля<select id="cfL" style="width:100%;margin-top:4px">${[30, 60, 90].map(n => `<option value="${n}" ${n === o.len ? 'selected' : ''}>до ${n} секунд</option>`).join('')}</select></label></div><label class="k">Суфлёр (необязательно)<textarea id="cfT" placeholder="Вставь текст питча — он будет медленно прокручиваться на экране">${esc(o.script)}</textarea></label>`,
+      need: ['телефон на уровне глаз', 'свет спереди', ME.stt.ok ? 'слова считаются автоматически' : 'без распознавания слов: темп и паразиты будут по голосу'],
+      steps: ['Проверка камеры', '3 секунды спокойно', 'Дубль: говоришь питч', 'Оценка по 9 параметрам и слабые места', 'Ещё дубль — и график, как ты растёшь'],
+      go: async r => { o.scen = $('#cfS').value; o.len = +$('#cfL').value; o.script = $('#cfT').value.trim(); LS.set('mg-conf-opt', o); X.FACES = 1; X.BODY = false; if (await camFor('self')) this.start(); } });
+  },
+  start() { this.n = 0; Q.run([step.cam(), step.still(3, 'Вдох-выдох', 'Расправь плечи, смотри в камеру. Через 3 секунды — дубль.'), this.take()]); },
+  take() {
+    const self = this, L = this.opt.len * 1000, sc = this.SC[this.opt.scen];
+    const st = { k: 'take', title: () => `Дубль ${self.n + 1}`, tag: sc[0], dur: L, okText: 'Стоп, считаю',
+      text: () => sc[1] + ' Закончил раньше — жми «Готово».',
+      say: () => self.n ? 'Дубль ' + (self.n + 1) + '. Поехали.' : 'Дубль первый. Говори.',
+      ui: () => self.opt.script ? `<div id="cfP" style="max-height:150px;overflow:hidden;font-size:20px;line-height:1.45;font-weight:600;border-radius:14px;padding:12px;background:var(--bg);border:1px solid var(--ln)"><div id="cfPi">${esc(self.opt.script).replace(/\n/g, '<br>')}</div></div>` : '',
+      enter() { self.a = now(); self.tw = ME.stt.words.length; },
+      tick(t) { const p = $('#cfPi'), box = $('#cfP'); if (p && box) { const max = Math.max(0, p.scrollHeight - box.clientHeight + 40), words = self.opt.script.split(/\s+/).length, est = Math.max(L, words / 2.4 * 1000); p.style.transform = `translateY(${-Math.min(max, max * (t - self.a) / est)}px)`; } },
+      live: t => `${Math.round((t - self.a) / 1000)} с · взгляд в камеру ${pct(1 - mean(S().frames.slice(-60).map(f => f.av || 0)))}%${X.ST.voice ? ' · 🎙' : ''}`,
+      done(t) { self.b = t; self.calc = { k: 'calc', title: 'Считаю дубль…', text: 'Собираю взгляд, голос, слова и мимику.', btns: [] }; Q.steps.splice(Q.i + 1, 0, self.calc); setTimeout(() => { self.score(); }, 1300); } };
+    st.btns = [['Готово', 'pri', () => { if (Q.cur() !== st || Q.ok) return; Q.ok = now(); st.done(Q.ok); setTimeout(() => Q.next(), 300); }]];
+    return st;
+  },
+  score() {
+    const s = S(), a = this.a, b = this.b, fr = s.frames.filter(f => f.t >= a && f.t <= b), ok = fr.filter(f => f.ok), dur = Math.max(1, (b - a) / 1000);
+    const ws = ME.stt.words.filter(w => w.t >= a && w.t0 <= b + 1500), A = ws.length ? ME.lingSum(ws) : null;
+    const M = {}, ev = [], runs = MODES.minute.runs.bind(MODES.minute);
+    const eye = 1 - mean(ok.map(f => f.av || 0)); M.eye = [clamp((eye - .5) / .45, 0, 1), 'Взгляд в камеру', pct(eye) + '% времени'];
+    runs(ok, f => f.av, 800).forEach(r => ev.push([r.a, 'Отвёл глаза на ' + ((r.b - r.a) / 1000).toFixed(1).replace('.', ',') + ' с']));
+    const vf = fr.filter(f => f.v), pi = vf.filter(f => f.pi).map(f => f.pi);
+    if (ME.hasAudio() && vf.length > 20) {
+      const mono = pi.length > 15 ? sd(pi) / (median(pi) || 1) : .1, rm = vf.map(f => f.rms || 0), cv = sd(rm) / (mean(rm) || 1);
+      M.voice = [clamp(clamp((mono - .03) / .07, 0, 1) * .6 + clamp(1 - (cv - .45) / .6, 0, 1) * .4, 0, 1), 'Голос', mono < .05 ? 'монотонно' : mono > .2 ? 'скачет' : 'живая интонация'];
+      const speak = vf.length / Math.max(1, fr.length);
+      const gaps = []; const U = s.utt.filter(u => u.t1 >= a && u.t0 <= b); for (let i = 1; i < U.length; i++) { const g = U[i].t0 - U[i - 1].t1; if (g > 1600) { gaps.push(g); ev.push([U[i - 1].t1, 'Пауза ' + (g / 1000).toFixed(1).replace('.', ',') + ' с']); } }
+      const ppm = gaps.length / (dur / 60); M.pause = [clamp(1 - ppm / 4, 0, 1), 'Паузы', gaps.length ? gaps.length + ' длинных' : 'без зависаний'];
+      if (!A) M.tempo = [clamp(1 - Math.abs(speak - .7) / .4, 0, 1), 'Темп', pct(speak) + '% времени говоришь'];
+    }
+    if (A) {
+      const wpm = A.n / (dur / 60); M.tempo = [clamp(1 - Math.max(0, Math.abs(wpm - 145) - 20) / 70, 0, 1), 'Темп', Math.round(wpm) + ' слов/мин'];
+      const unsure = A.hedge.filter(h => /наверное|может быть|вроде|кажется|как бы|не знаю/.test(h)).length, fpm = (A.filler + unsure * 1.5) / (dur / 60);
+      M.filler = [clamp(1 - fpm / 8, 0, 1), 'Слова-паразиты', A.filler + ' паразитов' + (unsure ? ', ' + unsure + ' «наверное/может быть»' : '')];
+      ws.forEach(w => { if (w.m.filler >= 2) ev.push([w.t0, `Паразиты: «${w.text.slice(0, 40)}»`]); w.m.hedge.forEach(h => ev.push([w.t0, `Неуверенное «${h}»`])); });
+      const PR = /цен|стоим|стоит|руб|долл|евро|лари|тысяч|млн|миллион|процент|\d/;
+      ws.filter(w => PR.test(w.text.toLowerCase())).forEach(w => { const near = ok.filter(f => f.t >= w.t0 - 800 && f.t <= w.t + 800); if (!near.length) return; const av = mean(near.map(f => f.av || 0)), pr = mean(near.map(f => f.pr || 0)); const bad = av > .35 || pr > .3 || w.m.hedge.length; w.price = { bad, av, pr }; if (bad) ev.push([w.t0, `Замялся на цифре: «${w.text.slice(0, 40)}»`]); });
+      const pw = ws.filter(w => w.price); if (pw.length) M.price = [1 - pw.filter(w => w.price.bad).length / pw.length, 'Цена и цифры', pw.filter(w => w.price.bad).length ? 'замялся ' + pw.filter(w => w.price.bad).length + ' из ' + pw.length : 'назвал уверенно'];
+    }
+    if (ok.length > 20) {
+      const expr = clamp(mean(EMO.slice(0, 7).map((_, i) => sd(ok.map(f => f.e[i])))) * 6, 0, 1), sm = runs(ok, f => f.du, 400).length, st = clamp(mean(ok.map(f => f.st)) * 1.6, 0, 1);
+      M.face = [clamp(.35 + expr * .5 + Math.min(.25, sm * .08) - st * .45, 0, 1), 'Мимика', (sm ? sm + ' искренних улыбок, ' : 'без улыбок, ') + (st > .5 ? 'лицо напряжено' : 'лицо свободно')];
+      runs(ok, f => f.pr, 600).forEach(r => ev.push([r.a, 'Сжал губы']));
+      const mo = mean(ok.map(f => Math.abs(f.mo || 0))), sh = s.heads.filter(h => h.t >= a && h.t <= b && h.k === 'shake').length;
+      M.head = [clamp(1 - Math.abs(mo - .7) / 1.4 - sh * .1, 0, 1), 'Голова', mo < .3 ? 'застыл' : mo > 1.6 ? 'много суеты' : 'спокойно и живо'];
+      const br = ME.blinkRate(a, b); if (br) M.blink = [clamp(1 - Math.max(0, Math.abs(br - 17) - 7) / 15, 0, 1), 'Моргание', Math.round(br) + ' в минуту'];
+    }
+    const W = { eye: 1.3, voice: 1.1, tempo: .9, pause: .9, filler: 1, face: .9, head: .6, blink: .5, price: 1.2 };
+    const ks = Object.keys(M), total = Math.round(100 * ks.reduce((x, k) => x + M[k][0] * W[k], 0) / (ks.reduce((x, k) => x + W[k], 0) || 1));
+    const TIP = { eye: 'Смотри в объектив, а не на экран: представь, что там глаза клиента. Особенно в начале и на цифрах.', voice: 'Добавь интонации: выделяй голосом главное слово в каждой фразе и опускай голос в конце утверждений.', tempo: 'Подстрой темп: 130–160 слов в минуту. Медленнее на главном, быстрее на деталях.', pause: 'Длинные зависания звучат как сомнение. Короткая пауза перед главным — сила, длинная посреди фразы — слабость.', filler: 'Меньше «ну, как бы, наверное». Вместо паразита — молчи полсекунды.', face: 'Больше живого лица: улыбнись в начале и на выгоде для клиента, расслабь брови.', head: 'Держи голову устойчиво: без застывания и без лишних покачиваний.', blink: 'Моргание выбивается из нормы — сделай вдох и замедлись.', price: 'Цену называй прямо в камеру, ровным голосом и без «наверное». После цифры — пауза и тишина.' };
+    const tips = ks.sort((x, y) => M[x][0] - M[y][0]).filter(k => M[k][0] < .72).slice(0, 3).map(k => TIP[k]);
+    this.n++; this.last = { total, M, ev: ev.sort((x, y) => x[0] - y[0]).slice(0, 12), tips, ws, a, b };
+    const H = LS.get('mg-conf-hist', []); H.push({ at: Date.now(), scen: this.opt.scen, total, m: Object.fromEntries(Object.entries(M).map(([k, v]) => [k, +v[0].toFixed(2)])) }); LS.set('mg-conf-hist', H.slice(-60));
+    big(`<div class="l">Уверенность · дубль ${this.n}</div><div class="v" style="color:${total >= 75 ? '#C8FF2E' : total >= 55 ? '#F5C451' : '#FF5C5C'}">${total}</div><div class="l">${total >= 80 ? 'железно' : total >= 65 ? 'уверенно' : total >= 50 ? 'есть над чем поработать' : 'пока неуверенно'}</div>`, true);
+    ME.say(`${total} из ста. ${tips[0] || 'Отлично.'}`);
+    const res = { k: 'res', title: `Дубль ${this.n}: ${total} из 100`, text: esc(tips[0] || 'Отлично держишься. Попробуй усложнить: сценарий «Ответ на дорого».'), btns: [['Ещё дубль', 'pri', () => { big(''); Q.steps.push(this.take()); Q.next(); }], ['Сменить сценарий', '', () => { big(''); this.intro(); }]] };
+    const ci = Q.steps.indexOf(this.calc); if (ci >= 0) Q.steps[ci] = res; else Q.steps.push(res);
+    if (Q.cur() === res) Q.render(); else { Q.i = Q.steps.indexOf(res) - 1; Q.next(); }
+    this.render();
+  },
+  render() {
+    const el = $('#cfRes'), R = this.last; if (!el || !R) return;
+    const H = LS.get('mg-conf-hist', []).filter(h => h.scen === this.opt.scen).slice(-15);
+    const best = Math.max(...H.map(h => h.total));
+    el.innerHTML = `<div class="two"><div class="card"><div class="k">Дубль ${this.n} · ${esc(this.SC[this.opt.scen][0])}</div><div style="font:800 clamp(56px,10vw,88px)/1 var(--num);letter-spacing:-.06em;margin:6px 0;color:${R.total >= 75 ? 'var(--acT)' : R.total >= 55 ? '#F5C451' : 'var(--bad)'}">${R.total}</div><div class="k">${H.length > 1 ? `лучший результат ${best} · дублей ${H.length}` : 'первый дубль в этом сценарии'}</div></div>
+      <div class="card" style="display:grid;place-items:center">${C.radar(Object.values(R.M).map(m => m[1].split(' ')[0]), Object.values(R.M).map(m => m[0]))}</div></div>
+      <div class="sec card"><div class="k">Девять параметров</div>${C.bars(Object.values(R.M).map(m => [m[1], m[0], m[0] >= .72 ? 'var(--ac)' : m[0] >= .5 ? '#F5C451' : 'var(--bad)', m[2]]))}</div>
+      ${R.tips.length ? `<div class="sec"><h3>Что исправить в следующем дубле</h3>${R.tips.map((t, i) => `<div class="tip" style="margin-top:8px"><small>${i + 1}</small>${esc(t)}</div>`).join('')}</div>` : ''}
+      ${R.ev.length ? `<div class="sec"><h3>Слабые места</h3><div class="qs">${R.ev.map(e => `<div class="q" style="padding:10px 14px"><div><span class="k num">${fmtT(e[0] - R.a)}</span> ${esc(e[1])}</div></div>`).join('')}</div></div>` : ''}
+      ${R.ws.length ? `<div class="sec"><h3>Что ты сказал</h3><div class="tx" style="font-size:15px">${R.ws.map(w => `<span style="${w.price && w.price.bad ? 'outline:2px solid var(--bad);border-radius:4px' : w.price ? 'outline:2px solid var(--ac);border-radius:4px' : ''}">${ME.markHTML(w.text)}</span>`).join(' ')}</div></div>` : ''}
+      ${H.length > 1 ? `<div class="sec"><h3>Прогресс по дублям</h3><canvas class="ch" id="cfTL"></canvas></div>` : ''}`;
+    if (H.length > 1) { const c = $('#cfTL'); C.lines(c, [{ pts: H.map((h, i) => [i, h.total / 100]), col: '#C8FF2E', w: 3, label: 'общий балл', fill: 'rgba(200,255,46,.12)' }, { pts: H.map((h, i) => [i, h.m.eye ?? 0]), col: cssv('--fg'), w: 1.5, label: 'взгляд' }, { pts: H.map((h, i) => [i, h.m.voice ?? 0]), col: '#F5C451', w: 1.5, label: 'голос' }], { t0: 0, t1: H.length - 1, noTime: true }); }
+    saveHist({ kind: 'Уверенность', title: `${this.SC[this.opt.scen][0]} · ${R.total}/100`, sum: R.tips[0] || '' });
+  },
+  panel() { return `<div class="k">Уверенность</div><h2>Тренажёр питча</h2><p class="lead">Говоришь как перед клиентом — получаешь оценку, слабые места с секундами и словами, и задание на следующий дубль.</p><div class="card"><div class="k">Сейчас</div><div id="cfBars">${liveEmo()}</div></div><div class="sec" id="cfRes"></div>`; },
+  tick() { const el = $('#cfBars'); if (el && (!this._b || performance.now() - this._b > 300)) { this._b = performance.now(); el.innerHTML = liveEmo(); } }
+},
+
 /* ---------- 0. Разбор минуты ---------- */
 minute: {
   name: 'Разбор минуты', srcs: ['front', 'back'], stt: true,
@@ -1113,7 +1211,7 @@ function bodyReport(s) {
 }
 
 /* ================= НАВИГАЦИЯ ================= */
-const ORDER = ['minute', 'emo', 'det', 'client', 'live', 'clips', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
+const ORDER = ['minute', 'conf', 'emo', 'det', 'client', 'live', 'clips', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
 $('#modes').innerHTML = ORDER.map(k => `<button data-m="${k}">${MODES[k].name}</button>`).join('');
 $('#modes').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.m));
 function go(m, auto) {
