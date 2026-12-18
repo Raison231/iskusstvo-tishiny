@@ -1917,4 +1917,4 @@ boot();addEventListener('hashchange',boot);
 
 /* POST29 · каждый разбор с «Главной» попадает в историю и в людей */
 (function(){const _r=run20;run20=function(c,n){_r(c,n);if(!n)return;const isMe=S.me&&S.me.d===c.date&&(S.me.n||'').toLowerCase()===n.toLowerCase();if(isMe)return;S.people=S.people||[];if(!S.people.some(p=>p.d===c.date&&p.n.toLowerCase()===n.toLowerCase())){S.people.push({n,d:c.date,cats:['other'],cat:'other',r:'другие',note:'разбор с главной',t:Date.now()});save()}}})();
-</script></body></html>
+</script><a href="../scan/" id="toScan" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:250;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(11,16,36,.86);border:1px solid rgba(155,231,255,.4);color:#e8eef7;font:600 13px Onest,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px)">◉ Считывание по лицу</a></body></html>

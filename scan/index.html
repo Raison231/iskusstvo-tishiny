@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIGI · Считывание</title>
+<meta name="claude:search" content="Детектор правды и считыватель эмоций по камере или видео: отслеживает взгляд, моргание, мимику, микровыражения, пульс по лицу и голос, и считает вероятность неправды по собственному алгоритму с калибровкой на человека. Есть быстрый разбор, профессиональный протокол вопросов, разбор загруженного видео, портрет по чертам лица и игры. Тёмный интерфейс в стиле «Код резонанса».">
+<meta name="theme-color" content="#0b1024">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1024;--ink:#e8eef7;--mute:rgba(232,238,247,.62);--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.045);--cy:#8fe3ff;--gold:#f3cd7d;--rose:#ff9ec7;--ok:#7ee0a8;--bad:#ff7a7a;--ui:"Onest",system-ui,-apple-system,sans-serif;--disp:"Unbounded","Onest",sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f1ea;--ink:#141a2e;--mute:rgba(20,26,46,.62);--line:rgba(20,26,46,.14);--card:rgba(20,26,46,.05);--cy:#0b6c8c;--gold:#9a6a10;--rose:#b23a6e;--ok:#1d7a4a;--bad:#c02a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(900px 600px at 0 -10%,rgba(143,227,255,.14),transparent 60%),radial-gradient(800px 600px at 100% 0,rgba(255,158,199,.1),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+:root[data-theme=light] body{background:var(--bg)}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;transition:transform .12s,background .2s}
+button:active{transform:scale(.97)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button.pri{background:linear-gradient(135deg,#ffe3a3,#f3cd7d);color:#241a08;border:0}
+button.hot{background:linear-gradient(135deg,#ff9ec7,#ff7a7a);color:#2a0712;border:0}
+button.on{background:rgba(143,227,255,.18);border-color:var(--cy)}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.k{font-size:12px;color:var(--cy);font-weight:600}
+.mute{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 8px}
+header .row{justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo b{font:700 20px var(--disp)}.logo span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;font-size:14px}
+</style>
+<header class="wrap">
+ <div class="row">
+  <a class="logo" href="../razbor/"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#9be7ff"/><stop offset="1" stop-color="#f3cd7d"/></linearGradient></defs><ellipse cx="20" cy="20" rx="17" ry="10" fill="none" stroke="url(#lg)" stroke-width="2.4"/><circle cx="20" cy="20" r="6" fill="url(#lg)"/><circle cx="22" cy="18" r="2" fill="#0b1024"/></svg><div><b>MIGI · Считывание</b><br><span>правда, эмоции и характер по лицу, взгляду и голосу</span></div></a>
+  <div class="row"><button id="thBtn" aria-label="Тема">◐</button></div>
+ </div>
+ <nav class="tabs" id="tabs"></nav>
+</header>
+
+<style>
+.stageBox{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.stageBox{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#050814;aspect-ratio:4/3;border:1px solid var(--line)}
+.stage video,.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video.mir,.stage img.mir{transform:scaleX(-1)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#e8eef7}
+.empty .eye{width:min(46%,220px);opacity:.9}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 20px)}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(5,8,20,.72);border:1px solid rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px)}
+.chip i{font-style:normal;color:#8fe3ff}
+.verdict{position:absolute;right:10px;bottom:10px;left:10px;display:flex;justify-content:flex-end;pointer-events:none}
+.vbox{background:rgba(5,8,20,.8);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 14px;color:#fff;min-width:200px}
+.vbox b{font:700 26px var(--disp)}
+.status{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.status i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9be7ff,#f3cd7d);transition:width .2s}
+.src{margin-top:10px}
+.src button{font-size:14px}
+.layers{margin-top:8px;font-size:13px}
+.qbar:empty{display:none}.qbar{margin-top:10px;padding:10px;border-radius:18px;border:1px solid var(--line);background:var(--card);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qbar button{min-height:48px}
+@media(max-width:560px){.logo span{display:none}.vbox{min-width:0;padding:8px 12px}.vbox b{font-size:20px}.src button{flex:1 1 auto}}
+.layers label{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer}
+.layers input{min-height:0;width:16px;height:16px;accent-color:#8fe3ff}
+</style>
+<main class="wrap">
+<section class="stageBox">
+ <div>
+  <div class="stage" id="stage">
+   <video id="vid" playsinline muted></video>
+   <img id="pic" class="hide" alt="">
+   <canvas id="ov"></canvas>
+   <div class="empty" id="empty"><div>
+    <svg class="eye" viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="60" rx="92" ry="50" fill="none" stroke="#8fe3ff" stroke-width="3"/><circle cx="100" cy="60" r="30" fill="none" stroke="#f3cd7d" stroke-width="3"/><circle cx="100" cy="60" r="13" fill="#f3cd7d"/><path d="M8 60h40M152 60h40M100 10v20M100 90v20" stroke="#8fe3ff" stroke-width="1.5" stroke-dasharray="4 5"/></svg>
+    <p style="margin:12px 0 4px;font-weight:600">Включи камеру, сними или загрузи видео</p>
+    <p class="mute" style="margin:0;font-size:14px;color:rgba(232,238,247,.7)">Всё считается прямо на телефоне. Видео никуда не уходит.</p>
+   </div></div>
+   <div class="hud" id="hud"></div>
+   <div class="verdict" id="verd"></div>
+   <div class="status"><i id="prog"></i></div>
+  </div>
+  <div class="row src" id="srcRow">
+   <button class="pri" id="bCam">Камера</button>
+   <button id="bFlip" title="Фронтальная или основная камера">⟲ Сменить камеру</button>
+   <label class="row"><button id="bRec" type="button">Снять видео</button></label>
+   <button id="bFile">Загрузить видео</button>
+   <button id="bStop" class="hide">Стоп</button>
+   <input type="file" id="fRec" accept="video/*" capture="user" class="hide">
+   <input type="file" id="fVid" accept="video/*" class="hide">
+   <input type="file" id="fPic" accept="image/*" class="hide">
+  </div>
+  <div class="qbar" id="qbar"></div>
+  <div class="row layers" id="layers"></div>
+  <p class="mute" id="note" style="font-size:13px;margin:8px 0 0"></p>
+ </div>
+ <aside id="side"></aside>
+</section>
+
+<style>
+.panel{margin-top:18px}
+.panel h2{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
+.panel .lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.m{padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.m small{display:block;color:var(--mute);font-size:12px}
+.m b{font:700 20px var(--disp)}
+.m em{font-style:normal;font-size:12px;color:var(--mute)}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars .t{height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:9px;background:var(--c,#8fe3ff);transition:width .25s}
+.bars .b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#tl{width:100%;height:150px;display:block;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+.qs{display:grid;gap:8px;margin-top:10px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.q .p{font:700 22px var(--disp);text-align:right}
+.q .f{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.q .lbl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.q .lbl button{min-height:34px;font-size:13px;padding:0 12px}
+.gauge{height:12px;border-radius:9px;background:linear-gradient(90deg,#7ee0a8,#f3cd7d 50%,#ff7a7a);position:relative;margin:8px 0}
+.gauge i{position:absolute;top:-5px;width:4px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-2px);transition:left .3s}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.trait{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.trait h3{font-size:16px;margin-bottom:6px}
+.trait p{margin:4px 0;font-size:15px}
+.trait .src2{font-size:13px;color:var(--mute)}
+.big{font:700 clamp(30px,6vw,48px)/1 var(--disp)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.qin{flex:1 1 260px}
+.hint{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);margin:2px 4px 2px 0}
+.src-list li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+</style>
+<section class="panel" id="panel"></section>
+
+<style>
+footer{margin:40px auto 30px;font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141b38;color:#fff;border:1px solid rgba(255,255,255,.2);padding:10px 16px;border-radius:14px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,8,20,.78);backdrop-filter:blur(4px);color:#fff}
+.load div{width:min(340px,86vw);text-align:center}
+.load .t{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}.load .t i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9be7ff,#f3cd7d)}
+</style>
+<footer class="wrap">MIGI · Считывание — часть «Кода резонанса». Вероятность неправды считает авторский алгоритм по отклонению от базовой линии конкретного человека: это оценка, а не доказательство. Обработка идёт только на устройстве.</footer>
+<div class="toast" id="toast"></div>
+<div class="load hide" id="load"><div><b id="loadT">Загружаю модель лица…</b><div class="t"><i id="loadP"></i></div><p class="mute" style="color:rgba(255,255,255,.7);font-size:13px">≈ 10 МБ один раз, дальше из кеша</p></div></div>
+
+<script src="mp/face_mesh.js"></script>
+<script src="scan.js"></script>
+</body>
+</html>
