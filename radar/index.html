@@ -38,7 +38,7 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
 </style>
 <header class="nav"><div class="w">
  <a class="lg" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар</a>
- <nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#pair">Совместимость</a><a href="#scan">Считывание</a><a href="#system">Система</a><a href="#products">Продукты</a><a href="#community">Сообщество</a></nav>
+ <nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#pair">Совместимость</a><a href="#tracker">Трекер</a><a href="#scan">Считывание</a><a href="#system">Система</a><a href="#products">Продукты</a><a href="#community">Сообщество</a></nav>
  <button class="th" id="th" aria-label="Тема">◐</button><a class="btn pri" href="#calc">Рассчитать</a>
 </div></header>
 
@@ -60,7 +60,7 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
   <div class="k">Система «РаДар» · Александр Ра</div>
   <h1 style="margin-top:14px">Читай людей <em>по цифрам и лицу.</em></h1>
   <p class="l">Методика диагностики и прогнозирования модели поведения человека: цифровая психология, профайлинг и физиогномика в одной системе.</p>
-  <form class="qf" id="qf"><input id="qd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" aria-label="Дата рождения"><button class="btn pri" type="submit">Мои 4 числа →</button></form>
+  <form class="qf" id="qf"><input id="qd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" aria-label="Дата рождения"><button class="btn pri" type="submit">Построить матрицу →</button></form>
   <p class="err" id="qe"></p><p class="hint">Расчёт мгновенный и бесплатный. Дата никуда не отправляется.</p>
  </div>
  <div class="radar"><canvas id="rc" aria-label="Радар четырёх чисел"></canvas></div>
@@ -77,43 +77,67 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
 <style>
 .sec{padding:clamp(56px,8vw,104px) 0 0}
 .sec h2{font-size:clamp(36px,5.4vw,68px);max-width:18ch}.sub{color:var(--mu);font-size:19px;max-width:54ch;margin:16px 0 30px}
-.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
-.panel{border:1px solid var(--ln);border-radius:28px;padding:22px;background:var(--cd)}
-.panel label{display:block;margin-bottom:12px}.panel input{width:100%;margin-top:6px}
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:600px){.nums{grid-template-columns:minmax(0,1fr)}}
-.n{border:1px solid var(--ln);border-radius:26px;padding:20px;position:relative;overflow:hidden}
-.n .v{font:800 clamp(64px,9vw,96px)/.9 var(--num);letter-spacing:-.06em;color:var(--acT)}
-.n h3{font-size:22px;margin:10px 0 4px}.n .s{font-size:13px;color:var(--mu)}.n p{margin:10px 0 0;font-size:16px}
-.n .ch{position:absolute;right:18px;top:20px;font:600 13px var(--num);color:var(--mu)}
-.n.core{background:var(--ac);color:var(--on);border-color:var(--ac)}.n.core .v{color:var(--on)}.n.core .s,.n.core .ch{color:rgba(7,8,10,.6)}
+.cform{display:flex;gap:10px;flex-wrap:wrap;align-items:end;border:1px solid var(--ln);border-radius:28px;padding:18px;background:var(--cd)}
+.cform label{flex:1 1 200px}.cform input{width:100%;margin-top:6px}.cform .btn{min-height:56px;flex:0 0 auto}
+#cn{font-family:var(--ui)}
+.err{color:#FF6B5A;font-size:14px;min-height:1.3em;margin:6px 0 0}
+.mx{margin-top:18px;border:1px solid var(--ln);border-radius:32px;background:radial-gradient(800px 400px at 50% 40%,rgba(255,178,26,.08),transparent 70%),var(--cd);padding:clamp(8px,2vw,20px);position:relative;overflow:hidden}
+.mx svg{display:block;width:100%;height:auto}
+.mx .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 8px 0;font-size:14px;color:var(--mu)}
+.mx .cap b{color:var(--fg)}
+.mx .ph{position:absolute;right:16px;top:14px;font:600 12px var(--num);color:var(--acT);letter-spacing:.02em}
+svg .ln{stroke:currentColor;stroke-opacity:.35;fill:none;stroke-width:2}
+svg .ci{fill:var(--bg);stroke:#FFB21A;stroke-width:2.4}
+svg .ci.big{stroke-width:3}
+svg .tx{fill:currentColor;font-family:var(--num);font-weight:700;text-anchor:middle;dominant-baseline:central}
+svg .lb{fill:currentColor;fill-opacity:.55;font-family:var(--ui);font-weight:600;font-size:13px;text-anchor:middle}
+svg .cell{fill:none;stroke:currentColor;stroke-opacity:.35;stroke-width:1.6}
+svg .hl{fill:#FFB21A;fill-opacity:.14}
+svg .pop{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:opacity .45s,transform .55s cubic-bezier(.2,1.6,.4,1)}
+svg .pop.on{opacity:1;transform:scale(1)}
+svg .draw{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);transition:stroke-dashoffset 1.1s ease}
+svg .draw.on{stroke-dashoffset:0}
+svg .dna{transition:opacity .6s}
+.blocks{display:grid;gap:12px;margin-top:18px}
+.bk{border:1px solid var(--ln);border-radius:26px;padding:20px 22px;background:var(--bg);opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.bk.on{opacity:1;transform:none}
+.bk .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}.bk .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,178,26,.14);color:var(--acT);font-size:20px;flex:none}
+.bk .hd small{display:block;color:var(--mu);font-size:13px;font-weight:600}.bk .hd b{font-size:20px;letter-spacing:-.02em}
+.bk p{margin:6px 0;font-size:16px}.bk .lead{font-size:19px;font-weight:600;letter-spacing:-.01em}.bk .dim{color:var(--mu);font-size:15px}
+.bk .yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:8px 0}.bk .yn>div{border:1px solid var(--ln);border-radius:16px;padding:12px 14px}.bk .yn small{color:var(--acT);font-weight:700;font-size:12px}
+.bk .q{font-size:18px;font-style:italic;color:var(--acT);margin-top:10px}
+.code4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 10px}@media(max-width:560px){.code4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.code4>div{border-radius:18px;padding:12px;border:1px solid var(--ln)}.code4>div:last-child{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.code4 small{display:block;font-size:12px;font-weight:700;opacity:.65}.code4 b{font:800 42px/1 var(--num)}.code4 span{display:block;font-size:14px;font-weight:700;margin-top:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tools .btn{min-height:44px;font-size:15px;padding:0 18px}
-details.f{margin-top:14px;border:1px solid var(--ln);border-radius:18px;padding:12px 16px}details.f summary{cursor:pointer;font-weight:700}
-.fx{font:500 14px/1.8 var(--num);color:var(--mu);margin-top:8px}
+.note{font-size:13px;color:var(--mu);margin-top:10px}
 .empty{border:1px dashed var(--ln);border-radius:26px;padding:40px 20px;text-align:center;color:var(--mu)}
 </style>
 <section class="sec" id="calc"><div class="w">
- <div class="k">Расчёт</div><h2>Четыре числа твоей модели</h2><p class="sub">Сознание — как ты устроен внутри. Действие — как проявляешься. Реализация — где энергия становится результатом. Суть — твоя глобальная задача.</p>
- <div class="calc">
-  <form class="panel" id="cf"><label class="k">Имя<input id="cn" placeholder="Как тебя зовут" autocomplete="given-name"></label><label class="k">Дата рождения<input id="cd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label><button class="btn pri" style="width:100%" type="submit">Рассчитать</button><p class="err" id="ce"></p>
-   <p class="hint">Это бесплатный базовый расчёт. Полная матрица, энергии и прогноз — в письменном разборе и на консультации.</p></form>
-  <div id="res"><div class="empty">Введи дату рождения — здесь появятся четыре числа с расшифровкой.</div></div>
- </div>
+ <div class="k">Матрица РаДар</div><h2>Твоя ДНК в числах</h2><p class="sub">Вводишь дату — и на глазах строится матрица: спираль даты, шестиугольник четырёх чисел, левый квадрат расчёта и правый квадрат силы цифр. Потом — распаковка по блокам.</p>
+ <form class="cform" id="cf"><label class="k">Имя<input id="cn" placeholder="Как тебя зовут" autocomplete="given-name"></label><label class="k">Дата рождения<input id="cd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label><button class="btn pri" type="submit">Построить матрицу</button></form><p class="err" id="ce"></p>
+ <div id="res"><div class="empty">Введи дату рождения — здесь построится матрица.</div></div>
 </div></section>
-
 <style>
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
-@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
-.rows .r{display:grid;grid-template-columns:7.5em 3em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15px}
-.rows .r b{font:700 22px var(--num);text-align:center}.bar{height:8px;border-radius:8px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.pf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;border:1px solid var(--ln);border-radius:28px;padding:18px;background:var(--cd)}
+@media(max-width:760px){.pf{grid-template-columns:minmax(0,1fr)}}
+.pf label{display:block}.pf input{width:100%;margin-top:6px}.pf .nm{font-family:var(--ui);font-size:16px;min-height:44px;margin-bottom:6px}
+.pr{margin-top:16px}
+.pscore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:stretch}@media(max-width:860px){.pscore{grid-template-columns:minmax(0,1fr)}}
+.pbig{border-radius:28px;background:var(--ac);color:var(--on);padding:24px}.pbig .v{font:800 clamp(72px,12vw,120px)/.9 var(--num);letter-spacing:-.06em}.pbig b{font-size:22px}
+.pviz{border:1px solid var(--ln);border-radius:28px;padding:10px}.pviz svg{display:block;width:100%;height:auto}
+.rl{display:grid;gap:10px;margin-top:14px}
+.rl>div{display:grid;grid-template-columns:8em 5.5em minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--ln);border-radius:22px;padding:16px;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.rl>div.on{opacity:1;transform:none}
+@media(max-width:620px){.rl>div{grid-template-columns:minmax(0,1fr)}}
+.rl .ab{font:800 30px var(--num);letter-spacing:-.04em}.rl .t{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#07080A}
+.rl p{margin:4px 0;font-size:15px}.rl .dim{color:var(--mu)}
 </style>
 <section class="sec" id="pair"><div class="w">
- <div class="k">Совместимость</div><h2>Двое: где совпадаете, а где искрит</h2><p class="sub">Сравни числа двух людей — партнёров, пары, родителя и ребёнка. Видно, по какому вектору вы звучите в унисон, а где нужна договорённость.</p>
- <form class="pair" id="pf"><div class="panel"><label class="k">Первый человек<input id="pa" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label></div><div class="panel"><label class="k">Второй человек<input id="pb" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label><button class="btn pri" style="width:100%" type="submit">Сравнить</button><p class="err" id="pe"></p></div>
-  <div class="panel" id="pr"><div class="k">Результат</div><p class="hint" style="margin-top:8px">Введи две даты.</p></div></form>
+ <div class="k">Совместимость</div><h2>Двое: где совпадаете, а где искрит</h2><p class="sub">Две матрицы накладываются друг на друга. По каждому числу — тип связи, в чём сила, где риск и как договориться. Плюс общий код пары.</p>
+ <form class="pf" id="pf"><div><input class="nm" id="pan" placeholder="Имя первого"><label class="k">Дата<input id="pa" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label></div><div><input class="nm" id="pbn" placeholder="Имя второго"><label class="k">Дата<input id="pb" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label></div><button class="btn pri" type="submit" style="min-height:56px">Наложить матрицы</button></form><p class="err" id="pe"></p>
+ <div class="pr" id="pr"></div>
 </div></section>
-
 <style>
 .scan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
 @media(max-width:900px){.scan{grid-template-columns:minmax(0,1fr)}}
@@ -135,6 +159,38 @@ details.f{margin-top:14px;border:1px solid var(--ln);border-radius:18px;padding:
   </div></div>
 </div></section>
 
+<style>
+.tk-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tk-top select,.tk-top input{font:600 15px var(--ui);min-height:44px;border-radius:14px;border:1px solid var(--ln);background:var(--cd);color:inherit;padding:0 12px}
+.tk-top .btn{min-height:44px;font-size:14px;padding:0 16px}
+.tkw{border:1px solid var(--ln);border-radius:24px;background:#F4F2EC;color:#1A1C22;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 0 0 0 10px #D9D6CF}
+.tk{border-collapse:separate;border-spacing:0;font:600 14px var(--ui);min-width:100%}
+.tk th,.tk td{border-right:1.5px solid #2B2E36;border-bottom:1.5px solid #2B2E36;padding:0;text-align:center;height:34px;min-width:34px}
+.tk thead th{height:64px;vertical-align:bottom;padding-bottom:6px;font:700 12px var(--num);color:#C8102E;writing-mode:vertical-rl;transform:rotate(180deg)}
+.tk thead th.past{color:#1A1C22}.tk thead th.today{background:#FFB21A33}
+.tk .sym{width:34px;font:800 16px var(--num);color:#1A1C22;position:sticky;left:0;background:#F4F2EC;z-index:2}
+.tk .nm{text-align:left;padding:0 10px;min-width:130px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:sticky;left:34px;background:#F4F2EC;z-index:2;font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.02em}
+.tk .nm input{width:100%;border:0;background:transparent;font:inherit;text-transform:uppercase;color:inherit;min-height:32px}
+.tk input{all:unset;box-sizing:border-box;width:100%;min-height:32px;font:inherit;color:inherit;text-align:inherit;cursor:text}.tk .sym input{text-align:center}
+.tk td.c{cursor:pointer;position:relative;user-select:none}.tk td.c:hover{background:#FFB21A22}
+.tk td.c.x::before,.tk td.c.x::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:#2B2E36;transform:rotate(45deg)}.tk td.c.x::after{transform:rotate(-45deg)}
+.tk td.c.m::before{content:"";position:absolute;left:25%;right:25%;top:50%;height:3px;background:#C8102E;border-radius:2px}
+.tk td.rp{font:700 12px var(--num);min-width:48px;color:#1A1C22}
+.tk .del{border:0;background:none;color:#C8102E;cursor:pointer;font-size:15px;min-width:30px;min-height:32px}
+.tk tfoot td{font:700 11px var(--num);height:26px;color:#5A5E68}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mu);margin:10px 0}
+.leg b{color:var(--fg);font-family:var(--num)}
+.tks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:14px}
+.tks>div{border:1px solid var(--ln);border-radius:20px;padding:14px}.tks b{display:block;font:800 34px/1 var(--num);color:var(--acT);letter-spacing:-.04em}.tks span{font-size:13px;color:var(--mu)}
+#tkC{width:100%;height:150px;display:block;margin-top:12px;border-radius:18px;border:1px solid var(--ln)}
+</style>
+<section class="sec" id="tracker"><div class="w">
+ <div class="k">Тренажёр · авторская таблица</div><h2>Трекер 21 дня</h2><p class="sub">Таблица Александра для привычек и целей: строки — сферы жизни, столбцы — дни. Нажми на клетку: крестик — сделано, красная черта — пропуск. Можно создать свою доску, переименовать строки и добавить свои.</p>
+ <div class="tk-top"><select id="tkB" aria-label="Доска"></select><button class="btn" id="tkNew">+ Своя доска</button><label class="k">Старт <input type="date" id="tkS"></label><select id="tkL" aria-label="Длина"><option value="21">21 день</option><option value="30">30 дней</option><option value="40">40 дней</option><option value="66">66 дней</option></select><button class="btn" id="tkAdd">+ Строка</button><button class="btn" id="tkCp">Копировать</button><button class="btn" id="tkDel">Удалить доску</button></div>
+ <div class="tkw"><table class="tk" id="tk"></table></div>
+ <div class="leg" id="tkLeg"></div>
+ <div class="tks" id="tkSt"></div><canvas id="tkC" aria-label="Прогресс по дням"></canvas>
+</div></section>
 <style>
 .sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:28px;overflow:hidden}
 @media(max-width:900px){.sys{grid-template-columns:minmax(0,1fr)}}
@@ -239,22 +295,200 @@ function drawR(t){const c=W/2,R=W*.46,fg=css('--fg'),ac='#FFB21A';g.clearRect(0,
  pts.forEach((p,i)=>{let da=((sw-p[2])%(Math.PI*2)+Math.PI*2)%(Math.PI*2);const glow=Math.max(0,1-da/2.5);g.beginPath();g.arc(p[0],p[1],W*.018+glow*W*.02,0,7);g.fillStyle=`rgba(255,178,26,${.25+glow*.4})`;g.fill();g.beginPath();g.arc(p[0],p[1],W*.016,0,7);g.fillStyle=ac;g.fill();g.fillStyle='#07080A';g.font=`800 ${W/34}px JetBrains Mono,monospace`;g.textAlign='center';g.fillText(p[3],p[0],p[1]+1)});
  if(!RM)requestAnimationFrame(drawR)}
 requestAnimationFrame(drawR);
-/* ---------- результат ---------- */
-function show(o,name){CUR=o;LS.set('radar-last',{d:o.ds,n:name||''});
- const hi=name?esc(name)+', ':'';
- $('#res').innerHTML=`<div class="k" style="margin-bottom:10px">${hi}дата ${esc(o.ds)}${o.master.length?` · мастер-числа: <b style="color:var(--acT)">${o.master.join(', ')}</b>`:''}</div><div class="nums">${POS.map((p,i)=>`<div class="n${i===3?' core':''}"><span class="ch">${o.C[i].join(' → ')}</span><div class="v">${o.v[i]}</div><h3>${p[0]}</h3><div class="s">${p[1]}</div><p>${esc((DP[o.v[i]]||[])[i]||'')}</p></div>`).join('')}</div>
- <details class="f"><summary>Как посчитано</summary><div class="fx">Сознание = день рождения: ${o.raw[0]} → ${o.v[0]}<br>Действие = сумма всех цифр даты: ${o.raw[1]} → ${o.v[1]}<br>Реализация = сознание + действие: ${o.raw[2]} → ${o.v[2]}<br>Суть = сумма трёх: ${o.raw[3]} → ${o.v[3]}</div></details>
- <div class="tools"><button class="btn" id="cp">Копировать</button><a class="btn" href="#pair">Сравнить с другим человеком</a><a class="btn" href="../scan/app.html#minute">Добавить считывание лица ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Полный разбор — 150$</a></div>`;
- $('#cp').onclick=()=>{const txt=`РаДар · ${name||''} ${o.ds}\n`+POS.map((p,i)=>`${p[0]}: ${o.v[i]} — ${(DP[o.v[i]]||[])[i]||''}`).join('\n');try{navigator.clipboard.writeText(txt).then(()=>$('#cp').textContent='Скопировано')}catch(e){}};}
-$('#qf').onsubmit=e=>{e.preventDefault();const o=calc($('#qd').value);if(!o){$('#qe').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#qe').textContent='';$('#cd').value=o.ds;show(o,$('#cn').value.trim());$('#calc').scrollIntoView()};
-$('#cf').onsubmit=e=>{e.preventDefault();const o=calc($('#cd').value);if(!o){$('#ce').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#ce').textContent='';show(o,$('#cn').value.trim())};
-const last=LS.get('radar-last',null);if(last&&calc(last.d)){$('#cd').value=last.d;$('#cn').value=last.n;show(calc(last.d),last.n)}
+/* ================= МАТРИЦА РАДАР ================= */
+const DIG16={
+0:['○','Пространство','условие возможности: вмещает и усиливает соседа','бусты, резкие скачки','залипание — пространство становится вакуумом','тишина с намерением, остановка'],
+1:['→','Вектор','первичный акт создания: не идея — действие','целедостигаторство, видение дыр в системах, «нитро» для других','распыление, суперэго «я вижу больше»','резко встать и идти, ледяная вода'],
+2:['⟷','Контакт','глубинный поиск через соединение — из масштаба внутрь','понимание скрытых механизмов и связей','уход в глубину без выхода, «пока не пойму — не двинусь»','один глубокий разговор вместо десяти светских'],
+3:['∿','Поток','циркуляция знаний, энергии, людей — канал Поля','точные слова под человека, стихи и музыка из потока','эго всезнайки: путать канал с Источником','движение, смена мест, записывать то, что приходит'],
+4:['▦','Архитектура','ум архитектора: строит из кирпичей что угодно','системность, управление готовыми блоками','перфекционизм, который мешает запуску','запускать раньше, чем идеально'],
+5:['✦','Суть','самая лёгкая энергия — изнутри в масштаб','коммуникация, тонкий интеллект, донести сложное просто','привязанность вместо потока','быть рекой между берегами'],
+6:['⬡','Воплощение · Сердце','мост 3→9: поток обретает форму, форма — душу','связь, чувствование, «между»','форма без содержания, остановка связи','шесть вдохов в минуту, контакт без цели'],
+7:['ϟ','Чистая энергия','топливо воплощения, «энергия для восьмёрки»','проводник: в его поле люди находят друг друга','перегрев, слишком интенсивное поле','осознанная ходьба 10–15 км'],
+8:['∞','Материя','материализация: системы, команды, деньги','работоспособность, денежный канал через готовое','(тень уточняется)','заряжать семёрку движением'],
+9:['◎','Источник','плюс-полярность Источника, зеркало','масштаб, доверие, всевозможность','расфокус: сотни незаконченных дел','направлять масштаб через систему']};
+const F18={
+0:['деньги приходят скачками после пауз — не паникуй в тишине','нужна свобода и воздух, клетка убивает чувство','говоришь мало, но каждое слово весит','лучшее движение — без цели: прогулка, дорога','материализуешь через «отпускание»: поставь намерение и займись другим','учишься погружением: месяц ничего — потом всё сразу','держатель пространства, в котором другие раскрываются','творишь из пустоты — нужна тишина перед стартом','простор, высота, вода, открытые пространства','волнами: долгие паузы, затем взрыв','ощущение сжатости — сигнал, что нужно пространство','рядом с тобой хорошо 1 и 9: им нужен простор, который ты даёшь'],
+1:['деньги через свои проекты и первенство; чужие правила режут доход','влюбляешься в тех, кто держит удар; рядом с тобой нужен второй полюс, а не тень','говоришь прямо и первым; формула «я вижу так»','резкий старт: встать и идти, ледяная вода, бег на короткие','запускаешь — остальное подтягивается; ставь дату старта','учишься делая: сначала прыжок, потом теория','лидер и запускатель; не ставь себя на операционку','ты автор формата, а не исполнитель','новые места, где ты первый; горы, реки','утро — твоё время; спринты по 90 дней','давит в голове — значит, ты не в роли ведущего','дополняют 8 (зеркало: материя под твой вектор) и 2 (партнёрство)'],
+2:['деньги через доверие и глубокие связи: один клиент на годы','одна глубокая связь вместо десяти; тебе важно «понять» человека','слушаешь глубже, чем говоришь; вопросы — твоё оружие','парные практики: танец, прогулка вдвоём, йога в паре','через партнёрство: в одиночку дольше','учишься в диалоге и наставничестве','дипломат и аналитик, связующее звено','со-творчество, дуэты, исследования','тихие уютные места на двоих','медленно и глубоко; не торопи результат','тяжесть в животе — неразрешённый контакт','дополняют 7 (зеркало) и 5 (полярность: ты вглубь, он в масштаб)'],
+3:['деньги через слово, знания, контент, обучение','любишь через впечатления: путешествия вдвоём','рассказчик: точные слова под человека','путешествия, смена мест, танец','через публичность и поток: выпускай — и придёт','учишься, рассказывая другим','креативный директор, голос команды','тексты, музыка, видео — из потока','новые города, кафе, сцена','волнами вдохновения; записывай всё','сбитое дыхание — сигнал, что поток застрял','дополняют 6 (форма для потока) и 9 (масштаб)'],
+4:['деньги через систему, которая работает без тебя','надёжность и забота делом, а не словами','объясняешь схемой: нарисуй — и поймут','силовые, ремесло, работа руками','через план, протокол, чек-лист','учишься по структуре: курсы, системы','архитектор и операционный мозг','дизайн систем, интерьеры, продукты','упорядоченные пространства, мастерские','90-дневные циклы; четвертями','спина напряжена — нет системы, строй структуру','дополняют 5 (зеркало: лёгкость для твоей формы) и 1 (кирпич для стройки)'],
+5:['деньги через людей, сделки, движение и слово','лёгкость и свобода; привязанность душит','лёгкость сути: объясняешь сложное за минуту','всё, где ты в людях: города, тусовки, переговоры','через голос и контакт: публично, в движении','учишься в разговорах и поездках','коммуникатор, переговорщик, лицо проекта','сторис, подкасты, живые форматы без монтажа','города, перемены, дороги','бум → тишина → бум; паузы 5–7 дней','першит в горле — значит, ты слишком долго молчишь','дополняют 4 (зеркало: форма для лёгкости) и 2 (глубина)'],
+6:['деньги через людей и связи: свести тех, кому надо встретиться','отношения — твоя главная тема; любишь присутствием','чувствуешь собеседника раньше слов','парные и групповые практики, дыхание 6 в минуту','через встречу людей и проектов','учишься через других людей','сердце команды, комьюнити, HR','дизайн опыта, всё про «между»','дом, где собираются люди','шесть вдохов в минуту — твой ритм','сжатие в груди — связь застряла, добавь движения','дополняют 3 (поток в форму) и 9 (ось)'],
+7:['деньги после зарядки семёрки: сначала энергия — потом результат','страсть и интенсивность; важно не перегреть','заряжаешь комнату, люди сходятся рядом с тобой','длинная ходьба 10–15 км, осознанно','ходьба буквально конвертируется в деньги (7 → 8)','учишься через опыт тела','мотиватор, проводник, ивент-энергия','перформанс, ивенты, музыка','природа, длинные дороги, тропы','пики и восстановление; не держи пик неделями','ноги «гудят» без ходьбы — энергия застаивается','дополняют 2 (зеркало) и 8 (материализация твоей энергии)'],
+8:['денежный канал: системы, команды, активы, масштаб','уважение и равные роли; без договорённости — борьба за власть','цифры, факты, результат','силовые и выносливость, игры','собирай из готового: встраивайся в работающее','учишься на кейсах и деньгах','операционный директор, финансы, масштаб','бизнес как искусство','офисы, сделки, рынки','ритм квартала; ноябрь-декабрь','сжатые челюсти — контроль, отпусти','дополняют 1 (зеркало: вектор для материи) и 7 (энергия)'],
+9:['деньги через масштаб и смысл: тысячи людей через систему','глубина и безусловное принятие; зеркалишь партнёра','говоришь о большом, даёшь смысл выше продукта','медитативные практики, плавание, тишина','через миссию и систему (9 → 8)','учишься всему сразу — выбирай одно на сезон','визионер, держатель миссии','философия, смыслы, большие идеи','места силы, высота, храмы, океан','циклы по 9 лет; завершай, прежде чем начать','хроническая усталость без причины — ты не в миссии','дополняют 0 (вторая полярность Источника) и любая цифра — ты всех вмещаешь']};
+const MINE18={0:['давать пространство, держать паузу, усиливать соседей','заполнять тишину суетой'],1:['быть первым, кто сказал, увидел, запустил','ждать подтверждения и делать «как все»'],2:['глубокий разговор, понимание механизма, партнёрство','поверхностная тусовка ради галочки'],3:['поток: тексты, видео, путешествия, рассказы','сидеть в четырёх стенах и молчать'],4:['упаковать хаос в структуру: схемы, таблицы, протоколы','хаотичные действия «от настроения»'],5:['движение, процесс в реальном времени, живой голос','бесконечно готовиться к идеальному моменту'],6:['сводить людей, быть сердцем, давать «между»','форма без чувства, дела без людей'],7:['заряжать, ходить, вести людей энергией','держать пик без восстановления'],8:['собирать системы и деньги из готового','строить кирпич с нуля'],9:['говорить о большом и давать смысл','мелкие темы и фичи без контекста']};
+const WORK19={0:'исследования, стратегия, ретриты, арт-пространства, всё с паузами',1:'основатель, продюсер запуска, первопроходец, спринтер',2:'аналитик, психолог, переговоры один на один, исследователь, партнёр',3:'автор, ведущий, преподаватель, тревел-формат, музыка',4:'архитектор систем, продукт, инженерия, право, операционка',5:'коммуникации, продажи, PR, подкасты, переговоры',6:'коннектор, комьюнити, HR, дизайн опыта, семейное дело',7:'ивенты, тренерство, проводник, туризм, спорт',8:'управление, финансы, инвестиции, масштабирование',9:'визионерство, философия, миссия, медиа масштаба'};
+const GIVE19={0:'пространство, в котором люди раскрываются',1:'толчок — «нитро» для чужих идей',2:'чувство, что тебя поняли до дна',3:'слова, которые человек не мог найти',4:'опору и порядок',5:'лёгкость: сложное становится простым',6:'друг друга — ты сводишь людей',7:'заряд и драйв',8:'результат и устойчивость',9:'смысл и масштаб'};
+const AFF19={0:'Пауза — тоже действие.',1:'Я начинаю — мир подтягивается.',2:'Глубина — моя скорость.',3:'Через меня течёт.',4:'Я строю — значит, остаётся.',5:'Просто — значит, сильно.',6:'Я — то, что между.',7:'Моя энергия — топливо для формы.',8:'Я собираю из готового.',9:'Я держу большое.'};
+const ZONE18={1:'Воля',2:'Энергия',3:'Интерес',4:'Форма',5:'Интуиция',6:'Земля',7:'Удача',8:'Карма',9:'Память'};
+const ZTXT18={1:['слепая зона: воля включается только через вдохновение','мягкая воля: договариваешься, а не давишь','двойная воля — упрямство как суперсила','сверхволя: тебя невозможно сдвинуть, важно не задавить других'],2:['энергию берёшь извне — люди, природа, движение','энергии ровно на себя','энергии хватает и на других','донор: тебя хватает на всех, учись закрывать кран'],3:['интерес к точным наукам не родной — ищи свой','интерес через практику','аналитик: любишь разбираться, как устроено','исследователь до мозга костей'],4:['тело и форма — не опора: учись слышать тело','форма есть: держишь режим','крепкая форма: тело вывозит нагрузки','форма как суперсила: спорт, ремесло, руки'],5:['интуиция спит — опираешься на логику (зато не ошибаешься на эмоциях)','интуиция подсказывает, если её спросить','сильная интуиция: знаешь до того, как узнал','ясновидение в быту: читаешь ситуацию с порога'],6:['земля — не про тебя: строишь «дом» через дело и людей','умеешь заземляться трудом','мастер материи: руками и бытом','заземлённость как дар: всё, к чему прикасаешься, становится устойчивым'],7:['удачу не ждёшь — создаёшь сам','удача приходит, когда идёшь своим путём','двойная удача: тебя ведёт','ангел-хранитель на полный рабочий день'],8:['долг перед родом закрыт — свобода выбора','чувство долга и ответственности','сильная карма служения: помогаешь, даже когда не просят','мощная ответственность — береги себя от гиперопеки'],9:['память и ум работают через практику','хорошая память','двойная мудрость: видишь, как всё повторяется','глубокая память поколений: учишься быстрее всех']};
+const SUP17={0:['Буст из пустоты','Ты умеешь входить в состояние, где решения приходят сами. Пауза у тебя продуктивнее, чем у других работа.'],1:['Нитро','Ты точечно усиливаешь других просто своим полем. Видишь дыры в системах раньше всех.'],2:['Рентген связей','Ты видишь скрытые механизмы: почему люди поступают так, как поступают.'],3:['Канал','Ты подбираешь точные слова под конкретного человека. Через тебя приходят тексты, музыка, идеи.'],4:['Конструктор','Ты держишь в голове сотни блоков и собираешь из них систему любой сложности.'],5:['Лёгкость сути','Ты объясняешь сложное за минуту. Люди после разговора с тобой «вдруг понимают».'],6:['Сердечный резонанс','Ты чувствуешь человека до того, как он заговорит. С тобой люди становятся собой.'],7:['Проводник','В твоём пространстве люди сводятся сами. Ты можешь зарядить комнату.'],8:['Материализатор','Ты превращаешь энергию в результат: деньги, команды, работающие продукты.'],9:['Зеркало','Тебе доверяют безусловно. Ты удерживаешь масштаб, который других раздавил бы.']};
+const TRAP19={0:'ждать идеального состояния, чтобы начать',1:'начинать десять дел и не доводить ни одно',2:'копать бесконечно и никому не показывать',3:'говорить красиво — и не закреплять в форме',4:'полировать систему, которую никто не видит',5:'лететь от одного к другому, не пуская корней',6:'жертвовать собой ради связи',7:'гореть ярко и сгорать',8:'контролировать то, что должно течь',9:'обещать миру всё и не сделать первого шага'};
+const HACK17={0:['Перед важным делом — 10 минут ничего не делать с намерением.','Меняй обстановку, когда застрял: ноль включается в новом месте.'],1:['Запутался — резко встань и иди 10–20 минут. Через полчаса ясность вернётся.','Ледяной душ утром = запуск вектора на весь день.','Записывай идеи, но выбирай одну на неделю.'],2:['Перед решением — один глубокий разговор с тем, кто разбирается.','Твоя тень — «пока не пойму, не двинусь». Делай шаг на 70% понимания.'],3:['Работай в трёх разных местах за неделю.','Держи заметку «из потока» — всё, что пришло, записывай сразу.','Слушай так же, как говоришь.'],4:['Делай чек-листы и шаблоны: твоя система должна работать без тебя.','Ставь дату запуска раньше, чем почувствуешь готовность.'],5:['Окружай себя людьми, которые тебя дополняют, и меняй окружение, когда стало тяжело.','Объясняй своё дело ребёнку — это твой тест на суть.'],6:['6 вдохов в минуту перед любым разговором — сердце входит в когерентность.','Если связь застряла — добавь движение: совместную прогулку, поездку.'],7:['Осознанная ходьба 10–15 км раз в неделю — это прямой заряд восьмёрки.','Если «перегрел» — тишина и вода.'],8:['Ищи готовые системы и встраивайся, а не строй с нуля.','Заряди семёрку (движение) — и деньги поедут.'],9:['Каждое утро выбирай три главных дела из сотни.','Не заканчиваешь — передавай: девятка должна направлять, а не держать.']};
+const ROLE20={0:['Пространство','держит атмосферу, паузу и стратегию; рядом с ним решения приходят сами'],1:['Запускатель','стартует проекты, делает первый шаг, ведёт прорыв'],2:['Аналитик-партнёр','копает глубину, держит ключевого клиента один на один'],3:['Голос','контент, обучение, презентации, лицо смыслов'],4:['Архитектор','системы, процессы, продукт, регламенты'],5:['Коммуникатор','продажи, переговоры, PR, новые связи'],6:['Коннектор','команда, комьюнити, клиентский опыт, HR'],7:['Мотиватор','энергия, ивенты, драйв и вовлечение'],8:['Управленец','деньги, операционка, масштаб, результат'],9:['Визионер','миссия, стратегия, смысл бренда']};
+const SELL20={0:'продавай через паузу и дефицит: «не всем, не сейчас»',1:'продавай первым: заяви позицию, будь новинкой',2:'продавай один на один: глубокий разговор, разбор задачи клиента',3:'продавай историей: контент, эфиры, обучение',4:'продавай системой: схема, гарантии, понятные шаги',5:'продавай голосом: звонки, встречи, живые эфиры',6:'продавай через людей: рекомендации, сообщество, тёплые знакомства',7:'продавай опытом: ивент, тест-драйв, демо в движении',8:'продавай цифрами: ROI, кейсы, масштаб',9:'продавай смыслом: миссия, ценности, большая идея'};
+const BIZ20={0:['компания-пространство: платформа, клуб, место','рост скачками после пауз','атмосфера, закрытость, «для своих»','размытость предложения'],1:['компания-первопроходец','быстрые запуски, первые на рынке','смелые заявления, лидерство в категории','выгорание и брошенные продукты'],2:['компания-партнёр','долгие отношения, B2B, сервис','доверие, кейсы, рекомендации','медленный рост, зависимость от пары клиентов'],3:['компания-медиа','контент, обучение, аудитория','истории, видео, лидеры мнений','много шума — мало системы'],4:['компания-система','продукт и процессы, тиражирование, франшиза','надёжность, гарантии, цифры','перфекционизм и поздний запуск'],5:['компания-движение','сделки, торговля, посредничество, поездки','живые продажи, переговоры, сарафан','распыление на десять направлений'],6:['компания-семья','клиенты-друзья, комьюнити, забота','эмоции, отзывы, связь с людьми','размытые границы и бесплатная работа'],7:['компания-энергия','ивенты, опыт, спорт, туризм','драйв, впечатления, вовлечение','перегрев команды и сезонность'],8:['компания-машина','масштаб, сети, инвестиции, активы','цифры, статус, результат','жёсткость и потеря людей'],9:['компания-миссия','экосистема, международность, большой смысл','ценности и идея выше продукта','расфокус и сотни незаконченных проектов']};
+const TALK19={0:'не дави сроками — ответ придёт из тишины',1:'коротко и по делу, дай ему вести',2:'один на один, глубоко, без спешки',3:'истории и образы — и слушай',4:'приходи со структурой и фактами',5:'легко, живо, голосом',6:'через чувство и общих людей',7:'в движении: прогулка, ивент, спорт',8:'цифры, результат, уважение ко времени',9:'про большой смысл, а не про мелочи'};
+const REL23={'зеркало':['вы закрываете друг в друге то, чего не хватает — вместе получается целое','ждать, что другой станет таким же, как ты','договоритесь, кто ведёт в этой сфере, и меняйтесь ролями раз в неделю','#f3cd7d'],'резонанс':['вы говорите на одном языке и понимаете друг друга без слов','усиливать друг в друге и силу, и тень — тормоза нет','введите правило паузы: перед важным решением — сутки тишины','#8fe3ff'],'полярность':['одна энергия в двух направлениях: один уходит вглубь, другой — в масштаб','тянуть общее дело в разные стороны','делите задачу: глубина — одному, масштаб — другому','#ff9ec7'],'порождение':['один разворачивается в другом: первый запускает, второй подхватывает и продолжает','одному начинает казаться, что его ведут','проговаривайте вслух, кто сейчас ведёт, а кто подхватывает','#7ee0a8'],'двойник':['одна и та же энергия дважды — мощно, но тесно','конкурировать за одну и ту же роль','разведите территории: у каждого своя зона решений','#c79bff'],'буст':['ноль даёт пространство, второй в нём растёт','тот, кто с нулём, растворяется в другом','у «нулевого» должен быть свой проект и своя пауза','#e8eef7'],'поле':['разные циклы, связь через общую ось — вы дополняете, но не дублируете','не понимать языка друг друга','переводите: спрашивайте «что для тебя значит…» прежде чем спорить','#b0b8c8']};
+const ARGUE23={0:'уходит в тишину — дай ему время',1:'взрывается и тут же отпускает',2:'копит и разбирает до дна',3:'говорит много и быстро',4:'приводит аргументы и факты',5:'уходит от темы, переключается',6:'обижается за связь, а не за слова',7:'горит, потом остывает',8:'давит и контролирует',9:'уходит в «большую картину» и обобщения'};
+const UNION23={0:'Союз-пространство',1:'Союз-прорыв',2:'Союз-глубина',3:'Союз-поток',4:'Союз-дом',5:'Союз-движение',6:'Союз-сердце',7:'Союз-огонь',8:'Союз-империя',9:'Союз-миссия'};
+const CYC17=d=>[1,4,7].includes(d)?0:[2,5,8].includes(d)?1:d===0?3:2;
+function rel17(a,b){if(a===b)return ['двойник','одна энергия дважды — сила и тень удваиваются'];if(a+b===9)return ['зеркало','дополняете друг друга до Источника'];if((a===2&&b===5)||(a===5&&b===2))return ['полярность','одна энергия в двух направлениях: вглубь и в масштаб'];const D=[1,2,4,8,7,5];const ia=D.indexOf(a),ib=D.indexOf(b);if(ia>=0&&ib>=0&&(D[(ia+1)%6]===b))return ['порождение',`${a} разворачивается в ${b}`];if(ia>=0&&ib>=0&&(D[(ib+1)%6]===a))return ['порождение',`${b} разворачивается в ${a}`];if(a&&b&&CYC17(a)===CYC17(b))return ['резонанс','один цикл — говорите на одном языке'];if(a===0||b===0)return ['буст','ноль усиливает соседа'];return ['поле','в Поле нет чужих — связь через ось']}
+const red=n=>{n=Math.abs(n);while(n>9)n=sum(n);return n};
+const wrap=n=>((n-1)%9+9)%9+1;
+const NM=d=>(DIG16[d]||['','—'])[1];
+function rd(ds){const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(ds||'');if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];if(d<1||d>31||mo<1||mo>12||y<1900||y>2100)return null;if(new Date(y,mo-1,d).getMonth()!==mo-1)return null;
+ const digs=(m[1]+m[2]+m[3]).split('').map(Number),sA=digs.reduce((a,b)=>a+b,0);
+ const r2=[d,sA,red(d)+red(sA)],r1=r2.map(red),T=r2[0]+r2[1]+r2[2],tI=sum(T),top=red(T),bI=sum(m[2])+sum(m[3]),bot=red(bI);
+ const [L,R,B]=r1,hex={top,bot,lt:wrap(L-1),lb:wrap(L+1),rt:wrap(R-3),rb:wrap(R+3)};
+ const cnt=Array(10).fill(0);[...digs,...r1].forEach(x=>{if(x)cnt[x]++});
+ const master=[...new Set([d,sA,r2[2],T,tI,bI,...chain(T),...chain(sA),...chain(d)].filter(x=>[11,22,33].includes(x)))];
+ return{ds,d:m[1],mo:m[2],y:m[3],digs,sA,r2,r1,T,tI,top,bI,bot,L,R,B,hex,cnt,master,v:[L,R,B,top]}}
+/* ---------- визуализация ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,txt){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e}
+let TOK=0;
+function buildMatrix(box,o,name){
+ const tok=++TOK,wide=box.clientWidth>=720,RMo=RM;
+ const VW=wide?1100:600,VH=wide?620:1080;
+ box.innerHTML=`<div class="ph" id="mxPh">спираль даты…</div><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Матрица РаДар для ${esc(o.ds)}"></svg><div class="cap"><span><b>${esc(name||'Матрица')}</b> · ${esc(o.ds)}</span><span>сознание ${o.L} · действие ${o.R} · реализация ${o.B} · суть ${o.top}</span></div>`;
+ const svg=box.querySelector('svg'),ph=box.querySelector('#mxPh');
+ const cx=wide?550:300,cy=wide?300:330,HR=wide?205:200,CR=wide?112:108;
+ // DNA
+ const dna=el('g',{class:'dna'},svg),N=22,dx=(VW-80)/(N-1),nodes=[];
+ const dd=o.digs.concat(o.r1);
+ for(let i=0;i<N;i++){const r=el('line',{stroke:'currentColor','stroke-opacity':.25,'stroke-width':1.5},dna),a=el('circle',{r:wide?7:6,fill:'#FFB21A'},dna),b=el('circle',{r:wide?7:6,fill:'currentColor','fill-opacity':.7},dna);let t=null;if(i%2===0){t=el('text',{class:'tx','font-size':wide?15:13},dna,dd[(i/2)%dd.length])}nodes.push([r,a,b,t])}
+ const hel=(ph0)=>{nodes.forEach(([r,a,b,t],i)=>{const x=40+i*dx,ph=ph0+i*.55,y1=cy+Math.sin(ph)*(wide?90:110),y2=cy-Math.sin(ph)*(wide?90:110);a.setAttribute('cx',x);a.setAttribute('cy',y1);b.setAttribute('cx',x);b.setAttribute('cy',y2);r.setAttribute('x1',x);r.setAttribute('x2',x);r.setAttribute('y1',y1);r.setAttribute('y2',y2);if(t){t.setAttribute('x',x);t.setAttribute('y',Math.min(y1,y2)-18)}})};
+ let t0=performance.now();const spin=t=>{if(tok!==TOK)return;hel((t-t0)/320);if(t-t0<1500&&!RMo)requestAnimationFrame(spin)};hel(0);if(!RMo)requestAnimationFrame(spin);
+ // геометрия
+ const g=el('g',{},svg),V={},ang={top:-90,rt:-30,rb:30,bot:90,lb:150,lt:210};for(const k in ang){const a=ang[k]*Math.PI/180;V[k]=[cx+Math.cos(a)*HR,cy+Math.sin(a)*HR]}
+ const lines=[];const L_=(x1,y1,x2,y2,cls='ln')=>{const l=el('line',{x1,y1,x2,y2,class:cls+' draw'},g);const len=Math.hypot(x2-x1,y2-y1);l.style.setProperty('--l',len);lines.push(l);return l};
+ const order=['top','rt','rb','bot','lb','lt'];order.forEach((k,i)=>{const n=order[(i+1)%6];L_(V[k][0],V[k][1],V[n][0],V[n][1])});
+ const cc=el('circle',{cx,cy,r:CR,class:'ln draw'},g);cc.style.setProperty('--l',2*Math.PI*CR);lines.push(cc);
+ const q=CR*.707;L_(cx-q,cy-q,cx+q,cy+q);L_(cx+q,cy-q,cx-q,cy+q);
+ const iT=[cx,cy-CR-38],iB=[cx,cy+CR+38];L_(cx,cy-CR,iT[0],iT[1]+22);L_(cx,cy+CR,iB[0],iB[1]-22);L_(iT[0],iT[1]-22,V.top[0],V.top[1]+24);L_(iB[0],iB[1]+22,V.bot[0],V.bot[1]-24);
+ // сетки
+ const cw=wide?92:88,ch=wide?74:70;
+ const LG=wide?[40,cy-ch*1.5]:[24,cy+HR+120],RG=wide?[VW-40-cw*3,cy-ch*1.5]:[VW-24-cw*3,cy+HR+120];
+ if(wide){L_(V.lt[0],V.lt[1],LG[0]+cw*3,LG[1]);L_(V.lb[0],V.lb[1],LG[0]+cw*3,LG[1]+ch*3);L_(V.rt[0],V.rt[1],RG[0],RG[1]);L_(V.rb[0],V.rb[1],RG[0],RG[1]+ch*3)}
+ else{L_(V.lb[0],V.lb[1],LG[0]+cw*1.5,LG[1]);L_(V.rb[0],V.rb[1],RG[0]+cw*1.5,RG[1])}
+ const pops=[];const P=(elx,delay)=>{elx.classList.add('pop');pops.push([elx,delay])};
+ const circ=(x,y,r,val,fs,lab,lpos)=>{const gg=el('g',{},g);el('circle',{cx:x,cy:y,r,class:'ci'+(r>28?' big':'')},gg);el('text',{x,y,class:'tx','font-size':fs},gg,val);if(lab){el('text',{x:x+(lpos?lpos[0]:0),y:y+(lpos?lpos[1]:r+18),class:'lb'},gg,lab)}return gg};
+ const S=wide?1:1;
+ // центр
+ const cL=el('g',{},g);el('text',{x:cx-CR*.58,y:cy+4,class:'tx','font-size':46},cL,o.L);el('text',{x:cx-CR*.58,y:cy+34,class:'lb','font-size':11},cL,'сознание');
+ const cR=el('g',{},g);el('text',{x:cx+CR*.58,y:cy+4,class:'tx','font-size':46},cR,o.R);el('text',{x:cx+CR*.58,y:cy+34,class:'lb','font-size':11},cR,'действие');
+ const cB=el('g',{},g);el('text',{x:cx,y:cy+CR*.58,class:'tx','font-size':46},cB,o.B);el('text',{x:cx,y:cy+CR*.58+30,class:'lb','font-size':11},cB,'реализация');
+ const cT=el('g',{},g);el('text',{x:cx,y:cy-CR*.55,class:'tx','font-size':38,fill:'#FFB21A',style:'fill:#FFB21A'},cT,o.T);
+ const gIT=circ(iT[0],iT[1],22,o.tI,18),gIB=circ(iB[0],iB[1],22,o.bI,18);
+ const gTop=circ(V.top[0],V.top[1],26,o.top,22,'суть',[ (wide?62:58),5]),gBot=circ(V.bot[0],V.bot[1],26,o.bot,22,'корень',[(wide?66:62),5]);
+ const side=(k,lab,dxl)=>circ(V[k][0],V[k][1],24,o.hex[k],20,lab,[dxl,(k==='lt'||k==='rt')?-32:40]);
+ const gLT=side('lt','вход',0),gLB=side('lb','рост',0),gRT=side('rt','вход',0),gRB=side('rb','рост',0);
+ // подсветка центра
+ const glow=el('circle',{cx,cy,r:CR-6,class:'hl'},g);glow.classList.add('pop');
+ // левая сетка
+ const grid=(G,vals,hl)=>{const out=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=G[0]+c*cw,y=G[1]+r*ch,gg=el('g',{},g);el('rect',{x,y,width:cw,height:ch,class:'cell'},gg);if(hl&&hl(r,c))el('rect',{x:x+3,y:y+3,width:cw-6,height:ch-6,rx:8,class:'hl'},gg);const v=vals[r][c];const fs=String(v).length>=4?20:String(v).length===3?24:30;el('text',{x:x+cw/2,y:y+ch/2,class:'tx','font-size':fs},gg,v);out.push(gg)}return out};
+ const LV=[o.r1,o.r2,[o.d,o.mo,o.y]];const lg=grid(LG,LV,(r)=>r===0);
+ lg.push(el('text',{x:LG[0]+cw*1.5,y:LG[1]-14,class:'lb'},g,'расчёт'));
+ const lay=[[3,6,9],[2,5,8],[1,4,7]];const RV=lay.map(row=>row.map(dg=>o.cnt[dg]?String(dg).repeat(Math.min(o.cnt[dg],5)):'—'));
+ const rg=grid(RG,RV,(r,c)=>o.cnt[lay[r][c]]>=2);rg.push(el('text',{x:RG[0]+cw*1.5,y:RG[1]-14,class:'lb'},g,'сила цифр'));
+ lines.forEach(l=>l.classList.remove('on'));
+ [cL,cR,cB,cT].forEach(x=>x.classList.add('pop'));
+ // тайминг
+ const seq=[];let t=1500;
+ seq.push([t,()=>{dna.style.opacity=0;ph.textContent='шестиугольник…';lines.forEach(l=>l.classList.add('on'))}]);t+=900;
+ [[glow,0],[cL,140],[cR,140],[cB,140],[cT,220],[gIT,160],[gTop,200],[gIB,160],[gBot,200],[gLT,120],[gLB,120],[gRT,120],[gRB,120]].forEach(([x,dl])=>{t+=dl;seq.push([t,()=>x.classList.add('on')])});
+ seq.push([t+100,()=>{ph.textContent='матрица…'}]);
+ [9,6,7,8,3,4,5,0,1,2].forEach((i,k)=>{t+=110;seq.push([t,()=>lg[i].classList.add('on')])});
+ [9,6,3,0,7,4,1,8,5,2].forEach((i,k)=>{t+=90;seq.push([t,()=>rg[i].classList.add('on')])});
+ lg.concat(rg).forEach(x=>x.classList.add('pop'));
+ [gIT,gTop,gIB,gBot,gLT,gLB,gRT,gRB].forEach(x=>x.classList.add('pop'));
+ seq.push([t+300,()=>{ph.textContent='матрица построена ✓';dna.remove()}]);
+ if(RMo){seq.forEach(([,f])=>f());return 0}
+ seq.forEach(([tt,f])=>setTimeout(()=>{if(tok===TOK)f()},tt));
+ return t+300}
+/* ---------- распаковка ---------- */
+function blocksOf(o,n){
+ const [L,R,B,T]=o.v,via=(x,raw)=>raw>9?`${x} через ${raw}`:`${x}`;
+ const strong=[1,2,3,4,5,6,7,8,9].sort((a,b)=>o.cnt[b]-o.cnt[a])[0],emp=[1,2,3,4,5,6,7,8,9].filter(k=>!o.cnt[k]);
+ const B_=[
+ ['🧬','твой код',`${esc(n||'Ты')} · ${o.v.join(' · ')}`,`<div class="code4">${[['сознание',L],['действие',R],['реализация',B],['суть',T]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b><span>${NM(b)}</span></div>`).join('')}</div><p class="lead">${NM(L)} внутри, ${NM(R).toLowerCase()} в действии, ${NM(B).toLowerCase()} в реализации — и ${NM(T).toLowerCase()} в самой сути.</p>`],
+ ['◉','сознание · '+via(L,o.r2[0]),'Какой ты внутри',`<p class="lead">${esc(DP[L][0])}</p><p>${NM(L)} — ${esc(DIG16[L][2])}. Тебя заряжает: ${esc(F18[L][3])}. В отношениях: ${esc(F18[L][1])}.</p>`],
+ ['➜','действие · '+via(R,o.r2[1]),'Через что тебе действовать',`<p class="lead">${esc(DP[R][1])}</p><div class="yn"><div><small>твоё</small><p>${esc(MINE18[R][0])}</p></div><div><small>не твоё</small><p>${esc(MINE18[R][1])}</p></div></div><p class="dim">Форматы и роли: ${esc(WORK19[R])}.</p>`],
+ ['✚','реализация · '+via(B,o.r2[2]),'Где ты становишься результатом',`<p class="lead">${esc(DP[B][2])}</p><p>Деньги и результат приходят так: ${esc(F18[B][0])}. Материализуешь — ${esc(F18[B][4])}.</p>`],
+ ['◎','суть · '+o.T+' → '+o.tI+' → '+T,'Твоя глобальная задача',`<p class="lead">${esc(DP[T][3])}</p><p>Ты даёшь людям ${esc(GIVE19[T])}.</p><p class="q">«${esc(AFF19[T])}»</p>`],
+ ['⬡','шестиугольник','Вход, рост и корень',`<p>Сознание ${L} входит через <b>${o.hex.lt}</b> (${NM(o.hex.lt).toLowerCase()}) и растёт в <b>${o.hex.lb}</b> (${NM(o.hex.lb).toLowerCase()}). Действие ${R} входит через <b>${o.hex.rt}</b> (${NM(o.hex.rt).toLowerCase()}) и растёт в <b>${o.hex.rb}</b> (${NM(o.hex.rb).toLowerCase()}).</p><p>Корень ${o.bI} → ${o.bot} — ${NM(o.bot).toLowerCase()}: опора, которую дали месяц и год рождения.</p>`],
+ ['▦','сила цифр','Таланты, которые работают сами',`<p class="lead">Сильнейшая клетка — ${esc(ZONE18[strong]).toLowerCase()} (${String(strong).repeat(o.cnt[strong])}): ${esc(ZTXT18[strong][Math.min(o.cnt[strong],3)])}.</p>${emp.length?`<p>Пустые клетки — ${emp.map(k=>esc(ZONE18[k]).toLowerCase()).join(', ')}. Это не слабости, а холсты: ${emp.length>=5?'много пустых зон — знак первопроходца.':'их закрывают люди рядом.'}</p>`:'<p>Все девять клеток заполнены — редкая полнота.</p>'}`],
+ ['🎁','дар и ловушка','Где ты сияешь — и где тормозишь',`<div class="yn"><div><small>дар</small><p><b>${esc(SUP17[T][0])}</b>: ${esc(SUP17[T][1])}</p></div><div><small>ловушка</small><p>${esc(TRAP19[L])}. Выход: ${esc(HACK17[L][0])}</p></div></div>`],
+ ['💼','дело и деньги',`Роль — ${esc(ROLE20[T][0])}`,`<p class="lead">${esc(ROLE20[T][1])}.</p><p>${esc(SELL20[R])}. Твоя компания по коду — ${esc(BIZ20[T][0])}: ${esc(BIZ20[T][1])}.</p><p class="dim">Вторая роль: ${esc(ROLE20[R][0])}. Рядом нужен: ${[1,2,3,4,5,6,7,8,9].filter(x=>!o.v.includes(x)).slice(0,2).map(x=>esc(ROLE20[x][0]).toLowerCase()).join(' и ')}.</p>`],
+ ['❤','отношения','Как ты любишь и общаешься',`<p class="lead">${esc(F18[L][1])}.</p><p>Общение: ${esc(F18[R][2])}. С тобой лучше говорить так: ${esc(TALK19[T])}.</p><p class="dim">В споре: ${esc(ARGUE23[L])}. Тебя дополняют: ${esc(F18[T][11])}.</p>`]];
+ if(o.master.length)B_.splice(5,0,['✦','мастер-числа',o.master.join(' · '),`<p class="lead">В твоей матрице есть ${o.master.join(', ')} — усиленные числа.</p><p>${o.master.map(x=>`${x}: двойная ${NM(x%9||9).toLowerCase()} — сильнее дар и сильнее ответственность.`).join(' ')}</p>`]);
+ return B_}
+function show(o,name){o=rd(o.ds||o);if(!o)return;CUR=o;LS.set('radar-last',{d:o.ds,n:name||''});
+ const res=$('#res');res.innerHTML=`<div class="mx" id="mx"></div><div class="blocks" id="bks"></div><div class="tools"><button class="btn" id="cp">Копировать</button><a class="btn" href="#pair">Наложить на другого человека</a><a class="btn" href="../scan/app.html#minute">Добавить считывание лица ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Полный разбор с Александром Ра</a></div><p class="note">Матрица собрана по схеме РаДар с фото расчётов Александра Ра. Трактовки — из общей базы MIGI × РаДар.</p>`;
+ const dur=buildMatrix($('#mx'),o,name);const B=blocksOf(o,name);
+ $('#bks').innerHTML=B.map(b=>`<div class="bk"><div class="hd"><span class="ic">${b[0]}</span><div><small>${esc(b[1])}</small><b>${esc(b[2])}</b></div></div>${b[3]}</div>`).join('');
+ const bk=[...document.querySelectorAll('#bks .bk')];if(RM)bk.forEach(x=>x.classList.add('on'));else bk.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),dur+400+i*320));
+ $('#cp').onclick=()=>{const txt=`РаДар · ${name||''} ${o.ds}\nСознание ${o.L} · Действие ${o.R} · Реализация ${o.B} · Суть ${o.top}\nРасчёт: ${o.r2.join(' | ')} → ${o.r1.join(' | ')}; центр ${o.T} → ${o.tI} → ${o.top}; корень ${o.bI} → ${o.bot}\n\n`+B.map(b=>b[1].toUpperCase()+' — '+b[2]+'\n'+b[3].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).join('\n\n');try{navigator.clipboard.writeText(txt).then(()=>$('#cp').textContent='Скопировано')}catch(e){}}}
+$('#qf').onsubmit=e=>{e.preventDefault();const o=rd($('#qd').value);if(!o){$('#qe').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#qe').textContent='';$('#cd').value=o.ds;$('#calc').scrollIntoView();setTimeout(()=>show(o,$('#cn').value.trim()),350)};
+$('#cf').onsubmit=e=>{e.preventDefault();const o=rd($('#cd').value);if(!o){$('#ce').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#ce').textContent='';show(o,$('#cn').value.trim())};
+const last=LS.get('radar-last',null);if(last&&rd(last.d)){$('#cd').value=last.d;$('#cn').value=last.n;CUR=rd(last.d)}
 /* ---------- совместимость ---------- */
-function rel(a,b){if(a===b)return[1,'унисон: одинаково чувствуете'];if(a+b===10)return[.85,'дополняете друг друга'];const d=Math.abs(a-b);if(d===3||d===6)return[.8,'один ритм, разная роль'];if(d===1)return[.6,'близко, но разные акценты'];if(d>=5)return[.35,'разные полюса — нужна договорённость'];return[.5,'разные подходы']}
-$('#pf').onsubmit=e=>{e.preventDefault();const A=calc($('#pa').value),B=calc($('#pb').value);if(!A||!B){$('#pe').textContent='Нужны две даты в формате ДД.ММ.ГГГГ';return}$('#pe').textContent='';
- const R=POS.map((p,i)=>[p[0],A.v[i],B.v[i],...rel(A.v[i],B.v[i])]),x=rel(A.v[3],B.v[0])[0]*.5+rel(B.v[3],A.v[0])[0]*.5;
- const tot=Math.round((R.reduce((s,r)=>s+r[3],0)/4*.8+x*.2)*100);
- $('#pr').innerHTML=`<div class="k">Совместимость по числам</div><div style="font:800 clamp(56px,8vw,80px)/1 var(--num);letter-spacing:-.05em;color:var(--acT);margin:6px 0 10px">${tot}%</div><div class="rows">${R.map(r=>`<div class="r"><span>${r[0]}</span><b>${r[1]}·${r[2]}</b><span class="bar"><i style="width:${Math.round(r[3]*100)}%"></i></span><span class="num" style="text-align:right">${Math.round(r[3]*100)}</span></div><div class="k" style="margin:-4px 0 6px">${r[4]}</div>`).join('')}</div><p class="hint">Быстрая оценка по четырём числам. Глубокая совместимость в отношениях, бизнесе и с детьми — курс «Совместимость».</p><a class="btn" style="margin-top:8px" href="../scan/app.html#pair">Проверить вживую камерой ↗</a>`};
+const RW={'зеркало':92,'резонанс':86,'порождение':80,'буст':74,'полярность':70,'поле':58,'двойник':62};
+$('#pf').onsubmit=e=>{e.preventDefault();const A=rd($('#pa').value),B=rd($('#pb').value);if(!A||!B){$('#pe').textContent='Нужны две даты в формате ДД.ММ.ГГГГ';return}$('#pe').textContent='';
+ const an=esc($('#pan').value.trim()||'A'),bn=esc($('#pbn').value.trim()||'B'),pos=['Сознание','Действие','Реализация','Суть'];
+ const rows=pos.map((p,i)=>{const a=A.v[i],b=B.v[i],r=rel17(a,b);return{p,a,b,t:r[0],d:r[1],R:REL23[r[0]]}});
+ const J=A.v.map((x,i)=>red(x+B.v[i])),w=[1,1,1.1,1.4],tot=Math.round(rows.reduce((s,r,i)=>s+RW[r.t]*w[i],0)/w.reduce((a,b)=>a+b,0));
+ const cross=rel17(A.top,B.L),cross2=rel17(B.top,A.L);
+ const word=tot>=82?'Сильный союз':tot>=70?'Хорошая пара':tot>=60?'Союз с договорённостями':'Союз-вызов';
+ const W=600,H=360,yy=i=>50+i*80;
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Наложение матриц">${rows.map((r,i)=>`<line x1="150" y1="${yy(i)}" x2="450" y2="${yy(i)}" stroke="${r.R[3]}" stroke-width="4" stroke-dasharray="${r.t==='поле'?'6 8':'0'}"/><rect x="232" y="${yy(i)-15}" width="136" height="30" rx="15" fill="${r.R[3]}"/><text x="300" y="${yy(i)}" class="tx" font-size="14" style="fill:#07080A;font-family:var(--ui)">${r.t}</text><circle cx="120" cy="${yy(i)}" r="28" class="ci"/><text x="120" y="${yy(i)}" class="tx" font-size="24">${r.a}</text><circle cx="480" cy="${yy(i)}" r="28" class="ci"/><text x="480" y="${yy(i)}" class="tx" font-size="24">${r.b}</text><text x="40" y="${yy(i)}" class="lb" style="text-anchor:start;dominant-baseline:central">${r.p.toLowerCase().slice(0,4)}</text>`).join('')}<text x="120" y="${H-10}" class="lb">${an}</text><text x="480" y="${H-10}" class="lb">${bn}</text></svg>`;
+ $('#pr').innerHTML=`<div class="pscore"><div class="pbig"><div class="k" style="color:inherit;opacity:.7">совместимость матриц</div><div class="v">${tot}%</div><b>${word}</b><p style="margin:10px 0 0">${esc(UNION23[J[3]])}: общий код пары — ${J.join('·')}. Вместе вы — ${NM(J[0]).toLowerCase()} в основе, ${NM(J[2]).toLowerCase()} в результате и ${NM(J[3]).toLowerCase()} в сути.</p></div><div class="pviz">${svg}</div></div>
+ <div class="rl" id="rl">${rows.map(r=>`<div><div><b>${r.p}</b><br><span class="t" style="background:${r.R[3]}">${r.t}</span></div><div class="ab">${r.a} × ${r.b}</div><div><p><b>Сила:</b> ${esc(r.R[0])}.</p><p><b>Риск:</b> ${esc(r.R[1])}.</p><p class="dim"><b>Как договориться:</b> ${esc(r.R[2])}.</p></div></div>`).join('')}
+ <div><div><b>Перекрёст</b><br><span class="t" style="background:${REL23[cross[0]][3]}">${cross[0]}</span></div><div class="ab">${A.top} × ${B.L}</div><div><p>Суть ${an} и сознание ${bn}: ${esc(cross[1])}. Суть ${bn} и сознание ${an}: ${esc(cross2[1])}.</p></div></div>
+ <div><div><b>В споре</b></div><div class="ab">${A.L} · ${B.L}</div><div><p>${an} ${esc(ARGUE23[A.L])}. ${bn} ${esc(ARGUE23[B.L])}.</p><p class="dim">Каждый приносит: ${an} — ${esc(GIVE19[A.top])}; ${bn} — ${esc(GIVE19[B.top])}.</p></div></div></div>
+ <div class="tools"><a class="btn" href="../scan/app.html#pair">Проверить вживую камерой ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Курс «Совместимость»</a></div>`;
+ [...document.querySelectorAll('#rl>div')].forEach((x,i)=>RM?x.classList.add('on'):setTimeout(()=>x.classList.add('on'),200+i*220))};
+/* ---------- трекер ---------- */
+const ROWS0=[['S','Тело'],['S','Ноги'],['S','Руки'],['S','Пресс'],['A','Аффирмации'],['$','Финансы'],['♡','Здоровье'],['K','Чтение'],['B','Дела'],['Z','Знакомства'],['Δ','Порядок'],['T','Творчество'],['M','Эфир'],['M','Пост'],['+','Добро'],['E','Ежедневник'],['Ψ','Игра']];
+const LEG=[['+','добро'],['M','медиа'],['Δ','дом, порядок'],['S','спорт'],['B','дело'],['♡','здоровье'],['$','финансы'],['A','аффирмации'],['K','чтение'],['Z','новые знакомства'],['T','творчество'],['Ψ','игра'],['E','ежедневник']];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function sample(){const s=new Date();s.setDate(s.getDate()-6);const b={id:'ex',name:'Пример: доска Александра',start:iso(s),len:21,rows:ROWS0.map(r=>({s:r[0],n:r[1]})),cells:{}};
+ const miss={'5':[2,4],'7':[3],'12':[4,5],'13':[3,4,5],'14':[4],'9':[5]};for(let r=0;r<b.rows.length;r++)for(let d=0;d<6;d++){if(r===16&&d<5)continue;b.cells[r+'|'+d]=(miss[r]||[]).includes(d)?2:1}return b}
+let TK=LS.get('radar-tracker',null);if(!TK||!TK.boards||!TK.boards.length)TK={cur:'ex',boards:[sample()]};
+const saveTK=()=>LS.set('radar-tracker',TK),bd=()=>TK.boards.find(b=>b.id===TK.cur)||TK.boards[0];
+function tkRender(){const b=bd(),st=pd(b.start),today=new Date();today.setHours(0,0,0,0);const el0=Math.floor((today-st)/864e5);
+ $('#tkB').innerHTML=TK.boards.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.name)}</option>`).join('');$('#tkS').value=b.start;
+ if(![...$('#tkL').options].some(o=>+o.value===b.len))$('#tkL').insertAdjacentHTML('beforeend',`<option value="${b.len}">${b.len} дней</option>`);$('#tkL').value=b.len;
+ const days=[...Array(b.len)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return d});
+ const done=(r,d)=>b.cells[r+'|'+d]||0,passed=Math.max(0,Math.min(b.len,el0+1));
+ const rowPct=r=>{let x=0;for(let d=0;d<passed;d++)if(done(r,d)===1)x++;return passed?x/passed:0};
+ const dayPct=d=>{let x=0;b.rows.forEach((_,r)=>{if(done(r,d)===1)x++});return b.rows.length?x/b.rows.length:0};
+ $('#tk').innerHTML=`<thead><tr><th class="sym" style="writing-mode:horizontal-tb;transform:none"></th><th class="nm" style="writing-mode:horizontal-tb;transform:none;vertical-align:bottom;color:#1A1C22">${esc(b.name)}</th>${days.map((d,i)=>`<th class="${i<el0?'past':''}${i===el0?' today':''}">${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</th>`).join('')}<th style="writing-mode:horizontal-tb;transform:none;color:#1A1C22">%</th><th></th></tr></thead><tbody>${b.rows.map((r,ri)=>`<tr><td class="sym"><input data-s="${ri}" value="${esc(r.s)}" maxlength="2" style="width:100%;border:0;background:transparent;text-align:center;font:inherit;color:inherit;min-height:32px" aria-label="Символ"></td><td class="nm"><input data-n="${ri}" value="${esc(r.n)}" aria-label="Сфера"></td>${days.map((_,di)=>`<td class="c ${done(ri,di)===1?'x':done(ri,di)===2?'m':''}" data-c="${ri}|${di}"></td>`).join('')}<td class="rp">${Math.round(rowPct(ri)*100)}</td><td><button class="del" data-del="${ri}" aria-label="Удалить строку">✕</button></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td class="nm" style="font-size:11px">выполнено</td>${days.map((_,di)=>`<td>${di<passed?Math.round(dayPct(di)*100):''}</td>`).join('')}<td></td><td></td></tr></tfoot>`;
+ $('#tk').querySelectorAll('[data-c]').forEach(c=>c.onclick=()=>{const k=c.dataset.c,v=((b.cells[k]||0)+1)%3;if(v)b.cells[k]=v;else delete b.cells[k];saveTK();tkRender()});
+ $('#tk').querySelectorAll('[data-n]').forEach(i=>i.onchange=()=>{b.rows[+i.dataset.n].n=i.value.trim()||'Сфера';saveTK()});
+ $('#tk').querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>{b.rows[+i.dataset.s].s=i.value.trim()||'•';saveTK()});
+ $('#tk').querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const ri=+x.dataset.del;b.rows.splice(ri,1);const nc={};for(const k in b.cells){const [r,d]=k.split('|').map(Number);if(r<ri)nc[k]=b.cells[k];else if(r>ri)nc[(r-1)+'|'+d]=b.cells[k]}b.cells=nc;saveTK();tkRender()});
+ $('#tkLeg').innerHTML=LEG.map(l=>`<span><b>${l[0]}</b> ${l[1]}</span>`).join('');
+ const all=b.rows.length*passed,dn=Object.entries(b.cells).filter(([k,v])=>v===1&&+k.split('|')[1]<passed).length;
+ let streak=0;for(let d=(passed&&dayPct(passed-1)===0?passed-2:passed-1);d>=0;d--){if(dayPct(d)>=.7)streak++;else break}
+ const best=b.rows.map((r,i)=>[r.n,rowPct(i)]).sort((a,c)=>c[1]-a[1])[0],worst=b.rows.map((r,i)=>[r.n,rowPct(i)]).sort((a,c)=>a[1]-c[1])[0];
+ $('#tkSt').innerHTML=`<div><b>${all?Math.round(dn/all*100):0}%</b><span>выполнено за ${passed} из ${b.len} дней</span></div><div><b>${streak}</b><span>дней подряд ≥ 70%</span></div><div><b>${Math.max(0,b.len-passed)}</b><span>дней осталось</span></div><div><b style="font-size:20px;line-height:1.2">${esc(best?best[0]:'—')}</b><span>сильнейшая сфера${worst&&passed?` · проседает: ${esc(worst[0])}`:''}</span></div>`;
+ const c=$('#tkC'),w=c.clientWidth||600,h=150,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;const g2=c.getContext('2d');g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,w,h);
+ const bw=(w-20)/b.len;for(let d=0;d<b.len;d++){const v=d<passed?dayPct(d):0,x=10+d*bw;g2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ln');g2.fillRect(x+2,20,bw-4,h-40);g2.fillStyle=v>=.7?'#FFB21A':v>=.4?'rgba(255,178,26,.55)':'rgba(255,107,90,.7)';const hh=(h-40)*v;g2.fillRect(x+2,h-20-hh,bw-4,hh)}
+ g2.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--mu');g2.font='11px JetBrains Mono,monospace';g2.fillText('день 1',10,h-5);g2.fillText('день '+b.len,w-60,h-5)}
+$('#tkB').onchange=e=>{TK.cur=e.target.value;saveTK();tkRender()};
+$('#tkNew').onclick=()=>{const id='b'+Date.now().toString(36),n=TK.boards.filter(x=>x.id!=='ex').length+1;TK.boards.push({id,name:'Моя доска '+n,start:iso(new Date()),len:21,rows:ROWS0.map(r=>({s:r[0],n:r[1]})),cells:{}});TK.cur=id;saveTK();tkRender()};
+$('#tkS').onchange=e=>{if(e.target.value){bd().start=e.target.value;saveTK();tkRender()}};
+$('#tkL').onchange=e=>{bd().len=+e.target.value;saveTK();tkRender()};
+$('#tkAdd').onclick=()=>{bd().rows.push({s:'•',n:'Новая сфера'});saveTK();tkRender();const ins=$('#tk').querySelectorAll('[data-n]');ins[ins.length-1].focus();ins[ins.length-1].select()};
+$('#tkDel').onclick=()=>{if(TK.boards.length<2){TK.boards=[sample()];TK.cur='ex'}else{TK.boards=TK.boards.filter(x=>x.id!==TK.cur);TK.cur=TK.boards[0].id}saveTK();tkRender()};
+$('#tkCp').onclick=()=>{const b=bd();const txt=`${b.name} · старт ${b.start} · ${b.len} дней\n`+b.rows.map((r,ri)=>`${r.s} ${r.n}: `+[...Array(b.len)].map((_,d)=>({1:'✕',2:'—'})[b.cells[ri+'|'+d]]||'·').join('')).join('\n');try{navigator.clipboard.writeText(txt).then(()=>$('#tkCp').textContent='Скопировано')}catch(e){}};
+tkRender();{let lw=0;new ResizeObserver(e=>{const w=Math.round(e[0].contentRect.width);if(Math.abs(w-lw)>20){lw=w;tkRender()}}).observe($('#tracker'))}
+
 /* ---------- продукты ---------- */
 const P=[['course','Полный курс о системе «РаДар»','Цифровая психология, профайлинг, физиогномика.',[['330$','«Осознанный» · 6 ч видео с обратной связью'],['1590$','«Углубленный» · 3 ч лично + коучинг + 8 ч видео']],1],
 ['course','Четыре ДаРа','Нумерология, профайлинг, нетворкинг, здоровье.',[['963$','Стандарт · 5 часов'],['1236$','Углубленный · настройка и коучинг']]],
