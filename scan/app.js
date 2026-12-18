@@ -412,6 +412,136 @@ const CTRL = ['Как тебя зовут?', 'В каком городе ты с
 
 const MODES = {
 /* ---------- 1. Эмоции ---------- */
+/* ---------- Рилс-тренер ---------- */
+reels: {
+  name: 'Рилс-тренер', srcs: ['front', 'back', 'file'], stt: true,
+  opt: LS.get('mg-reel-opt', { topic: '', plat: 'both', len: 30, subs: false, sound: false, text: false, cta: false }),
+  idle() { idleGuide('Рилс-тренер: залетит или нет', 'Снимаешь ролик прямо здесь или загружаешь готовый. Система оценивает его по 10 критериям алгоритмов TikTok и Reels: хук первых 3 секунд, прогноз удержания, энергия, темп, лицо, звук, концовка, вовлечение. Выдаёт процент «залёта», что подкрутить и готовые хуки.'); },
+  intro() {
+    const o = this.opt;
+    sheet({ title: 'Рилс-тренер', tag: 'Алгоритмы TikTok и Reels', sub: 'Главное в 2026: досмотр, особенно первые 3 секунды, и репосты. Система предсказывает, сколько зрителей уйдёт на каждой секунде, и показывает, где ролик провисает.',
+      roles: [{ k: 'cam', t: 'Снять здесь', d: 'Фронтальная камера, говоришь в кадр — считываются лицо, голос и слова' }, { k: 'file', t: 'Загрузить ролик', d: 'Готовое видео: разбор покадрово + улучшенная версия' }],
+      extra: `<label class="k">О чём ролик (для хуков)<input id="rlT" style="width:100%;margin:4px 0 8px" placeholder="например: квартиры в Батуми" value="${esc(o.topic)}"></label><div class="two"><label class="k">Платформа<select id="rlP" style="width:100%;margin-top:4px"><option value="both" ${o.plat === 'both' ? 'selected' : ''}>TikTok и Reels</option><option value="tt" ${o.plat === 'tt' ? 'selected' : ''}>TikTok</option><option value="ig" ${o.plat === 'ig' ? 'selected' : ''}>Instagram Reels</option></select></label><label class="k">Длина дубля (камера)<select id="rlL" style="width:100%;margin-top:4px">${[15, 30, 45, 60].map(n => `<option value="${n}" ${n === o.len ? 'selected' : ''}>до ${n} секунд</option>`).join('')}</select></label></div>
+      <div class="k" style="margin-top:10px">Что будет в ролике (камера это не видит)</div>${[['subs', 'Субтитры'], ['sound', 'Трендовый звук'], ['text', 'Текст-хук на первом кадре'], ['cta', 'Призыв в подписи: «отправь другу», «сохрани»']].map(([k, n]) => `<label class="row k" style="margin:4px 0"><input type="checkbox" id="rl_${k}" ${o[k] ? 'checked' : ''} style="min-height:0;width:16px;height:16px"> ${n}</label>`).join('')}`,
+      need: ['вертикально, лицо крупно', 'свет спереди'], cta: 'Поехали',
+      steps: ['Снять дубль или выбрать ролик', 'Разбор по 10 критериям', 'Прогноз удержания по секундам и процент «залёта»', 'Что подкрутить + 6 готовых хуков под тему', 'Для загруженного ролика — улучшенная вертикальная версия'],
+      go: async r => { o.topic = $('#rlT').value.trim(); o.plat = $('#rlP').value; o.len = +$('#rlL').value; for (const k of ['subs', 'sound', 'text', 'cta']) o[k] = $('#rl_' + k).checked; LS.set('mg-reel-opt', o); this.src = r; X.FACES = 1; X.BODY = false;
+        if (r === 'file') { pickFile(true); return; } if (await camFor('self')) this.start(); } });
+  },
+  start() {
+    const self = this, L = this.opt.len * 1000; this.res = null; $('#rlRes') && ($('#rlRes').innerHTML = '');
+    const take = { k: 'take', title: 'Снимаем', tag: 'первые 3 секунды решают всё', dur: L, okText: 'Стоп', text: 'Начни сразу с главного: без «привет» и вступлений. Закончил раньше — «Готово».', say: 'Три, два, один. Мотор.',
+      enter() { self.a = now(); self.startRec(); self.first = self.grab(); },
+      live: t => { const s = (t - self.a) / 1000; if (s < 3.2) big(`<div class="l">хук</div><div class="v">${Math.max(0, 3 - s).toFixed(1)}</div>`); else if (s < 3.6) big(''); return `${s.toFixed(0)} с${X.ST.voice ? ' · 🎙' : ' · тишина'} · живость ${pct(self.liveNow())}%`; },
+      done(t) { self.b = t; self.last = self.grab(); self.stopRec(); big(''); self.calc = { k: 'calc', title: 'Считаю…', text: 'Собираю хук, удержание, энергию и слова.', btns: [] }; Q.steps.splice(Q.i + 1, 0, self.calc); setTimeout(() => self.analyze(), 1300); } };
+    take.btns = [['Готово', 'pri', () => { if (Q.cur() !== take || Q.ok) return; Q.ok = now(); take.done(Q.ok); setTimeout(() => Q.next(), 300); }]];
+    Q.run([step.cam(), { k: 'ready', title: 'Готов?', text: 'Держи телефон вертикально. Первая фраза — самая сильная: вопрос, цифра или провокация.', say: 'Первая фраза — самая сильная. Готов?', btns: [['Старт', 'pri', () => Q.next()]] }, take]);
+  },
+  begin() { this.res = null; Q.run([{ k: 'scan', title: 'Разбираю ролик', text: 'Прохожу покадрово: лицо, эмоции, звук, склейки.', noskip: true, live: () => `${pct(MODES.video.p || 0)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`, btns: [['Остановить', '', () => ME.cancelFrames()]] }]); },
+  async end() {
+    this.a = 0; this.b = (ME.vid.duration || 0) * 1000; this.src = 'file';
+    this.first = await ME.seekThumb(100, 64); this.last = await ME.seekThumb(Math.max(0, this.b - 250), 64);
+    this.analyze();
+  },
+  grab() { try { const c = document.createElement('canvas'); c.width = 64; c.height = Math.round(64 * ME.vid.videoHeight / ME.vid.videoWidth); c.getContext('2d').drawImage(ME.vid, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); } catch (e) { return null; } },
+  startRec() { this.blob = null; try { if (!X.STREAM || typeof MediaRecorder === 'undefined') return; const mime = ME.clipMime(), mr = new MediaRecorder(X.STREAM, mime ? { mimeType: mime } : {}), ch = []; mr.ondataavailable = e => e.data.size && ch.push(e.data); mr.onstop = () => { const type = (mr.mimeType || 'video/webm').split(';')[0]; this.blob = new Blob(ch, { type }); this.blobExt = /mp4/.test(type) ? 'mp4' : 'webm'; const b = $('#rlDl'); if (b) b.classList.remove('hide'); }; mr.start(500); this.mr = mr; } catch (e) { this.mr = null; } },
+  stopRec() { try { this.mr && this.mr.state === 'recording' && this.mr.stop(); } catch (e) {} },
+  liveNow() { const fr = S() ? S().frames.slice(-30) : []; return fr.length ? mean(fr.map(f => this.lv(f, .05, .05))) : 0; },
+  lv(f, rq, fq) { const emo = f.e ? 1 - f.e[7] : 0, pk = f.e ? Math.max(f.e[0], f.e[1]) : 0; return clamp(.3 * emo * 1.3 + .25 * pk * 1.5 + .2 * clamp((f.rms || 0) / rq, 0, 1) + .15 * (f.fd != null ? clamp(f.fd / fq, 0, 1) : clamp(Math.abs(f.mo || 0) / 2, 0, 1)) + .1 * clamp((f.st || 0) * 1.6, 0, 1), 0, 1); },
+  async simil(a, b) { if (!a || !b) return null; const ld = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); const [A, B] = await Promise.all([ld(a), ld(b)]); if (!A || !B) return null; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'); g.drawImage(A, 0, 0, 16, 16); const da = g.getImageData(0, 0, 16, 16).data; g.drawImage(B, 0, 0, 16, 16); const db = g.getImageData(0, 0, 16, 16).data; let d = 0; for (let i = 0; i < da.length; i += 4) d += Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]); return 1 - d / (256 * 3 * 255); },
+  async analyze() {
+    const s = S(); if (!s) return; const a = this.a, b = this.b, dur = Math.max(1, (b - a) / 1000), fr = s.frames.filter(f => f.t >= a && f.t <= b), ok = fr.filter(f => f.ok), o = this.opt;
+    if (fr.length < 15) { toast('Слишком короткий ролик'); return; }
+    const q95 = arr => { const v = arr.filter(x => x > 0).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length * .95)] || v[v.length - 1] : .05; };
+    const rq = q95(fr.map(f => f.rms || 0)) || .05, fq = q95(fr.map(f => f.fd || 0)) || .05;
+    const secs = Math.ceil(dur), live = []; for (let i = 0; i < secs; i++) { const w = fr.filter(f => f.t >= a + i * 1000 && f.t < a + (i + 1) * 1000); live.push(w.length ? mean(w.map(f => this.lv(f, rq, fq))) : (live[i - 1] || 0)); }
+    const ws = ME.stt.words.filter(w => w.t >= a && w.t0 <= b + 1500), A = ws.length ? ME.lingSum(ws) : null, txt = A ? A.text.toLowerCase() : '';
+    const U = s.utt.filter(u => u.t1 >= a && u.t0 <= b), firstVoice = U.length ? (U[0].t0 - a) / 1000 : null;
+    const cuts = fr.filter((f, i) => f.fd != null && f.fd > Math.max(.12, fq * 1.5) && (!fr[i - 1] || fr[i - 1].fd < f.fd)).map(f => (f.t - a) / 1000);
+    const K = {};
+    // 1. хук
+    const f1 = fr.filter(f => f.t - a < 1200), faceFirst = f1.length ? f1.filter(f => f.ok).length / f1.length : 0, live3 = mean(live.slice(0, 3)), liveAll = mean(live);
+    const hookW = /\b(ты|вы|тебе|вам|почему|как|никто|никогда|секрет|ошибк|стоп|не делай|вот почему|правда|топ|\d+)/.test(ws.filter(w => w.t0 - a < 3500).map(w => w.text.toLowerCase()).join(' '));
+    const greet = /^(привет|всем привет|здравствуйте|хай|добрый)/.test(txt.trim());
+    let hook = .3 * faceFirst + .3 * clamp(live3 / Math.max(.15, liveAll) - .3, 0, 1) + (firstVoice == null ? .1 : firstVoice < .8 ? .25 : firstVoice < 1.5 ? .15 : 0) + (cuts.some(c => c < 2) ? .1 : 0) + (hookW ? .15 : 0) - (greet ? .25 : 0) + (o.text ? .15 : 0);
+    K.hook = [clamp(hook, 0, 1), 'Хук 0–3 с', [faceFirst > .7 ? 'лицо с первого кадра' : 'лица нет в начале', firstVoice == null ? 'без голоса' : `голос с ${firstVoice.toFixed(1).replace('.', ',')} с`, greet ? 'начал с «привет» — теряешь зрителя' : hookW ? 'сильные слова в начале' : ''].filter(Boolean).join(' · ')];
+    // 2. удержание (модель)
+    const ret = [1]; for (let i = 0; i < secs; i++) { let d = .018 + (1 - live[i]) * .05; if (i < 3) d += (1 - K.hook[0]) * .1; if (cuts.some(c => c >= i && c < i + 1)) d -= .008; ret.push(clamp(ret[i] * (1 - Math.max(.004, d)), 0, 1)); }
+    const avgView = mean(ret), compl = ret[ret.length - 1], drop3 = 1 - (ret[Math.min(3, secs)] || compl);
+    K.ret = [clamp((avgView - .35) / .5, 0, 1), 'Удержание', `досмотр ~${pct(avgView)}%, до конца ~${pct(compl)}%`];
+    // 3. длительность
+    K.len = [dur < 5 ? .5 : dur <= 35 ? 1 : dur <= 60 ? .75 : dur <= 90 ? .5 : .3, 'Длительность', `${Math.round(dur)} с${dur > 35 ? ' — длинновато для холодного старта' : ''}`];
+    // 4. лицо и глаза
+    if (ok.length) { const pres = ok.length / fr.length, eye = 1 - mean(ok.map(f => f.av || 0)); K.face = [clamp(pres * .5 + eye * .5, 0, 1), 'Лицо и взгляд', `лицо в кадре ${pct(pres)}%, в камеру ${pct(eye)}%`]; }
+    // 5. энергия
+    const expr = ok.length ? clamp(mean(EMO.slice(0, 7).map((_, i) => sd(ok.map(f => f.e[i])))) * 6, 0, 1) : 0, peaks = s.micro.filter(m => m.t >= a && m.t <= b).length + MODES.minute.runs(ok, f => f.du, 300).length, pi = fr.filter(f => f.pi).map(f => f.pi), pv = pi.length > 10 ? sd(pi) / (median(pi) || 1) : .08;
+    K.energy = [clamp(expr * .45 + Math.min(1, peaks / (dur / 6)) * .3 + clamp((pv - .04) / .1, 0, 1) * .25, 0, 1), 'Энергия и эмоции', `${peaks} эмоциональных пиков, ${pv < .05 ? 'монотонный голос' : 'живая интонация'}`];
+    // 6. темп
+    const gaps = []; for (let i = 1; i < U.length; i++) { const g = U[i].t0 - U[i - 1].t1; if (g > 900) gaps.push([U[i - 1].t1, g]); }
+    let tempo = .6, tempoTxt = ''; if (A && A.n > 5) { const wpm = A.n / (dur / 60); tempo = clamp(1 - Math.max(0, Math.abs(wpm - 175) - 25) / 80, 0, 1); tempoTxt = Math.round(wpm) + ' слов/мин'; } else if (cuts.length) { const per = dur / (cuts.length + 1); tempo = clamp(1 - Math.max(0, per - 3.5) / 6, 0, 1); tempoTxt = `склейка каждые ${per.toFixed(1).replace('.', ',')} с`; } else { const sp = fr.filter(f => f.v).length / fr.length; tempo = clamp(sp / .75, 0, 1); tempoTxt = `речь ${pct(sp)}% времени`; }
+    tempo = clamp(tempo - gaps.length * .07, 0, 1); K.tempo = [tempo, 'Темп', tempoTxt + (gaps.length ? `, ${gaps.length} пауз — вырежи` : '')];
+    // 7. звук
+    const hasA = fr.some(f => f.rms != null), vr = fr.filter(f => f.v).length / fr.length, sil0 = firstVoice != null && firstVoice > 1.5;
+    K.sound = [clamp((hasA ? clamp(vr / .6, 0, 1) * .7 : .4) + (o.sound ? .3 : 0) - (sil0 ? .2 : 0), 0, 1), 'Звук', `${hasA ? 'голос ' + pct(vr) + '% времени' : 'без звука'}${o.sound ? ', трендовый звук' : ''}${sil0 ? ', тишина в начале' : ''}`];
+    // 8. концовка и луп
+    const sim = await this.simil(this.first, this.last), endLive = mean(live.slice(-2));
+    K.loop = [clamp((sim != null ? clamp((sim - .75) / .2, 0, 1) * .5 : .2) + clamp(endLive / Math.max(.15, liveAll), 0, 1) * .5, 0, 1), 'Концовка и луп', `${sim != null && sim > .88 ? 'конец похож на начало — хороший луп' : 'конец не зацикливается'}, ${endLive < liveAll * .6 ? 'энергия к концу падает' : 'держишь до конца'}`];
+    // 9. вовлечение
+    const ctaW = /(напиш|коммент|подпиш|сохрани|отправ|поделись|перешли|как думаешь|а ты|согласен|согласна|ставь|жми|ссылк)/.test(txt), qW = /(как думаешь|а ты|а вы|согласны|кто ещё|было такое)/.test(txt);
+    K.engage = [clamp((ctaW ? .45 : 0) + (qW ? .3 : 0) + (o.cta ? .35 : 0) + (A ? 0 : .1), 0, 1), 'Вовлечение', [ctaW ? 'есть призыв' : 'нет призыва', qW ? 'вопрос зрителю' : '', o.cta ? 'призыв в подписи' : ''].filter(Boolean).join(', ')];
+    // 10. субтитры и текст
+    K.text = [(o.subs ? .6 : 0) + (o.text ? .4 : 0), 'Субтитры и текст', [o.subs ? 'субтитры есть' : 'без субтитров — 80% смотрят без звука', o.text ? 'текст-хук есть' : ''].filter(Boolean).join(', ')];
+    const Wt = { hook: 2.2, ret: 2, len: .8, face: 1, energy: 1.2, tempo: 1, sound: .6, loop: .7, engage: .9, text: .5 }; if (o.plat === 'ig') { Wt.engage = 1.2; Wt.text = .7; } if (o.plat === 'tt') { Wt.ret = 2.3; Wt.sound = .8; }
+    const ks = Object.keys(K), total = ks.reduce((x, k) => x + K[k][0] * Wt[k], 0) / ks.reduce((x, k) => x + Wt[k], 0);
+    const viral = Math.round(clamp(4 + 88 * Math.pow(total, 1.55), 2, 95));
+    // сильнейший момент и провалы
+    let bestS = 0, bestV = -1; for (let i = 0; i + 3 <= secs; i++) { const v = mean(live.slice(i, i + 3)); if (v > bestV) { bestV = v; bestS = i; } }
+    const holes = []; let h0 = null; live.forEach((v, i) => { if (v < liveAll * .6) { if (h0 == null) h0 = i; } else { if (h0 != null && i - h0 >= 2) holes.push([h0, i]); h0 = null; } }); if (h0 != null && secs - h0 >= 2) holes.push([h0, secs]);
+    const TIP = { hook: 'Перепиши начало: первая фраза — вопрос, цифра или провокация. Без «привет». Лицо крупно с первого кадра, движение в первую секунду.', ret: 'Убирай всё, где нет новой информации: каждые 2–3 секунды должно что-то меняться — смена плана, жест, новая мысль.', len: 'Сократи до 15–35 секунд: короткий ролик, досмотренный до конца, алгоритм любит больше длинного.', face: 'Держи лицо крупно и смотри в объектив — так зритель чувствует, что ты говоришь ему.', energy: 'Больше эмоций и интонации: улыбка, удивление, акценты голосом. Ровное лицо = свайп.', tempo: 'Ускорь подачу: вырежи паузы и вдохи, говори 160–190 слов в минуту.', sound: 'Звук: убери тишину в начале, подложи трендовый звук тихо под голос.', loop: 'Сделай луп: последняя фраза должна вести обратно к первой — ролик пересмотрят.', engage: 'Добавь триггер репоста: «Отправь тому, кто…» или вопрос в конце — репосты и пересылки сейчас весят больше лайков.', text: 'Добавь субтитры и крупный текст-хук на первый кадр — большинство смотрит без звука.' };
+    const tips = ks.slice().sort((x, y) => K[x][0] * Wt[x] - K[y][0] * Wt[y]).filter(k => K[k][0] < .7).slice(0, 4).map(k => TIP[k]);
+    if (bestS > 1) tips.unshift(`Самый сильный момент — ${fmtT(bestS * 1000)}. Начни ролик с него, а вступление вырежи.`);
+    this.res = { K, total, viral, ret, live, avgView, compl, drop3, bestS, holes, gaps, tips, dur, cuts, ws };
+    big(`<div class="l">Вероятность залёта</div><div class="v" style="color:${viral >= 60 ? '#C8FF2E' : viral >= 35 ? '#F5C451' : '#FF5C5C'}">${viral}%</div><div class="l">${viral >= 70 ? 'сильный ролик' : viral >= 45 ? 'может зайти — подкрути' : 'пока слабо'}</div>`, true);
+    ME.say(`Вероятность залёта ${viral} процентов. ${tips[0] || ''}`);
+    const res = { k: 'res', title: `Залёт: ${viral}%`, text: esc(tips[0] || 'Сильный ролик. Публикуй и следи за досмотром в первый час.'), btns: [['Новый дубль', 'pri', () => { big(''); this.src === 'file' ? this.intro() : this.start(); }], ['Другой ролик', '', () => { big(''); this.intro(); }]] };
+    const ci = Q.steps.indexOf(this.calc); if (ci >= 0) Q.steps[ci] = res; else Q.steps.push(res);
+    Q.i = Q.steps.indexOf(res) - 1; Q.next();
+    this.render();
+    saveHist({ kind: 'Рилс-тренер', title: `Залёт ${viral}%`, sum: tips[0] || '' });
+  },
+  hooks() {
+    const t = this.opt.topic || (this.res && this.res.ws.length ? (() => { const c = {}; ME.tokens(this.res.ws.map(w => w.text).join(' ')).filter(w => w.length > 5).forEach(w => c[w] = (c[w] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || 'это'; })() : 'это');
+    return [`Никто не говорит правду про ${t}. Я скажу.`, `3 ошибки, из-за которых ${t} не работает`, `Если ты думаешь про ${t} — остановись на 30 секунд`, `Я потратил год, чтобы понять одну вещь про ${t}`, `${t.charAt(0).toUpperCase() + t.slice(1)}: что будет, если сделать наоборот?`, `Отправь это тому, кто до сих пор не верит в ${t}`];
+  },
+  render() {
+    const el = $('#rlRes'), R = this.res; if (!el || !R) return;
+    const K = R.K, hooks = this.hooks();
+    el.innerHTML = `<div class="two"><div class="card" style="background:var(--fg);color:var(--bg);border-color:var(--fg)"><div class="k" style="color:inherit;opacity:.6">Вероятность залёта</div><div style="font:800 clamp(64px,12vw,104px)/1 var(--num);letter-spacing:-.06em;margin:6px 0;color:${R.viral >= 60 ? 'var(--ac)' : R.viral >= 35 ? '#F5C451' : '#FF5C5C'}">${R.viral}%</div><div style="font-size:14px;opacity:.8">досмотр ~${pct(R.avgView)}% · до конца ~${pct(R.compl)}% · уйдут на 3-й секунде ~${pct(R.drop3)}%</div><p style="font-size:12px;opacity:.55;margin:8px 0 0">Прогноз модели по сигналам ролика. Реальный охват решает реакция первых зрителей.</p></div>
+      <div class="card" style="display:grid;place-items:center">${C.radar(Object.values(K).map(k => k[1].split(' ')[0]), Object.values(K).map(k => k[0]))}</div></div>
+      <div class="sec"><h3>Прогноз удержания по секундам</h3><canvas class="ch" id="rlTL" style="height:200px"></canvas><p class="k" style="margin:6px 0 0">Лаймовая — сколько зрителей ещё смотрят. Серая — живость ролика. Красные полосы — провалы, где зритель скучает.</p></div>
+      <div class="sec card"><div class="k">10 критериев</div>${C.bars(Object.values(K).map(k => [k[1], k[0], k[0] >= .7 ? 'var(--ac)' : k[0] >= .45 ? '#F5C451' : 'var(--bad)', pct(k[0])]))}<div style="margin-top:8px">${Object.values(K).map(k => `<div class="k" style="margin:3px 0"><b style="color:var(--fg)">${k[1]}:</b> ${esc(k[2])}</div>`).join('')}</div></div>
+      ${R.tips.length ? `<div class="sec"><h3>Что подкрутить</h3>${R.tips.map((t, i) => `<div class="tip" style="margin-top:8px"><small>${i + 1}</small>${esc(t)}</div>`).join('')}</div>` : ''}
+      ${R.holes.length || R.gaps.length ? `<div class="sec"><h3>Что вырезать</h3><div class="qs">${R.holes.map(h => `<div class="q" style="padding:10px 14px"><div><span class="k num">${fmtT(h[0] * 1000)}–${fmtT(h[1] * 1000)}</span> провал энергии — зритель свайпнет</div></div>`).join('')}${R.gaps.map(g => `<div class="q" style="padding:10px 14px"><div><span class="k num">${fmtT(g[0] - this.a)}</span> пауза ${(g[1] / 1000).toFixed(1).replace('.', ',')} с — вырежи</div></div>`).join('')}</div></div>` : ''}
+      <div class="sec"><h3>Хуки для этой темы</h3><p class="k" style="margin:0 0 6px">Первая фраза ролика. Нажми, чтобы скопировать${this.src === 'file' ? ' или выбрать для улучшенной версии' : ''}.</p><div class="qs">${hooks.map((h, i) => `<button class="q" data-hk="${i}" style="text-align:left;min-height:0;font-weight:600;border-radius:18px">${esc(h)}</button>`).join('')}</div></div>
+      ${R.ws.length ? `<div class="sec"><h3>Текст ролика</h3><div class="tx" style="font-size:15px">${ME.markHTML(R.ws.map(w => w.text).join(' '))}</div></div>` : ''}
+      <div class="sec row">${this.src === 'file' && typeof MediaRecorder !== 'undefined' ? '<button class="pri" id="rlBuild">Сделать улучшенную версию</button>' : ''}<button id="rlDl" class="${this.blob ? '' : 'hide'}">Скачать дубль</button><button id="rlCopy">Копировать разбор</button></div><div class="sec" id="rlOut"></div>`;
+    const c = $('#rlTL'), secs = R.live.length, bands = R.holes.map(h => ({ t0: h[0] * 1000, t1: h[1] * 1000, col: 'rgba(255,92,92,.22)' }));
+    C.lines(c, [{ pts: R.ret.map((v, i) => [i * 1000, v]), col: '#C8FF2E', w: 3, fill: 'rgba(200,255,46,.12)', label: 'остались смотреть' }, { pts: R.live.map((v, i) => [i * 1000 + 500, v]), col: 'rgba(128,128,128,.8)', w: 1.5, label: 'живость' }], { t0: 0, t1: secs * 1000, bands, ticks: R.cuts.map(x => ({ t: x * 1000, col: cssv('--fg') })) });
+    el.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => { this.hk = hooks[+b.dataset.hk]; copy(this.hk); el.querySelectorAll('[data-hk]').forEach(x => x.style.borderColor = x === b ? 'var(--ac)' : ''); });
+    const dl = $('#rlDl'); dl.onclick = () => this.blob && ME.download(this.blob, 'migi-dubl.' + this.blobExt);
+    $('#rlCopy').onclick = () => copy(`MIGI · Рилс-тренер\nВероятность залёта: ${R.viral}%\nДосмотр ~${pct(R.avgView)}%, до конца ~${pct(R.compl)}%\n` + Object.values(K).map(k => `${k[1]}: ${pct(k[0])} — ${k[2]}`).join('\n') + '\n\nЧто подкрутить:\n' + R.tips.map((t, i) => `${i + 1}. ${t}`).join('\n') + '\n\nХуки:\n' + hooks.join('\n'));
+    const bd = $('#rlBuild'); if (bd) bd.onclick = async () => {
+      const t0 = R.bestS > 1 ? R.bestS * 1000 : 0, t1 = Math.min(R.dur * 1000, t0 + 60000), out = $('#rlOut');
+      out.innerHTML = '<p class="k" id="rlPr">Собираю вертикальную версию…</p>';
+      try { const r = await ME.renderClip({ t0, t1, mesh: false, labels: false, title: this.hk || hooks[0], titleDur: 3500, onProgress: p => { const e = $('#rlPr'); if (e) e.textContent = `Собираю вертикальную версию… ${pct(p)}%`; } });
+        const url = URL.createObjectURL(r.blob); out.innerHTML = `<div class="outs" style="max-width:260px"><figure><video src="${url}" controls playsinline></video><figcaption><span>Старт с ${fmtT(t0)}, хук на экране 3,5 с</span><button id="rlSv">Скачать</button></figcaption></figure></div>`; $('#rlSv').onclick = () => ME.download(r.blob, 'migi-reel.' + r.ext);
+      } catch (e) { out.innerHTML = `<p class="k">Не получилось: ${esc(e.message || e)}</p>`; }
+    };
+  },
+  panel() { return `<div class="k">Рилс-тренер</div><h2>Залетит или нет</h2><p class="lead">Оценка по алгоритмам TikTok и Reels: хук первых 3 секунд, прогноз удержания, энергия, темп, лицо, звук, луп и вовлечение.</p><div class="card"><div class="k">Сейчас</div><div id="rlBars">${liveEmo()}</div></div><div class="sec" id="rlRes"></div>`; },
+  tick() { const el = $('#rlBars'); if (el && (!this._b || performance.now() - this._b > 300)) { this._b = performance.now(); el.innerHTML = liveEmo(); } }
+},
+
 /* ---------- Уверенность ---------- */
 conf: {
   name: 'Уверенность', srcs: ['front', 'back'], stt: true,
@@ -1285,7 +1415,7 @@ function bodyReport(s) {
 }
 
 /* ================= НАВИГАЦИЯ ================= */
-const ORDER = ['minute', 'conf', 'emo', 'det', 'client', 'live', 'clips', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
+const ORDER = ['minute', 'conf', 'reels', 'emo', 'det', 'client', 'live', 'clips', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
 $('#modes').innerHTML = ORDER.map(k => `<button data-m="${k}">${MODES[k].name}</button>`).join('');
 $('#modes').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.m));
 function go(m, auto) {
@@ -1307,16 +1437,16 @@ ME.hooks.frame = (t, rec) => {
   hud(); Q.tick(t); const M = MODES[MODE]; M.tick && M.tick(t, rec);
   const n = performance.now(); if (n - chAt > 900) { chAt = n; M.charts && M.charts(); }
 };
-ME.hooks.progress = p => { MODES.video.p = p; if (MODE === 'clips') { $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.clips.charts(); } return; } $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.video.charts(); } };
+ME.hooks.progress = p => { MODES.video.p = p; if (MODE === 'reels') { $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; return; } if (MODE === 'clips') { $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.clips.charts(); } return; } $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.video.charts(); } };
 ME.hooks.end = kind => { const M = MODES[MODE]; if (M.end) M.end(kind); else if (kind === 'file' && M.finish) M.finish(); $('#prog').style.width = '0'; };
 
 /* ---------- файлы ---------- */
 const fin = document.createElement('div'); fin.innerHTML = '<input type="file" id="fVid" accept="video/*" class="hide"><input type="file" id="fPic" accept="image/*" class="hide">'; document.body.appendChild(fin);
 $('#fVid').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (!['video', 'clips', 'det', 'client', 'body', 'pair', 'emo'].includes(MODE)) go('video');
+  if (!['video', 'clips', 'reels', 'det', 'client', 'body', 'pair', 'emo'].includes(MODE)) go('video');
   X.FACES = MODES[MODE].faces || 1; if (MODE === 'body') X.BODY = true;
-  if (MODE === 'clips') { MODES.clips.begin(); await ME.startFile(f, true); }
+  if (MODE === 'clips' || MODE === 'reels') { MODES[MODE].begin(); await ME.startFile(f, true); }
   else if (MODE === 'video') { MODES.video.begin(FILE_FRAMES); await ME.startFile(f, FILE_FRAMES); }
   else { await ME.startFile(f, false); MODES[MODE].start && MODES[MODE].start(); }
 };

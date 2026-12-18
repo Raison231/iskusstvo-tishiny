@@ -757,7 +757,7 @@ ME.renderClip = o => new Promise(async (resolve, reject) => {
       const gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(11,11,13,.85)'); gr.addColorStop(1, 'rgba(11,11,13,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, 300);
       g.fillStyle = '#C8FF2E'; g.beginPath(); g.arc(58, 74, 16, 0, 7); g.fill(); g.fillStyle = '#0B0B0D'; g.beginPath(); g.arc(58, 74, 6, 0, 7); g.fill();
       g.fillStyle = '#EDEDE6'; g.font = '700 30px Geist, sans-serif'; g.textBaseline = 'middle'; g.fillText('MIGI · Считывание', 86, 75);
-      if (o.title) { g.font = '800 56px Geist, sans-serif'; wrapT(g, o.title, 40, 160, W - 80, 62); }
+      if (o.title && (!o.titleDur || t - o.t0 < o.titleDur)) { g.font = '800 56px Geist, sans-serif'; wrapT(g, o.title, 40, 160, W - 80, 62); }
       if (o.sub) { g.globalAlpha = .7; g.font = '500 28px Geist, sans-serif'; g.fillText(o.sub, 40, 250); g.globalAlpha = 1; }
       if (o.labels) {
         const chips = [];
