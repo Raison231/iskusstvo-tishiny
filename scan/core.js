@@ -465,7 +465,7 @@ function faceStep(tr, lm, W, H, t, main) {
   const hrDev = main && X.ST.hrv && S.baseHr ? clamp((X.ST.hrv - S.baseHr) / 15, 0, 1) : 0;
   const raw = .26 * sig(E.knitT * 1.2 - 1.2) + .2 * sig(E.press * 1.2 - 1.2) + .14 * av + .12 * sig(Math.abs(moZ) - 1.5) + .14 * brDev + .08 * hrDev + .06 * (E.e.fear + E.e.anger);
   tr.stress = tr.stress * .94 + raw * .06;
-  tr.series.push([t, E.e.joy, E.e.surprise, mo, E.smile]); if (tr.series.length > 900) tr.series.shift();
+  tr.series.push([t, E.e.joy, E.e.surprise, mo, E.smile, z.mouthOpen, dx, Math.max(E.e.joy, E.e.surprise, E.e.fear, E.e.anger, E.e.sad, E.e.disgust, E.e.contempt)]); if (tr.series.length > 2400) tr.series.shift();
   tr.last = { F, E, lm, W, H, z, av, dx, dy, zone: zy * 3 + zx, moZ, mo };
   return tr.last;
 }
@@ -484,7 +484,7 @@ function process(faces, pose, t) {
     ST.silence = ST.voice ? 0 : (ST.vOff ? t - ST.vOff : (ST.silence || 0));
   }
   const W = vid.videoWidth || pic.naturalWidth, H = vid.videoHeight || pic.naturalHeight;
-  let fs = (faces || []).slice(0, X.FACES);
+  let fs = (faces || []).filter(f => f && f.length > 400 && f[1] && f[454]).slice(0, X.FACES);
   if (fs.length === 2) fs.sort((p, q) => p[1].x - q[1].x);
   if (X.FACES === 1 && fs.length) {
     const L = faceStep(S.tr[0], fs[0], W, H, t, true);

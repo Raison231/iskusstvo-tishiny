@@ -988,37 +988,111 @@ video: {
   end() { this.analyze(); }
 },
 
-/* ---------- 7. Пара ---------- */
+/* ---------- 7. Двое в кадре ---------- */
 pair: {
-  name: 'Пара', srcs: ['front', 'back', 'file'], faces: 2,
-  idle() { idleGuide('Резонанс пары', 'Два человека в кадре. Система считает, насколько синхронно вы улыбаетесь, удивляетесь и двигаетесь, кто ведёт, а кто подстраивается. Подходит для пар, партнёров и переговоров.'); },
+  name: 'Двое в кадре', srcs: ['front', 'back', 'file'], faces: 2,
+  SUB: {
+    talk: ['Разговор', 'Резонанс, кто ведёт, кто сколько говорит, перебивания, внимание друг к другу.'],
+    compat: ['Совместимость', 'Ведущий задаёт 8 вопросов паре. Совпали реакции или разошлись — и итоговый процент.'],
+    empathy: ['Эмпатия', 'Каждый по 30 секунд рассказывает историю. Кто лучше чувствует другого, пока слушает?'],
+    duel: ['Дуэль покерфейс', '40 секунд провокаций. Кто первым выдаст эмоцию — проиграл.']
+  },
+  Q8: ['Кто из вас чаще уступает в споре?', 'Представьте: месяц отпуска только вдвоём.', 'Кто первым идёт мириться?', 'Деньги: копить или тратить?', 'Кто из вас ревнивее?', 'Вспомните первое впечатление друг о друге.', 'Общий бизнес — да или нет?', 'Кто в вашей паре главный?'],
+  PROV: ['Вспомните самый неловкий момент вместе', 'Представьте, что вы выиграли миллион', 'Кто-то из вас храпит', 'Скажите друг другу комплимент', 'Посмотрите друг другу в глаза', 'Представьте лимон во рту', 'Вспомните бывших', 'Кто из вас лучше целуется?'],
+  idle() { idleGuide('Двое в кадре', 'Четыре режима для двоих: разговор с резонансом и долей речи, совместимость по вопросам, тест на эмпатию и дуэль покерфейс. Для пар, партнёров, переговоров и эфиров.'); },
   intro() {
-    sheet({ title: 'Резонанс пары', sub: 'Когда людям хорошо вместе, они бессознательно зеркалят мимику и движения друг друга. Это и считаем.',
-      roles: [{ k: 'self', t: 'Мы оба в кадре', d: 'Фронтальная камера, сядьте рядом' }, { k: 'other', t: 'Снимаю двоих', d: 'Основная камера на пару' }],
-      need: ['оба лица в кадре', 'свет спереди', '1–3 минуты'],
-      steps: ['Сесть рядом — проверю, что вижу два лица', '30 секунд разговора — норма каждого', 'Живой резонанс: кто ведёт, кто зеркалит', 'Итог пары'],
-      go: async r => { X.FACES = 2; X.BODY = false; if (await camFor(r)) this.start(); } });
+    sheet({ title: 'Двое в кадре', tag: 'Режим для двоих', sub: 'Сядьте рядом, оба лица в кадре примерно одного размера. Система подпишет вас как A и B прямо на видео.',
+      roles: Object.entries(this.SUB).map(([k, v]) => ({ k, t: v[0], d: v[1] })),
+      extra: `<div class="k" style="margin-top:8px">Камера</div><select id="prC" style="width:100%;margin:6px 0"><option value="self">Фронтальная — мы оба смотрим в экран</option><option value="other">Основная — снимаю пару со стороны</option></select>`,
+      need: ['оба лица в кадре', 'свет спереди', '1–3 минуты'], cta: 'Начать',
+      go: async r => { this.sub = r; const cam = $('#prC').value; X.FACES = 2; X.BODY = false; if (await camFor(cam)) this.start(); } });
   },
+  reset() { this.st = { tA: 0, tB: 0, both: 0, n: 0, lookA: 0, lookB: 0, intr: [], mir: 0, talkA: false, talkB: false, hist: [], lastA: 0, lastB: 0, pa: false, pb: false }; this.res = null; const r = $('#prRes'); if (r) r.innerHTML = ''; },
+  two() { return { k: 'two', title: 'Сядьте рядом', text: 'Оба лица в кадре, примерно одного размера. На видео появятся метки A и B.', say: 'Сядьте рядом, чтобы оба лица были в кадре.', auto: () => S().tr[0].last && S().tr[1].last, hold: 1200, okText: 'Вижу двоих', live: () => (S().tr[0].last ? 1 : 0) + (S().tr[1].last ? 1 : 0) + ' из 2 лиц' }; },
   start() {
-    this.mir = 0; this.hist = []; this.lastA = 0; this.lastB = 0;
-    Q.run([{ k: 'two', title: 'Сядьте рядом', text: 'Оба лица в кадре, примерно одного размера.', say: 'Сядьте рядом, чтобы оба лица были в кадре.', auto: () => S().tr[0].last && S().tr[1].last, hold: 1000, okText: 'Вижу двоих', live: () => (S().tr[0].last ? 1 : 0) + (S().tr[1].last ? 1 : 0) + ' из 2 лиц' },
-      { k: 'talk', title: 'Поговорите 30 секунд', text: 'О чём угодно: как прошёл день, планы на выходные. Смотрите друг на друга.', say: 'Поговорите тридцать секунд о чём угодно.', dur: 30000, okText: 'Норма снята' },
-      { k: 'free', title: 'Резонанс в реальном времени', text: 'Шутите, спорьте, вспоминайте. В панели режима — синхронность и кто ведёт.', btns: [['Итог пары', 'pri', () => Q.next()]] },
-      { k: 'fin', title: 'Итог пары', enter: () => this.finish(), btns: [['Заново', 'pri', () => this.intro()]] }]);
+    this.reset(); const self = this, sub = this.sub || 'talk';
+    if (sub === 'talk') Q.run([this.two(), { k: 'norm', title: 'Поговорите 20 секунд', text: 'О чём угодно: как прошёл день. Это норма каждого.', say: 'Поговорите двадцать секунд о чём угодно.', dur: 20000, okText: 'Норма снята' },
+      { k: 'live', title: 'Разговор идёт', text: 'Обсуждайте что хотите: спорьте, шутите, договаривайтесь. В панели режима — резонанс, кто ведёт и кто сколько говорит.', btns: [['Итог разговора', 'pri', () => Q.next()]] },
+      { k: 'fin', title: 'Итог разговора', enter: () => this.finTalk(), btns: [['Другой режим', 'pri', () => this.intro()]] }]);
+    if (sub === 'compat') {
+      const qs = this.Q8.map((q, i) => ({ k: 'cq', title: `Вопрос ${i + 1} из 8`, tag: 'совместимость', ui: () => `<div class="qbig">${esc(q)}</div>`, text: 'Просто реагируйте и отвечайте вслух — как есть.', say: q, dur: 9000, okText: 'Записал',
+        enter() { this.t0 = now(); big(`<div class="l">Вопрос ${i + 1} из 8</div><div class="v" style="font-size:clamp(18px,4vw,30px);line-height:1.15">${esc(q)}</div>`, true); },
+        done(t) { self.cqs = self.cqs || []; self.cqs.push(self.window(this.t0 + 1500, t, q)); } }));
+      this.cqs = [];
+      Q.run([this.two(), step.still(4, 'Замрите на 4 секунды', 'Оба смотрите в камеру, лица спокойные.'), ...qs, { k: 'fin', title: 'Ваша совместимость', enter: () => { big(''); this.finCompat(); }, btns: [['Другой режим', 'pri', () => this.intro()]] }]);
+    }
+    if (sub === 'empathy') {
+      const part = (who, other) => ({ k: 'em' + who, title: `${who} рассказывает, ${other} слушает`, tag: '30 секунд', text: `${who}: расскажи историю, которая тебя тронула или разозлила. ${other}: просто слушай и смотри на ${who}.`, say: `${who} рассказывает, ${other} слушает. Поехали.`, dur: 30000, okText: 'Время', enter() { this.t0 = now(); big(`<div class="l">Говорит</div><div class="v">${who}</div><div class="l">${other} слушает</div>`, true); }, done(t) { self.emp = self.emp || {}; self.emp[who] = [this.t0, t]; } });
+      this.emp = {};
+      Q.run([this.two(), step.still(4, 'Замрите на 4 секунды', 'Оба смотрите в камеру.'), part('A', 'B'), part('B', 'A'), { k: 'fin', title: 'Кто лучше чувствует', enter: () => { big(''); this.finEmp(); }, btns: [['Другой режим', 'pri', () => this.intro()]] }]);
+    }
+    if (sub === 'duel') {
+      let leak = [0, 0], n = 0, m0 = [0, 0];
+      Q.run([this.two(), step.still(4, 'Каменные лица', 'Оба максимально нейтральны. Через 4 секунды начнутся провокации.'),
+        { k: 'duel', title: 'Дуэль!', tag: '40 секунд', dur: 40000, say: 'Дуэль началась. Держите лица.', enter: () => { m0 = [S().tr[0].micro.length, S().tr[1].micro.length]; self.t0 = now(); },
+          live: t => { const i = Math.floor((t - self.t0) / 5000) % self.PROV.length; if (i !== self.pi) { self.pi = i; big(`<div class="v" style="font-size:clamp(18px,4vw,30px);line-height:1.15">${esc(self.PROV[i])}</div>`); ME.say(self.PROV[i]); } const s = S(); [0, 1].forEach(k => { const L = s.tr[k].last; if (L && Math.max(...EMO.slice(0, 7).map(([e]) => L.E.e[e])) > .45) leak[k]++; }); n++; return `прорывы: A ${pct(leak[0] / Math.max(1, n))}% · B ${pct(leak[1] / Math.max(1, n))}%`; },
+          done: () => { const s = S(), sc = [0, 1].map(k => Math.round(clamp(100 - leak[k] / Math.max(1, n) * 160 - (s.tr[k].micro.length - m0[k]) * 5, 0, 100))); self.duelRes = sc; const w = sc[0] === sc[1] ? 'Ничья' : sc[0] > sc[1] ? 'Победил A' : 'Победил B'; big(`<div class="l">${w}</div><div class="v">${sc[0]} : ${sc[1]}</div>`, true); ME.say(w); } },
+        { k: 'fin', title: 'Итог дуэли', enter: () => this.finDuel(), btns: [['Реванш', 'pri', () => this.start()], ['Другой режим', '', () => this.intro()]] }]);
+    }
   },
-  panel() { return `<div class="k">Пара</div><h2>Резонанс</h2><p class="lead">Синхронность мимики и движений двух людей.</p><div class="gauges" id="pG"></div><div class="sec"><h3>Улыбки A и B</h3><canvas class="ch" id="pTL"></canvas></div><div class="sec" id="pRes"></div>`; },
   tick(t) {
-    const s = S(); if (!s) return; const a = s.tr[0].last, b = s.tr[1].last;
-    if (a && b) { const ja = a.E.e.joy > .5, jb = b.E.e.joy > .5; if (ja && !this.pa) this.lastA = t; if (jb && !this.pb) this.lastB = t; if ((ja && !this.pa && t - this.lastB < 1500) || (jb && !this.pb && t - this.lastA < 1500)) this.mir++; this.pa = ja; this.pb = jb; }
-    if (!this._h || t - this._h > 300) { this._h = t; const sy = ME.sync(); this.hist.push([t, sy, a ? a.E.e.joy : null, b ? b.E.e.joy : null]); const g = $('#pG'); if (g) { const lag = ME.leader(); g.innerHTML = C.gauge(sy, 'Резонанс') + C.gauge(clamp(this.mir / 8, 0, 1), 'Зеркальные улыбки', this.mir + ' раз', cssv('--fg')) + `<div class="gauge"><div class="k">Кто ведёт</div><b style="margin:18px 0 6px;font-size:26px">${lag > 2 ? 'A' : lag < -2 ? 'B' : '—'}</b><small>${lag > 2 ? 'B подстраивается под A' : lag < -2 ? 'A подстраивается под B' : 'на равных'}</small></div>`; } }
+    const s = S(), st = this.st; if (!s || !st) return; const a = s.tr[0].last, b = s.tr[1].last;
+    if (a && b) {
+      const ja = a.E.e.joy > .5, jb = b.E.e.joy > .5; if (ja && !st.pa) st.lastA = t; if (jb && !st.pb) st.lastB = t; if ((ja && !st.pa && t - st.lastB < 1500) || (jb && !st.pb && t - st.lastA < 1500)) st.mir++; st.pa = ja; st.pb = jb;
+      const talk = tr => { const se = tr.series.slice(-14).map(x => x[5]); return se.length > 8 && sd(se) > .55; };
+      const ta = talk(s.tr[0]), tb = talk(s.tr[1]);
+      if (ta && !st.talkA && st.talkB) st.intr.push({ t, who: 'A' }); if (tb && !st.talkB && st.talkA) st.intr.push({ t, who: 'B' });
+      st.talkA = ta; st.talkB = tb; st.n++; if (ta) st.tA++; if (tb) st.tB++; if (ta && tb) st.both++;
+      if (a.dx > .18) st.lookA++; if (b.dx < -.18) st.lookB++;
+    }
+    if (!this._h || t - this._h > 300) {
+      this._h = t; const sy = ME.sync(); st.hist.push([t, sy, a ? a.E.e.joy : null, b ? b.E.e.joy : null]);
+      const g = $('#pG'); if (g) { const lag = ME.leader(), tot = Math.max(1, st.tA + st.tB); g.innerHTML = C.gauge(sy, 'Резонанс') + C.gauge(st.tA / tot, 'Доля речи A', 'B — ' + pct(st.tB / tot) + '%', cssv('--fg')) + C.gauge(clamp(st.mir / 8, 0, 1), 'Зеркальные улыбки', st.mir + ' раз', '#F5C451') + `<div class="gauge"><div class="k">Ведёт</div><b style="margin:18px 0 6px;font-size:28px">${lag > 2 ? 'A' : lag < -2 ? 'B' : '='}</b><small>${lag > 2 ? 'B подстраивается под A' : lag < -2 ? 'A подстраивается под B' : 'на равных'}</small></div>`; }
+    }
   },
-  charts() { const h = this.hist; if (!h || !h.length) return; const t1 = h[h.length - 1][0], t0 = Math.max(0, t1 - 60000); C.lines($('#pTL'), [{ pts: h.filter(x => x[2] != null).map(x => [x[0], x[2]]), col: '#C8FF2E', w: 2.4, label: 'A' }, { pts: h.filter(x => x[3] != null).map(x => [x[0], x[3]]), col: cssv('--fg'), label: 'B' }, { pts: h.map(x => [x[0], x[1]]), col: '#F5C451', w: 1.5, label: 'резонанс' }], { t0, t1: Math.max(t1, t0 + 10000) }); },
-  finish() {
-    const h = this.hist || [], el = $('#pRes'); if (!el || !h.length) return; const avg = mean(h.slice(-200).map(x => x[1])), lag = ME.leader();
-    const word = avg > .6 ? 'Сильный резонанс: вы на одной волне.' : avg > .35 ? 'Хороший контакт, местами каждый в своём ритме.' : 'Пока каждый в своём ритме. Это не плохо — просто вы разные.';
-    el.innerHTML = `<div class="card"><div class="k">Итог</div><h2 style="font-size:48px;margin:6px 0" class="num">${pct(avg)}%</h2><p style="margin:0">${word}</p><p class="k" style="margin:8px 0 0">Зеркальных улыбок: ${this.mir}. ${lag > 2 ? 'Ведёт A.' : lag < -2 ? 'Ведёт B.' : 'Ведёте на равных.'}</p></div>`;
-    saveHist({ kind: 'Пара', title: 'Резонанс ' + pct(avg) + '%', sum: 'зеркальных улыбок ' + this.mir });
-  }
+  window(a, b, q) {
+    const s = S(), A = s.tr[0].series.filter(x => x[0] >= a && x[0] <= b), B = s.tr[1].series.filter(x => x[0] >= a && x[0] <= b);
+    const n = Math.min(A.length, B.length), A2 = A.slice(-n), B2 = B.slice(-n);
+    const cs = n > 8 ? Math.max(0, ME.corr(A2.map(x => x[4]), B2.map(x => x[4]))) : 0, ce = n > 8 ? Math.max(0, ME.corr(A2.map(x => x[7]), B2.map(x => x[7]))) : 0;
+    const both = n ? A2.filter((x, i) => x[1] > .45 && B2[i][1] > .45).length / n : 0, look = n ? A2.filter((x, i) => x[6] > .18 && B2[i][6] < -.18).length / n : 0;
+    const ea = mean(A2.map(x => x[7])), eb = mean(B2.map(x => x[7]));
+    const v = clamp(cs * .35 + ce * .25 + both * 1.2 + look * .8 + (1 - Math.min(1, Math.abs(ea - eb) * 3)) * .2, 0, 1);
+    return { q, v, both, look, ea, eb };
+  },
+  finTalk() {
+    const st = this.st, el = $('#prRes'); if (!el) return; const tot = Math.max(1, st.tA + st.tB), avg = mean(st.hist.slice(-400).map(x => x[1])), lag = ME.leader();
+    const la = st.lookA / Math.max(1, st.n), lb = st.lookB / Math.max(1, st.n), ia = st.intr.filter(x => x.who === 'A').length, ib = st.intr.filter(x => x.who === 'B').length;
+    const notes = [];
+    notes.push(avg > .6 ? 'Сильный резонанс: вы реагируете синхронно, разговор течёт.' : avg > .35 ? 'Хороший контакт, но местами каждый в своём ритме.' : 'Пока каждый в своём ритме — нет общей волны.');
+    if (Math.abs(st.tA - st.tB) / tot > .3) notes.push(`${st.tA > st.tB ? 'A' : 'B'} говорит заметно больше (${pct(Math.max(st.tA, st.tB) / tot)}%). Для баланса второму стоит задавать больше вопросов.`);
+    if (ia + ib >= 3) notes.push(`Перебиваний: A — ${ia}, B — ${ib}. ${ia > ib ? 'A' : 'B'} чаще входит в чужую речь.`);
+    if (Math.abs(la - lb) > .15) notes.push(`${la > lb ? 'A' : 'B'} чаще смотрит на собеседника — внимательнее слушает.`);
+    if (lag > 2 || lag < -2) notes.push(`Эмоциональный лидер — ${lag > 2 ? 'A' : 'B'}: второй подхватывает его улыбки с задержкой.`);
+    el.innerHTML = `<div class="card" style="background:var(--fg);color:var(--bg)"><div class="k" style="color:inherit;opacity:.6">Резонанс разговора</div><div style="font:800 clamp(56px,10vw,88px)/1 var(--num);letter-spacing:-.06em;margin:6px 0">${pct(avg)}%</div><ul style="margin:0;padding-left:18px">${notes.map(n => `<li style="margin:4px 0">${esc(n)}</li>`).join('')}</ul></div>
+    <div class="sec card">${C.bars([['Говорит A', st.tA / tot, 'var(--ac)'], ['Говорит B', st.tB / tot, cssv('--fg')], ['Смотрит на B', la * 2, 'var(--ac)', pct(la)], ['Смотрит на A', lb * 2, cssv('--fg'), pct(lb)], ['Перебивает A', ia / 10, 'var(--bad)', ia], ['Перебивает B', ib / 10, 'var(--bad)', ib], ['Зеркальные улыбки', st.mir / 10, '#F5C451', st.mir]])}</div>`;
+    saveHist({ kind: 'Двое · разговор', title: 'Резонанс ' + pct(avg) + '%', sum: `речь A ${pct(st.tA / tot)}% / B ${pct(st.tB / tot)}%` });
+  },
+  finCompat() {
+    const el = $('#prRes'); if (!el || !this.cqs.length) return; const tot = mean(this.cqs.map(x => x.v)), P = pct(clamp(tot * 1.25, 0, 1));
+    const word = P >= 75 ? 'Вы на одной волне' : P >= 55 ? 'Хорошая совместимость' : P >= 35 ? 'Разные, но интересные друг другу' : 'Противоположности';
+    const best = this.cqs.slice().sort((a, b) => b.v - a.v)[0], worst = this.cqs.slice().sort((a, b) => a.v - b.v)[0];
+    el.innerHTML = `<div class="card" style="background:var(--ac);color:var(--onac);border-color:var(--ac)"><div class="k" style="color:inherit;opacity:.7">Совместимость по реакциям</div><div style="font:800 clamp(64px,12vw,104px)/1 var(--num);letter-spacing:-.06em;margin:6px 0">${P}%</div><b style="font-size:20px">${word}</b><p style="margin:8px 0 0">Сильнее всего совпали на «${esc(best.q)}». Разошлись на «${esc(worst.q)}».</p></div>
+    <div class="sec card"><div class="k">По вопросам</div>${C.bars(this.cqs.map(x => [x.q.length > 30 ? x.q.slice(0, 29) + '…' : x.q, clamp(x.v * 1.25, 0, 1), x.v > .5 ? 'var(--ac)' : x.v > .3 ? '#F5C451' : 'var(--bad)', x.v > .5 ? 'совпали' : x.v > .3 ? 'частично' : 'разошлись']))}</div>
+    <p class="k">Считаются синхронность улыбок и эмоций, общие улыбки и взгляды друг на друга во время каждого вопроса.</p>`;
+    ME.say(`Ваша совместимость ${P} процентов. ${word}.`);
+    saveHist({ kind: 'Двое · совместимость', title: P + '%', sum: word });
+  },
+  finEmp() {
+    const el = $('#prRes'), s = S(); if (!el || !this.emp.A || !this.emp.B) return;
+    const score = (spk, lst, [a, b]) => { const S1 = s.tr[spk].series.filter(x => x[0] >= a && x[0] <= b), S2 = s.tr[lst].series.filter(x => x[0] >= a && x[0] <= b); const n = Math.min(S1.length, S2.length); if (n < 20) return 0; const x = S1.slice(-n).map(v => v[7]), y = S2.slice(-n).map(v => v[7]); let best = 0; for (let l = 0; l <= 12; l++) best = Math.max(best, ME.corr(x.slice(0, n - l), y.slice(l))); const nods = s.tr[lst].heads.filter(h => h.k === 'nod' && h.t >= a && h.t <= b).length, look = S2.filter(v => lst === 0 ? v[6] > .18 : v[6] < -.18).length / S2.length; return clamp(Math.max(0, best) * .55 + Math.min(1, nods / 4) * .2 + look * .4, 0, 1); };
+    const eB = score(0, 1, this.emp.A), eA = score(1, 0, this.emp.B), w = Math.abs(eA - eB) < .05 ? 'Оба чувствуете друг друга одинаково' : eA > eB ? 'A — более эмпатичный слушатель' : 'B — более эмпатичный слушатель';
+    el.innerHTML = `<div class="two"><div class="card"><div class="k">Эмпатия A</div><div style="font:800 64px/1 var(--num)">${pct(eA)}</div><p class="k">пока слушал B</p></div><div class="card"><div class="k">Эмпатия B</div><div style="font:800 64px/1 var(--num)">${pct(eB)}</div><p class="k">пока слушал A</p></div></div><div class="tip">${esc(w)}<small>Считается, насколько эмоции слушателя повторяли эмоции рассказчика, кивки и взгляд на рассказчика.</small></div>`;
+    ME.say(w); saveHist({ kind: 'Двое · эмпатия', title: w, sum: `A ${pct(eA)} · B ${pct(eB)}` });
+  },
+  finDuel() { const el = $('#prRes'), sc = this.duelRes; if (!el || !sc) return; el.innerHTML = `<div class="card" style="text-align:center"><div class="k">Дуэль покерфейс</div><div style="font:800 clamp(56px,12vw,96px)/1 var(--num);margin:8px 0">${sc[0]} : ${sc[1]}</div><b>${sc[0] === sc[1] ? 'Ничья' : sc[0] > sc[1] ? 'Каменное лицо — у A' : 'Каменное лицо — у B'}</b></div>`; saveHist({ kind: 'Двое · дуэль', title: sc.join(' : '), sum: '' }); },
+  panel() { return `<div class="k">Двое в кадре</div><h2>Резонанс двоих</h2><p class="lead">Синхронность мимики, кто ведёт, кто сколько говорит и кто кого слушает.</p><div class="gauges" id="pG"></div><div class="sec"><h3>Улыбки A и B</h3><canvas class="ch" id="pTL"></canvas></div><div class="sec" id="prRes"></div>`; },
+  charts() { const h = this.st && this.st.hist; if (!h || !h.length) return; const t1 = h[h.length - 1][0], t0 = Math.max(0, t1 - 60000); C.lines($('#pTL'), [{ pts: h.filter(x => x[2] != null).map(x => [x[0], x[2]]), col: '#C8FF2E', w: 2.4, label: 'A' }, { pts: h.filter(x => x[3] != null).map(x => [x[0], x[3]]), col: cssv('--fg'), label: 'B' }, { pts: h.map(x => [x[0], x[1]]), col: '#F5C451', w: 1.5, label: 'резонанс' }], { t0, t1: Math.max(t1, t0 + 10000), dots: (this.st.intr || []).map(x => ({ t: x.t, col: '#FF5C5C' })) }); },
+  finish() { if (this.sub === 'talk') this.finTalk(); }
 },
 
 /* ---------- 8. Портрет ---------- */
