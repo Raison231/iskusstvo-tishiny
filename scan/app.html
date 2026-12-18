@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIGI · Считывание 2.0</title>
+<meta name="claude:search" content="Приложение-считыватель по камере и видео: детектор вероятности неправды, эмоции, взгляд, пульс по лицу, язык тела, резонанс пары, режим переговоров с клиентом и шоу для прямых эфиров. Каждый режим ведёт пошаговым квестом с голосовым ведущим. Двухцветный минималистичный интерфейс.">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0B0D;--fg:#EDEDE6;--mu:rgba(237,237,230,.56);--ln:rgba(237,237,230,.12);--cd:rgba(237,237,230,.045);--ac:#C8FF2E;--acT:#C8FF2E;--onac:#0B0B0D;--bad:#FF5C5C;--ui:"Geist",system-ui,-apple-system,sans-serif;--num:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#EDEDE6;--fg:#0B0B0D;--mu:rgba(11,11,13,.56);--ln:rgba(11,11,13,.13);--cd:rgba(11,11,13,.045);--acT:#3F5E00;--bad:#C42B2B}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ln);background:var(--cd);font-weight:600;transition:transform .12s,background .2s,border-color .2s}
+button:hover{border-color:var(--fg)}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+button.inv{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{min-height:44px;border-radius:14px;border:1px solid var(--ln);background:var(--cd);padding:0 14px;font-size:16px}
+textarea{padding:10px 14px;min-height:80px;width:100%}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mu{color:var(--mu)}.hide{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:22px;padding:16px}
+.k{font-size:13px;color:var(--mu);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.top .in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;flex:none}
+.brand b{font-weight:800;letter-spacing:-.04em;font-size:18px}.brand i{font-style:normal;color:var(--mu);font-weight:500}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--ac);display:grid;place-items:center}.dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--onac)}
+.modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+.modes::-webkit-scrollbar{display:none}
+.modes button{flex:none;min-height:38px;font-size:14px;padding:0 14px}
+.modes button.on{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:none}
+.tb{display:flex;gap:6px;flex:none}.tb button{width:40px;min-height:40px;padding:0;font-size:15px}
+@media(max-width:760px){.top .in{flex-wrap:wrap}.modes{order:3;flex-basis:100%}.brand i{display:none}}
+</style>
+<header class="top"><div class="in">
+ <a class="brand" href="./" aria-label="На главную"><span class="dot"></span><b>MIGI</b><i>Считывание 2.0</i></a>
+ <nav class="modes" id="modes" aria-label="Режимы"></nav>
+ <div class="tb"><button id="ttsB" title="Голос ведущего" aria-label="Голос ведущего">🔊</button><button id="thB" title="Тема" aria-label="Тема">◐</button></div>
+</div></header>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.leftcol{position:sticky;top:76px}@media(max-width:980px){.leftcol{position:static}}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:#050506;aspect-ratio:4/3;border:1px solid var(--ln)}
+.stage.tall{aspect-ratio:3/4;max-height:78vh;margin:0 auto}.stage.tall video,.stage.tall canvas{object-fit:cover}
+.stage video,.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video.mir{transform:scaleX(-1)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#EDEDE6}
+.empty svg{width:min(52%,240px)}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(11,11,13,.74);color:#EDEDE6;backdrop-filter:blur(8px);border:1px solid rgba(237,237,230,.14)}
+.chip b{color:#C8FF2E;font-family:var(--num);font-weight:700}
+.big{position:absolute;inset:auto 12px 12px 12px;pointer-events:none;display:flex;justify-content:center}
+.bigbox{background:rgba(11,11,13,.86);color:#EDEDE6;border:1px solid rgba(237,237,230,.18);border-radius:22px;padding:12px 18px;text-align:center;backdrop-filter:blur(10px);max-width:100%}
+.bigbox .l{font-size:12px;opacity:.7}.bigbox .v{font:800 clamp(28px,6vw,56px)/1 var(--num);letter-spacing:-.04em}
+.bigbox.boom{animation:boom .5s cubic-bezier(.2,1.6,.4,1)}@keyframes boom{from{transform:scale(.6);opacity:0}}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px}.prog i{display:block;height:100%;width:0;background:#C8FF2E;transition:width .2s}
+.srcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.srcs button{font-size:14px;min-height:40px;padding:0 14px}
+.layers{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.layers label{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--ln);cursor:pointer}
+.layers input{min-height:0;width:15px;height:15px;accent-color:#C8FF2E}
+#note{font-size:13px;color:var(--mu);margin:8px 2px 0}
+</style>
+<main class="wrap"><div class="grid">
+<section class="leftcol">
+ <div class="stage" id="stage">
+  <video id="vid" playsinline muted></video><img id="pic" class="hide" alt=""><canvas id="ov"></canvas>
+  <div class="empty" id="empty"><div><svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="70" rx="92" ry="56" fill="none" stroke="#EDEDE6" stroke-opacity=".5" stroke-width="2"/><circle cx="100" cy="70" r="30" fill="none" stroke="#C8FF2E" stroke-width="3"/><circle cx="100" cy="70" r="12" fill="#C8FF2E"/><path d="M8 70h50M142 70h50" stroke="#EDEDE6" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/></svg><p style="margin:12px 0 2px;font-weight:600">Выбери режим и нажми «Начать»</p><p style="margin:0;font-size:14px;opacity:.65">Всё считается на устройстве. Видео никуда не уходит.</p></div></div>
+  <div class="hud" id="hud"></div><div class="big" id="big"></div><div class="prog"><i id="prog"></i></div>
+ </div>
+ <style>
+ .guide{margin-top:12px;border-radius:24px;border:1px solid var(--ln);background:var(--cd);padding:16px;position:relative;overflow:hidden}
+ .guide .steps{display:flex;gap:4px;margin-bottom:12px}.guide .steps i{flex:1;height:4px;border-radius:4px;background:var(--ln)}.guide .steps i.d{background:var(--fg)}.guide .steps i.c{background:var(--ac)}
+ .guide .sn{font-size:13px;color:var(--mu);font-weight:500}
+ .guide h3{font-size:clamp(20px,3vw,26px);margin:4px 0 6px}
+ .guide p{margin:0 0 10px;max-width:62ch}
+ .guide .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.guide .acts button{min-height:50px;font-size:16px}
+ .guide .bar{height:6px;border-radius:6px;background:var(--ln);overflow:hidden;margin:8px 0 4px}.guide .bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s linear}
+ .guide .ok{display:inline-flex;align-items:center;gap:6px;color:var(--acT);font-weight:600}
+ .guide .qbig{font-size:clamp(20px,3.4vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:4px 0 10px}
+ .live{font-size:14px;color:var(--mu);min-height:1.4em}
+ .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:8px 0}
+ .role{text-align:left;border-radius:18px;padding:14px;min-height:0;display:block;font-weight:500}
+ .role b{display:block;font-size:16px;margin-bottom:4px}.role span{font-size:14px;color:var(--mu)}
+ .role.on{background:var(--fg);color:var(--bg)}.role.on span{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+ </style>
+ <div class="guide" id="guide"></div>
+ <div class="srcs" id="srcs"></div>
+ <div class="layers" id="layers"></div>
+ <p id="note"></p>
+</section>
+<section id="panel"></section>
+</div></main>
+
+<style>
+#panel h2{font-size:clamp(26px,3.6vw,40px);margin:4px 0 8px}
+#panel .lead{color:var(--mu);margin:0 0 16px;max-width:62ch}
+.sec{margin-top:18px}.sec>h3{font-size:18px;margin-bottom:8px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.m{padding:12px 14px;border-radius:18px;background:var(--cd);border:1px solid var(--ln)}
+.m small{display:block;color:var(--mu);font-size:12px}.m b{font:700 24px/1.15 var(--num);letter-spacing:-.03em}.m em{display:block;font-style:normal;font-size:12px;color:var(--mu)}
+.bars .b{display:grid;grid-template-columns:7.8em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bars .t{height:10px;border-radius:9px;background:var(--ln);overflow:hidden;position:relative}.bars .t i{position:absolute;top:0;bottom:0;left:0;border-radius:9px;background:var(--c,var(--fg));transition:width .25s}
+.bars .b span:last-child{text-align:right;font-family:var(--num)}
+.bars.div .t i{left:50%}.bars.div .t::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mu)}
+canvas.ch{width:100%;height:170px;display:block;border-radius:18px;background:var(--cd);border:1px solid var(--ln)}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.gauge{padding:10px 12px 12px;border-radius:18px;background:var(--cd);border:1px solid var(--ln);text-align:center}
+.gauge svg{width:100%;max-width:170px;display:block;margin:0 auto}.gauge b{display:block;font:700 22px var(--num);margin-top:-18px}.gauge small{color:var(--mu);font-size:13px}
+.tip{margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--fg);color:var(--bg);font-weight:600}
+.tip small{display:block;font-weight:500;opacity:.65;font-size:12px}
+.qs{display:grid;gap:8px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--ln)}
+.q .p{font:800 26px/1 var(--num);text-align:right;letter-spacing:-.04em}.q .f{grid-column:1/-1;font-size:13px;color:var(--mu)}
+.q .lbl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.q .lbl button{min-height:34px;font-size:13px;padding:0 12px}
+.q img{grid-column:1/-1;width:100%;border-radius:12px}
+.pbar{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--ac),#F5C451 55%,var(--bad));position:relative;margin:6px 0}.pbar i{position:absolute;top:-4px;width:3px;height:16px;background:var(--fg);border-radius:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.trait{padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--ln)}.trait h3{font-size:17px;margin:2px 0 6px}.trait p{margin:4px 0;font-size:15px}.trait .s{font-size:13px;color:var(--mu)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.thumbs figure{margin:0;border-radius:14px;overflow:hidden;background:var(--cd);border:1px solid var(--ln)}.thumbs img{width:100%;display:block}.thumbs figcaption{font-size:12px;padding:6px 8px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.topics button{border-radius:14px;min-height:48px;font-size:14px}
+.heat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:200px}.heat i{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font:600 11px var(--num);font-style:normal}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}.scroll{overflow-x:auto}
+ul.src a{color:inherit}
+</style>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;background:rgba(5,5,6,.6);backdrop-filter:blur(6px)}
+@media(min-width:760px){.sheet{place-items:center}}
+.sheet .in{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:28px 28px 0 0;padding:22px 20px 24px}
+@media(min-width:760px){.sheet .in{border-radius:28px}}
+.sheet h2{font-size:clamp(26px,5vw,36px);margin:6px 0 8px}
+.sheet ol{padding-left:20px;margin:8px 0}.sheet li{margin:6px 0}
+.sheet .need{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.sheet .need span{font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--ln)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;font-weight:600}
+.toast.on{opacity:1}
+.load{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(5,5,6,.8);backdrop-filter:blur(4px);color:#EDEDE6}
+.load>div{width:min(340px,86vw);text-align:center}
+.load .t{height:6px;border-radius:9px;background:rgba(237,237,230,.15);overflow:hidden;margin-top:10px}.load .t i{display:block;height:100%;width:0;background:#C8FF2E}
+footer{max-width:1320px;margin:30px auto 40px;padding:0 16px;font-size:13px;color:var(--mu)}
+</style>
+<footer>MIGI · Считывание 2.0 — часть «Кода резонанса». Вероятность неправды считает авторский алгоритм по отклонению от нормы конкретного человека: это оценка, а не доказательство. Обработка идёт только на устройстве.</footer>
+<div class="toast" id="toast"></div>
+<div class="load hide" id="load"><div><b id="loadT">Загружаю модель…</b><div class="t"><i id="loadP"></i></div><p style="font-size:13px;opacity:.7">Один раз, дальше из кеша браузера</p></div></div>
+<div id="sheetBox"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

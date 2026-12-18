@@ -1,0 +1,866 @@
+/* MIGI · Считывание 2.0 — интерфейс, квесты, режимы, графики */
+(() => {
+'use strict';
+const { $, esc, LS, clamp, mean, median, sd, pct, fmtT, EMO, NEG, FACT, X } = ME;
+let toastT;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
+const note = m => { $('#note').textContent = m || ''; };
+ME.hooks.toast = toast; ME.hooks.note = note;
+const S = () => X.S, L0 = () => X.S && X.S.tr[0].last, now = () => ME.now();
+
+/* ---------- тема, голос, слои ---------- */
+const th = LS.get('mg-scan-theme', ''); if (th) document.documentElement.dataset.theme = th;
+$('#thB').onclick = () => { const r = document.documentElement, n = r.dataset.theme === 'light' ? 'dark' : 'light'; r.dataset.theme = n; LS.set('mg-scan-theme', n); redraw(); };
+const ttsUI = () => { $('#ttsB').textContent = ME.voiceOn ? '🔊' : '🔇'; $('#ttsB').title = ME.voiceOn ? 'Голос ведущего включён' : 'Голос ведущего выключен'; };
+$('#ttsB').onclick = () => { ME.voiceOn = !ME.voiceOn; LS.set('mg-scan-tts', ME.voiceOn); ttsUI(); if (!ME.voiceOn) try { speechSynthesis.cancel(); } catch (e) {} else ME.say('Голос включён'); };
+ttsUI();
+const LAY = [['mesh', 'Сетка'], ['gaze', 'Взгляд'], ['emo', 'Эмоция'], ['heat', 'Карта взгляда'], ['body', 'Скелет'], ['head', 'Оси головы']];
+$('#layers').innerHTML = LAY.map(([k, n]) => `<label><input type="checkbox" id="ly-${k}" ${ME.LON[k] ? 'checked' : ''}>${n}</label>`).join('');
+LAY.forEach(([k]) => { $('#ly-' + k).onchange = e => { ME.LON[k] = e.target.checked ? 1 : 0; LS.set('mg-scan-layers2', ME.LON); }; });
+ME.sayP = (txt) => new Promise(res => {
+  if (!ME.voiceOn || !window.speechSynthesis) return res();
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.04; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + txt.length * 85); speechSynthesis.speak(u); } catch (e) { res(); }
+});
+
+/* ================= ГРАФИКИ ================= */
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function prep(c) { const w = c.clientWidth || 300, h = c.clientHeight || 160, d = devicePixelRatio || 1; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
+const C = {
+  lines(c, series, o = {}) {
+    if (!c) return; const [g, w, h] = prep(c), pad = 8, top = 18, bot = 20;
+    const t0 = o.t0 ?? 0, t1 = Math.max(o.t1 ?? 1, t0 + 1), y0 = o.y0 ?? 0, y1 = o.y1 ?? 1;
+    const Xp = t => pad + (t - t0) / (t1 - t0) * (w - pad * 2), Yp = v => top + (1 - (clamp(v, y0, y1) - y0) / (y1 - y0)) * (h - top - bot);
+    const mu = cssv('--mu'), ln = cssv('--ln');
+    g.strokeStyle = ln; g.lineWidth = 1; for (let i = 0; i <= 2; i++) { const y = top + i * (h - top - bot) / 2; g.beginPath(); g.moveTo(pad, y); g.lineTo(w - pad, y); g.stroke(); }
+    for (const b of o.bands || []) { g.fillStyle = b.col; g.fillRect(Xp(b.t0), top, Math.max(2, Xp(b.t1) - Xp(b.t0)), h - top - bot); if (b.label) { g.fillStyle = mu; g.font = '11px Geist,sans-serif'; g.fillText(b.label, Xp(b.t0) + 3, top + 11); } }
+    for (const s of series) {
+      const pts = s.pts.filter(p => p[0] >= t0 - 1 && p[0] <= t1 + 1); if (pts.length < 2) continue;
+      g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(Xp(p[0]), Yp(p[1])) : g.moveTo(Xp(p[0]), Yp(p[1])));
+      if (s.fill) { g.lineTo(Xp(pts[pts.length - 1][0]), Yp(y0)); g.lineTo(Xp(pts[0][0]), Yp(y0)); g.closePath(); g.fillStyle = s.fill; g.fill(); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(Xp(p[0]), Yp(p[1])) : g.moveTo(Xp(p[0]), Yp(p[1]))); }
+      g.strokeStyle = s.col; g.lineWidth = s.w || 2; g.lineJoin = 'round'; g.stroke();
+    }
+    for (const k of o.ticks || []) { if (k.t < t0) continue; g.fillStyle = k.col; g.fillRect(Xp(k.t) - 1, h - bot + 4, 2, 8); }
+    for (const d of o.dots || []) { if (d.t < t0) continue; g.beginPath(); g.arc(Xp(d.t), top - 8, 4, 0, 7); g.fillStyle = d.col; g.fill(); }
+    g.fillStyle = mu; g.font = '11px Geist Mono,monospace'; g.textBaseline = 'alphabetic';
+    g.fillText(fmtT(t0), pad, h - 3); const e = fmtT(t1); g.fillText(e, w - pad - g.measureText(e).width, h - 3);
+    let lx = pad + 50; for (const s of series) if (s.label) { g.fillStyle = s.col; g.fillRect(lx, 6, 10, 3); g.fillStyle = mu; g.font = '11px Geist,sans-serif'; g.fillText(s.label, lx + 14, 11); lx += g.measureText(s.label).width + 30; }
+  },
+  stream(c, frames, t0, t1) {
+    if (!c) return; const [g, w, h] = prep(c), top = 6, bot = 20, cnt = frames.filter(f => f.e && f.t >= t0 && f.t <= t1).length, n = Math.max(10, Math.min(Math.floor(w / 4), Math.floor(cnt / 3)));
+    const bins = Array.from({ length: n }, () => [0, 0, 0, 0, 0, 0, 0, 0]);
+    for (const f of frames) { if (!f.e || f.t < t0 || f.t > t1) continue; const i = Math.min(n - 1, Math.floor((f.t - t0) / (t1 - t0 || 1) * n)); for (let k = 0; k < 7; k++) bins[i][k] += f.e[k]; bins[i][7]++; }
+    for (let i = 1; i < n; i++) if (!bins[i][7] && bins[i - 1][7]) bins[i] = bins[i - 1].slice();
+    for (let i = n - 2; i >= 0; i--) if (!bins[i][7] && bins[i + 1][7]) bins[i] = bins[i + 1].slice();
+    let prev = new Array(n).fill(0);
+    for (let k = 0; k < 7; k++) {
+      const cur = bins.map((b, i) => { const s = b.slice(0, 7).reduce((a, x) => a + x, 0) || 1; return prev[i] + (b[7] ? b[k] / Math.max(s, b[7] * .5) : 0); });
+      g.beginPath(); cur.forEach((v, i) => { const x = i / (n - 1) * w, y = top + (1 - clamp(v, 0, 1)) * (h - top - bot); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      for (let i = n - 1; i >= 0; i--) { const x = i / (n - 1) * w, y = top + (1 - clamp(prev[i], 0, 1)) * (h - top - bot); g.lineTo(x, y); }
+      g.closePath(); g.fillStyle = EMO[k][2]; g.globalAlpha = .85; g.fill(); g.globalAlpha = 1; prev = cur;
+    }
+    g.fillStyle = cssv('--mu'); g.font = '11px Geist Mono,monospace'; g.fillText(fmtT(t0), 4, h - 4); const e = fmtT(t1); g.fillText(e, w - 4 - g.measureText(e).width, h - 4);
+  },
+  radar(labels, vals, vals2, size = 260) {
+    const n = labels.length, cx = size / 2, cy = size / 2, R = size * .29;
+    const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
+    const ring = v => labels.map((_, i) => pt(i, v).join(',')).join(' ');
+    const poly = (vs, f, s) => `<polygon points="${vs.map((v, i) => pt(i, clamp(v, .04, 1)).join(',')).join(' ')}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+    return `<svg viewBox="-30 0 ${size + 60} ${size}" role="img" aria-label="Радар" style="width:100%;max-width:360px">${[.25, .5, .75, 1].map(v => `<polygon points="${ring(v)}" fill="none" stroke="var(--ln)"/>`).join('')}${labels.map((_, i) => { const p = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="var(--ln)"/>`; }).join('')}${vals2 ? poly(vals2, 'none', 'var(--mu)') : ''}${poly(vals, 'color-mix(in srgb,var(--ac) 40%,transparent)', 'var(--acT)')}${labels.map((l, i) => { const p = pt(i, 1.2); return `<text x="${p[0]}" y="${p[1]}" font-size="11" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle" font-family="Geist,sans-serif">${esc(l)}</text>`; }).join('')}</svg>`;
+  },
+  gauge(v, label, sub, col) {
+    v = clamp(v || 0, 0, 1); const a = Math.PI * (1 - v), x = 60 + Math.cos(a) * 46, y = 58 - Math.sin(a) * 46;
+    return `<div class="gauge"><svg viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58a46 46 0 0 1 92 0" fill="none" stroke="var(--ln)" stroke-width="10" stroke-linecap="round"/><path d="M14 58a46 46 0 0 1 ${x - 14} ${y - 58}" fill="none" stroke="${col || 'var(--ac)'}" stroke-width="10" stroke-linecap="round"/></svg><b>${pct(v)}</b><small>${esc(label)}</small>${sub ? `<div class="k">${esc(sub)}</div>` : ''}</div>`;
+  },
+  bars(items, div) {
+    return `<div class="bars${div ? ' div' : ''}">${items.map(([l, v, c, txt]) => div
+      ? `<div class="b"><span>${esc(l)}</span><span class="t"><i style="width:${Math.abs(v) * 50}%;${v < 0 ? `left:${50 - Math.abs(v) * 50}%;` : ''}--c:${v < 0 ? 'var(--bad)' : 'var(--ac)'}"></i></span><span>${txt ?? (v > 0 ? '+' : '') + Math.round(v * 100)}</span></div>`
+      : `<div class="b"><span>${esc(l)}</span><span class="t"><i style="width:${clamp(v, 0, 1) * 100}%;--c:${c || 'var(--fg)'}"></i></span><span>${txt ?? pct(v)}</span></div>`).join('')}</div>`;
+  },
+  heat(g9, mirror) {
+    const tot = g9.reduce((a, b) => a + b, 0) || 1, nm = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
+    return `<div class="heat">${g9.map((_, i) => { const j = mirror ? Math.floor(i / 3) * 3 + (2 - i % 3) : i, v = g9[j] / tot; return `<i style="background:color-mix(in srgb,var(--ac) ${Math.round(8 + v * 92)}%,var(--cd));color:${v > .4 ? 'var(--onac)' : 'var(--fg)'}">${nm[i]} ${pct(v)}%</i>`; }).join('')}</div>`;
+  }
+};
+function redraw() { const M = MODES[MODE]; M.charts && M.charts(true); }
+
+/* ================= HUD ================= */
+let hudAt = 0, fpsN = 0, fpsAt = 0, FPS = 0;
+const ZN = ['вверх-вправо', 'вверх', 'вверх-влево', 'вправо', 'центр', 'влево', 'вниз-вправо', 'вниз', 'вниз-влево'];
+function hud() {
+  const n = performance.now(); fpsN++; if (n - fpsAt > 1000) { FPS = fpsN; fpsN = 0; fpsAt = n; }
+  if (n - hudAt < 250 || !S()) return; hudAt = n;
+  const s = S(), L = L0(), t = s.frames.length ? s.frames[s.frames.length - 1].t : 0, ch = [];
+  const f = s.frames[s.frames.length - 1] || {};
+  ch.push(`<span class="chip">${f.ok ? '● ' + (X.FACES === 2 ? f.ok + ' лица' : 'лицо') : '○ ищу лицо'} <b>${FPS}</b> к/с</span>`);
+  if (X.FACES === 1) {
+    ch.push(`<span class="chip">Пульс <b>${X.ST.hrv ? Math.round(X.ST.hrv) : '…'}</b></span>`);
+    ch.push(`<span class="chip">Моргания <b>${Math.round(ME.blinkRate(t - 30000, t)) || '…'}</b>/мин</span>`);
+    if (L) ch.push(`<span class="chip">Взгляд <b>${ZN[L.zone]}</b></span>`);
+    ch.push(`<span class="chip">Напряжение <b>${pct(Math.min(1, s.tr[0].stress * 1.6))}%</b></span>`);
+  } else ch.push(`<span class="chip">Резонанс <b>${pct(ME.sync())}%</b></span>`);
+  if (X.BODY && s.body.last) ch.push(`<span class="chip">Открытость <b>${pct(s.body.last.open)}%</b></span>`);
+  if (ME.hasAudio()) ch.push(`<span class="chip">${X.ST.voice ? '🎙 говорит' : 'тишина'}</span>`);
+  $('#hud').innerHTML = ch.join('');
+}
+function big(html, boom) { $('#big').innerHTML = html ? `<div class="bigbox${boom ? ' boom' : ''}">${html}</div>` : ''; }
+const verdictWord = p => p > .6 ? 'Похоже на ложь' : p > .38 ? 'Сомнительно' : 'Похоже на правду';
+const pColor = p => p > .6 ? 'var(--bad)' : p > .38 ? '#F5C451' : 'var(--acT)';
+function bigP(p, sub, boom) { big(`<div class="l">Вероятность неправды</div><div class="v" style="color:${p > .6 ? '#FF5C5C' : p > .38 ? '#F5C451' : '#C8FF2E'}">${pct(p)}%</div><div class="l">${esc(sub || verdictWord(p))}</div>`, boom); }
+
+/* ================= КВЕСТ ================= */
+const Q = {
+  steps: [], i: -1, at: null, held: 0, ok: 0, lt: 0,
+  run(steps) { this.steps = steps; this.i = -1; this.next(); },
+  stop() { this.steps = []; this.i = -1; },
+  cur() { return this.steps[this.i]; },
+  next() {
+    const s = this.cur(); s && s.leave && s.leave();
+    this.i++; const n = this.cur(); this.at = null; this.held = 0; this.ok = 0;
+    if (!n) { this.render(); return; }
+    n.enter && n.enter();
+    const say = typeof n.say === 'function' ? n.say() : n.say; if (say) ME.say(say);
+    this.render();
+  },
+  jump(k) { const i = this.steps.findIndex(s => s.k === k); if (i >= 0) { this.i = i - 1; this.next(); } },
+  render() {
+    const g = $('#guide'), s = this.cur();
+    if (!s) { MODES[MODE].idle(); return; }
+    const vis = this.steps.filter(x => !x.hidden), vi = vis.indexOf(s);
+    g.innerHTML = `<div class="steps">${vis.map((x, i) => `<i class="${i < vi ? 'd' : i === vi ? 'c' : ''}"></i>`).join('')}</div>
+      <div class="sn">${vi >= 0 ? `Шаг ${vi + 1} из ${vis.length}` : ''}${s.tag ? ' · ' + esc(s.tag) : ''}</div>
+      <h3>${esc(typeof s.title === 'function' ? s.title() : s.title)}</h3>${s.text ? `<p>${typeof s.text === 'function' ? s.text() : s.text}</p>` : ''}
+      ${s.ui ? `<div id="gUi">${s.ui()}</div>` : ''}
+      ${s.dur || s.auto ? '<div class="bar"><i id="gBar"></i></div>' : ''}<div class="live" id="gLive"></div>
+      <div class="acts">${(s.btns || (s.dur || s.auto ? [] : [['Дальше', 'pri', () => this.next()]])).map((b, i) => `<button class="${b[1] || ''}" data-gb="${i}">${esc(b[0])}</button>`).join('')}${s.auto && !s.noskip ? '<button data-gskip>Пропустить</button>' : ''}</div>`;
+    g.querySelectorAll('[data-gb]').forEach(b => b.onclick = () => (s.btns || [['', '', () => this.next()]])[+b.dataset.gb][2]());
+    const sk = g.querySelector('[data-gskip]'); if (sk) sk.onclick = () => this.next();
+    s.bind && s.bind(g);
+  },
+  tick(t) {
+    const s = this.cur(); if (!s) return;
+    if (this.at == null) { this.at = t; this.lt = t; }
+    const dt = Math.min(500, t - this.lt); this.lt = t;
+    const bar = $('#gBar'), live = $('#gLive');
+    if (s.live && live) { const v = s.live(t); if (v != null) live.innerHTML = v; }
+    if (this.ok) { s.tick && s.tick(t); return; }
+    if (s.dur) {
+      const p = clamp((t - this.at) / s.dur, 0, 1); if (bar) bar.style.width = p * 100 + '%';
+      if (p >= 1) { this.ok = t; s.done && s.done(t); if (live) live.innerHTML = `<span class="ok">✓ ${esc(s.okText || 'Готово')}</span>`; setTimeout(() => { if (this.cur() === s) this.next(); }, 450); }
+    } else if (s.auto) {
+      if (s.auto(t)) this.held += dt; else this.held = Math.max(0, this.held - dt * .5);
+      const need = s.hold || 500; if (bar) bar.style.width = clamp(this.held / need, 0, 1) * 100 + '%';
+      if (this.held >= need) { this.ok = t; s.done && s.done(t); if (live) live.innerHTML = `<span class="ok">✓ ${esc(s.okText || 'Есть!')}</span>`; if (s.bigOk) big(`<div class="v" style="font-size:clamp(22px,5vw,40px)">✓ ${esc(s.bigOk)}</div>`, true); setTimeout(() => { if (this.cur() === s) { this.next(); if (s.bigOk) setTimeout(() => big(''), 600); } }, 650); }
+    }
+    s.tick && s.tick(t);
+  }
+};
+
+/* ---------- готовые шаги ---------- */
+function faceIssue() {
+  const L = L0(); if (!L) return 'Лица не видно — наведи камеру на лицо';
+  const w = Math.abs(L.lm[454].x - L.lm[234].x);
+  if (w < .16) return 'Подойди ближе: лицо слишком маленькое';
+  if (w > .8) return 'Чуть дальше: лицо не помещается';
+  if (X.ST.lum && X.ST.lum < 55) return 'Мало света — повернись к окну или лампе';
+  if (Math.abs(L.F.yaw) > .28) return 'Повернись лицом к камере';
+  return '';
+}
+const step = {
+  cam: (who = 'Лицо') => ({ k: 'cam', title: 'Поставь камеру', text: `${who} по центру кадра, крупно, свет спереди. Телефон лучше поставить, а не держать в руке.`, say: 'Поставь камеру так, чтобы лицо было по центру и хорошо освещено.', auto: () => !faceIssue(), hold: 900, okText: 'Вижу лицо, свет нормальный', live: () => { const i = faceIssue(); return i ? '⚠ ' + esc(i) : '✓ всё хорошо, держим…'; } }),
+  body: () => ({ k: 'bodycam', title: 'Отойди от камеры', text: 'Нужно видеть голову, плечи и обе руки. Обычно это 1,5–2 метра.', say: 'Отойди от камеры, чтобы были видны плечи и руки.', auto: () => !!(S() && S().body.last), hold: 1000, okText: 'Вижу тело', live: () => S() && S().body.last ? '✓ вижу плечи и руки' : '⚠ не вижу плеч — отойди дальше' }),
+  still: (sec, title, text, say) => ({ k: 'still', title: title || `Замри на ${sec} секунд`, text: text || 'Смотри в камеру, дыши спокойно, лицо расслаблено. Так система запоминает твою норму.', say: say || 'Замри и смотри в камеру. Я запоминаю твою норму.', dur: sec * 1000, okText: 'Норма снята',
+    enter() { calStart(); }, done() { calEnd(); } }),
+  task: (k) => {
+    const T = {
+      smile: ['Улыбнись', 'Широко, по-настоящему.', 'Улыбнись!', () => L0() && L0().E.e.joy > .55, 'Улыбка засчитана'],
+      brows: ['Удивись', 'Подними брови и округли глаза.', 'А теперь удивись!', () => L0() && (L0().E.e.surprise > .45 || L0().z.browH > 1.6), 'Удивление засчитано'],
+      frown: ['Нахмурься', 'Сведи брови, как будто злишься.', 'Нахмурься.', () => L0() && (L0().E.e.anger > .42 || -L0().z.knit > 1.6), 'Гнев засчитан'],
+      sad: ['Погрусти', 'Опусти уголки губ, приподними внутренние края бровей.', 'Сделай грустное лицо.', () => L0() && (L0().E.e.sad > .42 || L0().E.smile < -1.4), 'Грусть засчитана'],
+      left: ['Посмотри влево', 'Только глазами, голову держи прямо.', 'Посмотри влево.', () => L0() && L0().dx > .3, 'Взгляд влево засчитан'],
+      right: ['Посмотри вправо', 'Только глазами.', 'Теперь вправо.', () => L0() && L0().dx < -.3, 'Взгляд вправо засчитан'],
+      nod: ['Кивни', 'Пару раз, как будто соглашаешься.', 'Кивни.', null, 'Кивок засчитан'],
+      blink: ['Моргни три раза', 'Обычно, не жмурясь.', 'Моргни три раза.', null, 'Моргания засчитаны']
+    }[k];
+    const st = { k: 't-' + k, title: T[0], text: T[1], say: T[2], hold: k === 'smile' || k === 'brows' ? 600 : 400, okText: T[4], bigOk: T[4], tag: 'калибровка' };
+    if (k === 'nod') { st.enter = () => { st.n0 = S().heads.filter(h => h.k === 'nod').length; }; st.auto = () => S().heads.filter(h => h.k === 'nod').length > st.n0; st.hold = 1; }
+    else if (k === 'blink') { st.enter = () => { st.n0 = S().blinks.length; }; st.auto = () => S().blinks.length - st.n0 >= 3; st.hold = 1; st.live = () => `Моргнул: ${Math.max(0, S().blinks.length - st.n0)} из 3`; }
+    else st.auto = T[3];
+    const d0 = st.done; st.done = t => { d0 && d0(t); const s = S(); s.amp = s.amp || {}; const L = L0(); if (L) s.amp[k] = 1; };
+    return st;
+  },
+  bodyTask: (k) => {
+    const T = {
+      cross: ['Скрести руки на груди', 'Как будто закрываешься.', 'Скрести руки на груди.', () => S().body.last && S().body.last.crossed, 'Закрытая поза распознана'],
+      touch: ['Коснись лица', 'Подбородка, носа или щеки.', 'Коснись рукой лица.', () => S().body.last && S().body.last.hf, 'Касание распознано'],
+      gest: ['Объясни что-то руками', 'Активно жестикулируй пару секунд.', 'Теперь объясни что-нибудь руками.', () => S().body.last && S().body.last.ge > .05, 'Жесты распознаны']
+    }[k];
+    return { k: 'b-' + k, title: T[0], text: T[1], say: T[2], auto: T[3], hold: 600, okText: T[4], bigOk: T[4], tag: 'калибровка тела' };
+  }
+};
+function calStart() { const s = S(); if (!s) return; s.cal = { t0: now(), t1: Infinity, arr: [], done: false }; }
+function calEnd() {
+  const s = S(); if (!s || !s.cal) return; const c = s.cal; c.t1 = now(); c.done = true;
+  if (c.arr.length > 30) { s.tr[0].base = ME.buildBase(c.arr); s.tr[0].frozen = true; }
+  const hb = s.hr.filter(h => h[0] >= c.t0).map(h => h[1]); if (hb.length) s.baseHr = mean(hb);
+  const pb = ME.inWin(c.t0, c.t1).filter(f => f.pi).map(f => f.pi); if (pb.length) s.basePitch = median(pb);
+}
+
+/* ================= ВВОДНЫЙ ЛИСТ ================= */
+function sheet(o) {
+  const box = $('#sheetBox'); let role = o.roles ? o.roles[0].k : null;
+  box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="in">
+   <div class="k">${esc(o.tag || 'Как это работает')}</div><h2>${esc(o.title)}</h2><p class="mu" style="margin:0 0 10px">${o.sub}</p>
+   ${o.roles ? `<div class="k" style="margin-top:6px">Кто что делает</div><div class="roles">${o.roles.map((r, i) => `<button class="role${i ? '' : ' on'}" data-r="${r.k}"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></button>`).join('')}</div>` : ''}
+   ${o.extra ? o.extra : ''}
+   ${o.need ? `<div class="need">${o.need.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+   ${o.steps ? `<div class="k">Что будет</div><ol>${o.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}
+   <div class="row" style="margin-top:14px"><button class="pri" id="shGo" style="min-height:52px;font-size:17px;padding:0 26px">${esc(o.cta || 'Понятно, начать')}</button><button id="shX">Отмена</button></div>
+  </div></div>`;
+  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; box.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b)); o.onRole && o.onRole(role); });
+  $('#shX').onclick = () => { box.innerHTML = ''; };
+  $('#shGo').onclick = async () => { box.innerHTML = ''; await o.go(role); };
+  o.bind && o.bind(box);
+}
+async function camFor(role) { X.FACES = MODES[MODE].faces || 1; X.BODY = !!MODES[MODE].body || !!MODES[MODE].bodyOpt; return ME.startCam(role === 'other' || role === 'back' || role === 'meet' ? 'environment' : 'user'); }
+
+/* ================= ПОРТРЕТ ================= */
+function portrait(g) {
+  const T = [], add = (title, val, trad, seen) => T.push({ title, val, trad, seen });
+  const bh = g.browHeight, bs = g.browSlant, ba = g.browArch, bg = g.browGap;
+  add('Высота бровей', bh > .62 ? 'высоко' : bh < .48 ? 'низко' : 'средняя', bh > .62 ? 'Держит дистанцию, сначала присматривается.' : bh < .48 ? 'Напор и прямота: решает быстро, говорит что думает.' : 'Баланс открытости и осторожности.', bh > .62 ? 'Считывают как открытого и доброжелательного.' : bh < .48 ? 'Считывают как серьёзного и сильного.' : '');
+  add('Наклон бровей', bs > .05 ? 'внутренние концы выше' : bs < -.05 ? 'внутренние концы ниже' : 'ровные', bs > .05 ? 'Сопереживание, тонко ловит чужие эмоции.' : bs < -.05 ? 'Воля, контроль, требовательность.' : 'Ровный характер.', bs > .05 ? 'Читается как мягкий, иногда грустный.' : bs < -.05 ? 'Читается как строгий, даже в покое.' : '');
+  add('Изгиб бровей', ba > .1 ? 'дугой' : ba < .05 ? 'прямые' : 'с изломом', ba > .1 ? 'Эмоциональность, артистизм.' : ba < .05 ? 'Логика и факты.' : 'Лидерская жилка: чувствует и управляет.', ba > .1 ? 'Эмоции видны сразу.' : ba < .05 ? 'Эмоции читаются труднее.' : '');
+  add('Между бровями', bg > 1.2 ? 'широко' : bg < .95 ? 'узко' : 'средне', bg > 1.2 ? 'Терпимость, легко прощает.' : bg < .95 ? 'Концентрация и нетерпение.' : 'Фокус без лишнего напряжения.', bg < .95 ? 'Добавляет вид сосредоточенности.' : '');
+  add('Посадка глаз', g.spacing > 1.12 ? 'широко' : g.spacing < .92 ? 'близко' : 'обычно', g.spacing > 1.12 ? 'Видит картину целиком, ценит свободу.' : g.spacing < .92 ? 'Фокус на деталях, глубина.' : 'Видит и целое, и детали.', '');
+  add('Уголки глаз', g.eyeTilt > .06 ? 'вверх' : g.eyeTilt < -.03 ? 'вниз' : 'ровно', g.eyeTilt > .06 ? 'Оптимизм, азарт.' : g.eyeTilt < -.03 ? 'Мягкость, умеет слушать.' : 'Устойчивое настроение.', g.eyeTilt < -.03 ? 'Читается как добрый.' : '');
+  add('Глаза', g.eyeOpen > .36 ? 'большие' : g.eyeOpen < .26 ? 'с прищуром' : 'средние', g.eyeOpen > .36 ? 'Восприимчивость, доверчивость.' : g.eyeOpen < .26 ? 'Проницательность, сначала оценивает.' : 'Баланс доверия и осторожности.', g.eyeOpen > .36 ? 'Читается искреннее.' : g.eyeOpen < .26 ? 'Взгляд кажется оценивающим.' : '');
+  add('Лоб', g.forehead > .36 ? 'высокий' : g.forehead < .28 ? 'невысокий' : 'средний', g.forehead > .36 ? 'Аналитик и стратег.' : g.forehead < .28 ? 'Практик: учится делом.' : 'План и действие вместе.', '');
+  add('Губы', g.lipFull > .34 ? 'полные' : g.lipFull < .22 ? 'тонкие' : 'средние', g.lipFull > .34 ? 'Щедрость, тепло в отношениях.' : g.lipFull < .22 ? 'Сдержанность, держит слово.' : 'Тепло без лишней открытости.', g.lipFull > .34 ? 'Читается теплее.' : '');
+  add('Рот', g.mouthRel > 1.08 ? 'широкий' : g.mouthRel < .92 ? 'небольшой' : 'средний', g.mouthRel > 1.08 ? 'Общительность, любит сцену.' : g.mouthRel < .92 ? 'Ценит узкий круг.' : 'Умеет говорить и слушать.', '');
+  add('Уголки рта в покое', g.corner > .03 ? 'вверх' : g.corner < -.03 ? 'вниз' : 'ровно', g.corner > .03 ? 'Природный оптимизм.' : g.corner < -.03 ? 'Серьёзность, опыт.' : 'Спокойствие.', g.corner > .03 ? 'Главный признак «доброго» лица.' : g.corner < -.03 ? 'Лицо кажется недовольным, даже в покое.' : '');
+  add('Ширина лица', g.fwhr > 1.95 ? 'широкое' : g.fwhr < 1.75 ? 'узкое' : 'среднее', g.fwhr > 1.95 ? 'Сила, напор, соревновательность.' : g.fwhr < 1.75 ? 'Дипломатия, гибкость.' : 'Сила и гибкость.', g.fwhr > 1.95 ? 'Широкое лицо чаще считывают как доминантное.' : '');
+  add('Челюсть', g.jaw > .78 ? 'широкая' : g.jaw < .7 ? 'узкая' : 'средняя', g.jaw > .78 ? 'Упорство, доводит до конца.' : g.jaw < .7 ? 'Интуиция, быстрые решения.' : 'Упорство с гибкостью.', g.jaw > .78 ? 'Читается как волевой.' : '');
+  add('Симметрия', g.asym < .03 ? 'высокая' : g.asym < .055 ? 'обычная' : 'заметная', g.asym < .03 ? 'Цельность, равновесие.' : 'Публичная и личная стороны заметно различаются.', g.asym < .03 ? 'Симметричные лица считывают как привлекательные.' : '');
+  const warm = clamp(.5 + g.corner * 4 + bs * 1.2 + (bh - .55) * 1.2 - Math.max(0, .95 - bg) * .8 + (g.eyeTilt < -.03 ? .05 : 0), 0, 1);
+  const dom = clamp(.5 + (g.fwhr - 1.85) * 1.6 - (bh - .55) * 1.4 + (g.jaw - .74) * 2 - bs * 1.5, 0, 1);
+  const logic = clamp(.5 + (.08 - ba) * 3 + (g.forehead - .32) * 3, 0, 1), focus = clamp(.5 + (1 - g.spacing) * 1.5 + (1.05 - bg) * .8, 0, 1);
+  const open = clamp(.5 + (g.eyeOpen - .31) * 4 + (g.mouthRel - 1) * 1.2 + (bh - .55), 0, 1), drive = clamp(.5 + (g.eyeTilt) * 3 + (g.jaw - .74) * 2 + (.55 - bh), 0, 1);
+  return { T, warm, dom, axes: [['Тепло', warm], ['Сила', dom], ['Логика', logic], ['Фокус', focus], ['Открытость', open], ['Напор', drive]] };
+}
+function portraitHTML(P) {
+  return `<div class="two"><div class="card" style="display:grid;place-items:center">${C.radar(P.axes.map(a => a[0]), P.axes.map(a => a[1]))}</div>
+  <div class="card"><div class="k">Общее впечатление</div><div style="margin:8px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>Строгий</span><b>${P.warm > .6 ? 'добрый' : P.warm < .4 ? 'строгий' : 'нейтральный'}</b><span>Добрый</span></div><div class="pbar" style="background:linear-gradient(90deg,var(--fg),var(--ac))"><i style="left:${pct(P.warm)}%"></i></div></div>
+  <div style="margin:12px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>Мягкий</span><b>${P.dom > .6 ? 'властный' : P.dom < .4 ? 'мягкий' : 'баланс'}</b><span>Властный</span></div><div class="pbar" style="background:linear-gradient(90deg,var(--ac),var(--fg))"><i style="left:${pct(P.dom)}%"></i></div></div>
+  <p class="k" style="margin:10px 0 0">Строка «как считывают» — по исследованиям первого впечатления. Основной текст — по традиции чтения лица. Это интерпретация, не диагноз.</p></div></div>
+  <div class="two" style="margin-top:10px">${P.T.map(t => `<div class="trait"><div class="k">${esc(t.title)}</div><h3>${esc(t.val)}</h3><p>${esc(t.trad)}</p>${t.seen ? `<p class="s">Как считывают: ${esc(t.seen)}</p>` : ''}</div>`).join('')}</div>`;
+}
+
+/* ================= ПРОФИЛЬ И ОТПЕЧАТОК ================= */
+function profile(s) {
+  const ok = s.frames.filter(f => f.ok && f.e); if (ok.length < 30) return null;
+  const em = EMO.map((_, i) => mean(ok.map(f => f.e[i])));
+  const peak = EMO.map((_, i) => Math.max(...ok.map(f => f.e[i])));
+  const expr = clamp(mean(EMO.slice(0, 7).map((_, i) => sd(ok.map(f => f.e[i])))) * 6, 0, 1);
+  const av = mean(ok.map(f => f.av)), mo = mean(ok.map(f => Math.abs(f.mo || 0))), st = clamp(mean(ok.map(f => f.st)) * 1.6, 0, 1);
+  const dur = (ok[ok.length - 1].t - ok[0].t) / 60000, br = dur > .1 ? s.blinks.length / dur : 0;
+  const hr = s.hr.length ? Math.round(median(s.hr.map(h => h[1]))) : null;
+  const types = [
+    ['Наблюдатель', 'Сначала смотрит, потом действует. Лицо спокойное, взгляд держит, эмоции внутри.', (1 - expr) * 1.2 + (1 - av) * .8],
+    ['Дипломат', 'Тёплый и располагающий, мягко подстраивается, улыбается легко.', em[0] * 3 + expr * .6],
+    ['Стратег', 'Собран, контролирует лицо, думает на шаг вперёд. Напряжение держит внутри.', (1 - expr) + st * 1.3 + (1 - mo / 1.5) * .5],
+    ['Искра', 'Живой и быстрый: всё видно по лицу, много движения, реагирует мгновенно.', expr * 1.4 + mo * .6 + br / 40],
+    ['Борец', 'Прямой и напористый, в моменте сосредоточен и готов спорить.', em[3] * 4 + st],
+    ['Чувствующий', 'Тонко реагирует на атмосферу, переживания отражаются в бровях и глазах.', (em[4] + em[2]) * 3 + expr * .4]
+  ].sort((a, b) => b[2] - a[2]);
+  return { em, peak, expr, av, mo, st, br, hr, type: types[0], second: types[1], micro: s.micro.length };
+}
+function fingerprintCard(P, title) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const dark = document.documentElement.dataset.theme !== 'light', bg = dark ? '#0B0B0D' : '#EDEDE6', fg = dark ? '#EDEDE6' : '#0B0B0D';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#C8FF2E'; g.beginPath(); g.arc(96, 100, 26, 0, 7); g.fill(); g.fillStyle = '#0B0B0D'; g.beginPath(); g.arc(96, 100, 9, 0, 7); g.fill();
+  g.fillStyle = fg; g.font = '800 40px Geist, sans-serif'; g.fillText('MIGI · Считывание', 140, 114);
+  g.font = '500 30px Geist, sans-serif'; g.globalAlpha = .6; g.fillText(title || 'Эмоциональный отпечаток', 72, 200); g.globalAlpha = 1;
+  g.font = '800 120px Geist, sans-serif'; g.fillText(P.type[0], 66, 330);
+  g.font = '500 32px Geist, sans-serif'; wrap(g, P.type[1], 72, 390, W - 144, 42);
+  const cx = W / 2, cy = 780, R = 250, n = 7, labels = EMO.slice(0, 7);
+  for (const v of [.33, .66, 1]) { g.beginPath(); for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; g.lineTo(cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v); } g.strokeStyle = dark ? 'rgba(237,237,230,.15)' : 'rgba(11,11,13,.15)'; g.lineWidth = 2; g.stroke(); }
+  g.beginPath(); for (let i = 0; i <= n; i++) { const k = i % n, v = clamp(P.peak[k] * .7 + P.em[k] * 1.5, .06, 1), a = -Math.PI / 2 + k * 2 * Math.PI / n; g.lineTo(cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v); }
+  g.fillStyle = 'rgba(200,255,46,.55)'; g.fill(); g.strokeStyle = '#C8FF2E'; g.lineWidth = 5; g.stroke();
+  g.font = '600 28px Geist, sans-serif'; g.fillStyle = fg; g.textAlign = 'center';
+  labels.forEach((e, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; g.fillText(e[1], cx + Math.cos(a) * (R + 60), cy + Math.sin(a) * (R + 60) + 10); });
+  g.textAlign = 'left';
+  const st = [['Выразительность', pct(P.expr) + '%'], ['Напряжение', pct(P.st) + '%'], ['Моргания', Math.round(P.br) + '/мин'], ['Пульс', P.hr ? P.hr + '' : '—']];
+  st.forEach(([l, v], i) => { const x = 72 + i * 246; g.globalAlpha = .6; g.font = '500 26px Geist, sans-serif'; g.fillText(l, x, 1170); g.globalAlpha = 1; g.font = '700 54px Geist Mono, monospace'; g.fillText(v, x, 1236); });
+  g.globalAlpha = .5; g.font = '500 24px Geist, sans-serif'; g.fillText('raison231.github.io/iskusstvo-tishiny/scan', 72, 1305); g.globalAlpha = 1;
+  return c;
+}
+function wrap(g, txt, x, y, w, lh) { const ws = txt.split(' '); let line = ''; for (const wd of ws) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w) { g.fillText(line, x, y); y += lh; line = wd; } else line = t; } g.fillText(line, x, y); }
+function showCard(P, title, el) {
+  const c = fingerprintCard(P, title); let url = ''; try { url = c.toDataURL('image/png'); } catch (e) {}
+  el.innerHTML = `<div class="card"><div class="k">Карточка для сторис</div><img src="${url}" alt="Эмоциональный отпечаток" style="width:100%;max-width:420px;border-radius:16px;display:block;margin:8px 0"><div class="row"><button class="pri" id="cardDl">Скачать PNG</button><span class="k">На телефоне можно зажать картинку и сохранить</span></div></div>`;
+  $('#cardDl').onclick = () => c.toBlob(b => b && ME.download(b, 'migi-otpechatok.png'));
+}
+function profileHTML(P) {
+  const em = EMO.slice(0, 7).map((e, i) => [e[1], P.em[i], e[2]]).sort((a, b) => b[1] - a[1]);
+  return `<div class="two"><div class="card"><div class="k">Тип реакций</div><h2 style="font-size:clamp(30px,5vw,46px);margin:6px 0">${P.type[0]}</h2><p style="margin:0">${P.type[1]}</p><p class="k" style="margin:8px 0 0">Вторая сторона: ${P.second[0].toLowerCase()}</p></div>
+  <div class="card" style="display:grid;place-items:center">${C.radar(EMO.slice(0, 7).map(e => e[1]), EMO.slice(0, 7).map((_, i) => clamp(P.peak[i] * .7 + P.em[i] * 1.5, 0, 1)))}</div></div>
+  <div class="meters" style="margin-top:10px"><div class="m"><small>Напряжение</small><b>${pct(P.st)}%</b></div><div class="m"><small>Моргания</small><b>${Math.round(P.br)}</b><em>${P.br > 26 ? 'выше нормы: волнение' : P.br < 10 ? 'ниже нормы: концентрация' : 'норма 15–20'}</em></div><div class="m"><small>Взгляд</small><b>${P.av < .15 ? 'прямой' : P.av < .35 ? 'гибкий' : 'уходит'}</b></div><div class="m"><small>Пульс</small><b>${P.hr || '—'}</b></div><div class="m"><small>Выразительность</small><b>${pct(P.expr)}%</b></div><div class="m"><small>Микровыражения</small><b>${P.micro}</b></div></div>
+  <div class="card" style="margin-top:10px"><div class="k">Эмоциональный фон</div>${C.bars(em.slice(0, 5).map(([n, v, c]) => [n, clamp(v * 2, 0, 1), c, pct(v)]))}</div>`;
+}
+
+/* ================= ОБЩЕЕ ДЛЯ ОТВЕТОВ ================= */
+function segCard(s, opts = {}) {
+  const f = s.top && s.top.length ? s.top.map(k => FACT[k][1]).join(' · ') : 'отклонений от нормы почти нет';
+  const lab = s.label == null ? '' : `<span class="k">отмечено: ${s.label ? 'неправда' : 'правда'}</span>`;
+  const i = S().segs.indexOf(s);
+  return `<div class="q"><div><b>${esc(s.text || 'Вопрос')}</b><br><span class="k">${fmtT(s.t0)}${s.lat != null ? ' · задержка ' + (s.lat / 1000).toFixed(1) + ' с' : ''} · замер: ${s.q || '—'}</span></div>
+  <div class="p" style="color:${pColor(s.p)}">${s.p == null ? '…' : pct(s.p) + '%'}</div>
+  <div class="f"><div class="pbar"><i style="left:${pct(s.p)}%"></i></div>${esc(f)} ${lab}</div>${s.img ? `<img src="${s.img}" alt="">` : ''}
+  ${opts.label && s.label == null ? `<div class="lbl"><span class="k">Как было на самом деле?</span><button data-lb="${i}" data-y="0">Правда</button><button data-lb="${i}" data-y="1">Неправда</button></div>` : ''}</div>`;
+}
+function bindLabels(root, after) {
+  root.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => {
+    const s = S().segs[+b.dataset.lb]; if (!s || !s.c || s.label != null) return;
+    s.label = +b.dataset.y; ME.learn(s.c, s.label); toast('Учтено. Алгоритм обучен на ' + ME.model().n + ' ответах'); after && after();
+  });
+}
+function factorMatrix(segs) {
+  const qs = segs.filter(s => s.c); if (!qs.length) return '';
+  return `<div class="scroll"><table><thead><tr><th>Признак</th>${qs.map((_, i) => `<th class="num">${i + 1}</th>`).join('')}</tr></thead><tbody>${FACT.map((f, k) => qs.some(s => s.c[k] > 0) ? `<tr><td>${f[1]}</td>${qs.map(s => `<td><i style="display:block;width:22px;height:22px;border-radius:6px;background:color-mix(in srgb,var(--bad) ${Math.round(clamp(s.c[k] / 2, 0, 1) * 100)}%,var(--cd))"></i></td>`).join('')}</tr>` : '').join('')}</tbody></table></div>`;
+}
+function report(title) {
+  const s = S(); if (!s) return '';
+  const q = s.segs.filter(x => x.p != null && x.kind !== 'ctrl');
+  return `MIGI · Считывание 2.0 — ${title || 'отчёт'} ${new Date().toLocaleString('ru')}\nКалибровка: ${s.cal && s.cal.done ? 'да' : 'нет'}\n\n` + q.map((x, i) => `${i + 1}. ${x.text || 'Вопрос'} — ${pct(x.p)}% (${verdictWord(x.p).toLowerCase()}), замер: ${x.q}\n   ${x.top.length ? x.top.map(k => FACT[k][1]).join('; ') : 'отклонений почти нет'}`).join('\n') + '\n\nОценка алгоритма по отклонению от нормы человека, не доказательство.';
+}
+function copy(txt) { const done = () => toast('Скопировано'); try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); } function fb() { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Не удалось скопировать'); } ta.remove(); } }
+function saveHist(h) { const H = LS.get('mg-scan-hist', []); H.unshift({ at: Date.now(), ...h }); LS.set('mg-scan-hist', H.slice(0, 50)); }
+const liveEmo = () => { const L = L0(); return C.bars(EMO.map(([k, n, c]) => [n, L ? L.E.e[k] : 0, c])); };
+
+/* ---------- цикл вопрос → ответ (детектор, эфир, игры) ---------- */
+function askStep(o) {
+  // o: {text, kind, self, show, onDone(seg), title, tag, auto:true}
+  const st = { k: o.k || 'ask', title: o.title || 'Вопрос', tag: o.tag, hidden: o.hidden, phase: 'ready', seg: null };
+  st.text = () => st.phase === 'ready' ? (o.self ? 'Нажми «Задай вопрос» — ведущий прочитает его вслух. Отвечай в камеру.' : 'Прочитай вопрос человеку вслух. Как договоришь последнее слово — нажми «Вопрос задан».') : st.phase === 'answer' ? 'Слушаю ответ. ' + (ME.hasAudio() ? 'Когда человек замолчит на 1,5 секунды, ответ закроется сам.' : 'Когда ответ закончится — нажми «Ответ закончен».') : 'Готово.';
+  st.ui = () => `<div class="qbig">${esc(o.text)}</div>${st.phase === 'ready' && o.yesno !== false ? `<div class="row" style="margin-bottom:6px"><span class="k">Тип ответа:</span>${[['yes', 'Да'], ['no', 'Нет'], ['', 'Рассказ']].map(([k, n]) => `<button class="${(st.ans || '') === k ? 'on' : ''}" data-ans="${k}" style="min-height:36px;font-size:14px">${n}</button>`).join('')}</div>` : ''}`;
+  st.bind = g => g.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { st.ans = b.dataset.ans; Q.render(); });
+  const start = async () => {
+    if (o.self) { st.phase = 'reading'; st.btns = []; Q.render(); await ME.sayP(o.text); }
+    st.phase = 'answer'; st.seg = { kind: o.kind || 'q', t0: now(), text: o.text, answer: st.ans || null }; S().segs.push(st.seg);
+    st.btns = [['Ответ закончен', 'inv', finish]]; Q.render();
+  };
+  const finish = () => {
+    if (st.phase !== 'answer') return; st.phase = 'done'; st.seg.ta = now(); ME.scoreSeg(st.seg);
+    o.onDone && o.onDone(st.seg); Q.ok = 1; Q.next();
+  };
+  st.enter = () => { st.phase = 'ready'; st.ans = o.ans || ''; st.btns = [[o.btn || (o.self ? 'Задай вопрос' : 'Вопрос задан'), 'pri', start]]; };
+  st.say = null;
+  st.live = t => {
+    if (st.phase !== 'answer') return '';
+    if (t - (st._lt || 0) < 350) return null; st._lt = t;
+    const tmp = ME.scoreSeg({ ...st.seg, ta: t });
+    if (o.show !== false) bigP(tmp.p, 'идёт ответ');
+    const s = S(), spoke = s.utt.some(u => u.t0 >= st.seg.t0 - 100);
+    if (ME.hasAudio() && spoke && !X.ST.voice && (X.ST.silence || 0) > 1600 && t - st.seg.t0 > 1500) setTimeout(finish, 0);
+    if (t - st.seg.t0 > 45000) setTimeout(finish, 0);
+    return `${spoke ? '🎙 ответ идёт' : '… жду ответа'} · ${((t - st.seg.t0) / 1000).toFixed(1)} с${tmp.top.length ? ' · ' + esc(FACT[tmp.top[0]][1].toLowerCase()) : ''}`;
+  };
+  return st;
+}
+
+/* ================= РЕЖИМЫ ================= */
+let MODE = 'emo';
+const panel = $('#panel');
+const srcBtns = list => {
+  const map = { front: ['Фронтальная', () => camFor('self')], back: ['Основная камера', () => camFor('other')], file: ['Видео-файл', () => pickFile()], screen: ['Экран созвона', () => ME.startScreen()], photo: ['Фото', () => $('#fPic').click()] };
+  $('#srcs').innerHTML = list.map(k => `<button data-src="${k}">${map[k][0]}</button>`).join('') + '<button id="bStop">Стоп</button><button id="bRecV" class="hide">● Запись с разметкой</button>';
+  $('#srcs').querySelectorAll('[data-src]').forEach(b => b.onclick = map[b.dataset.src][1]);
+  $('#bStop').onclick = () => { ME.stop(); Q.stop(); big(''); MODES[MODE].finish && MODES[MODE].finish(); };
+  const rv = $('#bRecV'); if (typeof MediaRecorder !== 'undefined') { rv.classList.remove('hide'); rv.onclick = () => { if (ME.rec) { ME.stopRec(); rv.textContent = '● Запись с разметкой'; } else if (X.RUN && X.SRC === 'cam' && ME.startRec()) rv.textContent = '■ Остановить запись'; else toast('Запись работает с живой камерой'); }; }
+};
+let FILE_FRAMES = true;
+function pickFile(frames) { if (frames != null) FILE_FRAMES = frames; $('#fVid').click(); }
+const idleGuide = (title, text) => { $('#guide').innerHTML = `<div class="sn">Режим</div><h3>${esc(title)}</h3><p>${text}</p><div class="acts"><button class="pri" id="gStart" style="padding:0 28px">Начать</button></div>`; $('#gStart').onclick = () => MODES[MODE].intro(); };
+
+const SETS = {
+  self: ['Ты доволен тем, где ты сейчас в жизни?', 'Ты сегодня кому-нибудь соврал?', 'Есть человек, на которого ты злишься?', 'Ты уверен в своём главном решении этого года?', 'Тебе легко просить о помощи?'],
+  job: ['Почему ты ушёл с прошлого места?', 'Сколько ты зарабатывал там?', 'Ты когда-нибудь срывал сроки?', 'Есть ли у тебя другие предложения сейчас?', 'Что тебе не понравилось у прошлого руководителя?'],
+  biz: ['Вы готовы вложить свои деньги в этот проект?', 'У вас есть другие партнёры на эту сделку?', 'Цифры, которые вы назвали, точные?', 'Вы сможете выполнить это в срок?', 'Есть то, о чём вы мне не сказали?'],
+  deal: ['Это ваша лучшая цена?', 'Объект без обременений?', 'Почему продаёте?', 'Есть ещё покупатели?', 'Вы собственник?'],
+  date: ['Ты сейчас свободен?', 'Когда закончились твои последние отношения?', 'Ты хочешь серьёзных отношений?', 'Ты часто бываешь в приложениях знакомств?', 'Я тебе нравлюсь?'],
+  fun: ['Ты когда-нибудь ел что-то с пола?', 'Ты плакал на мультфильме?', 'Ты читаешь сообщения и не отвечаешь специально?', 'Ты гуглил себя?', 'Ты притворялся, что тебе понравился подарок?', 'Ты когда-нибудь врал, что уже в пути?', 'Ты пел в душе сегодня?']
+};
+const SETN = { self: 'Проверка себя', job: 'Собеседование', biz: 'Партнёр и инвестиции', deal: 'Сделка с недвижимостью', date: 'Знакомство', fun: 'Весёлые для эфира' };
+const CTRL = ['Как тебя зовут?', 'В каком городе ты сейчас?', 'Какого цвета твоя одежда?'];
+
+const MODES = {
+/* ---------- 1. Эмоции ---------- */
+emo: {
+  name: 'Эмоции', srcs: ['front', 'back', 'file'],
+  idle() { idleGuide('Эмоции и отпечаток', 'Камера считывает 8 эмоций в реальном времени. За 2 минуты пройдёшь калибровку-челлендж и получишь свой эмоциональный отпечаток — карточку для сторис.'); },
+  intro() {
+    sheet({ title: 'Эмоции и отпечаток', sub: 'Ведущий проведёт по шагам: сначала норма твоего лица, потом короткий челлендж, потом свободный режим и карточка.', roles: [{ k: 'self', t: 'Я в кадре', d: 'Фронтальная камера, телефон перед тобой' }, { k: 'other', t: 'Считываю другого', d: 'Основная камера на человека' }], need: ['свет спереди', 'лицо крупно', '2 минуты'],
+      steps: ['Поставить камеру — проверю свет и лицо', 'Замереть на 5 секунд — это твоя норма', 'Челлендж: улыбка, удивление, гнев, грусть, взгляд, моргание', 'Свободный режим с живым графиком', 'Карточка «Эмоциональный отпечаток»'],
+      go: async r => { if (await camFor(r)) this.start(); } });
+  },
+  start() {
+    Q.run([step.cam(), step.still(5), step.task('smile'), step.task('brows'), step.task('frown'), step.task('sad'), step.task('left'), step.task('right'), step.task('blink'),
+      { k: 'free', title: 'Свободный режим', text: 'Говори, вспоминай, реагируй. В панели режима — живой поток эмоций. Когда наиграешься — собери отпечаток.', say: 'Калибровка пройдена. Теперь свободный режим. Говори и реагируй, а я считываю.', btns: [['Собрать отпечаток', 'pri', () => Q.next()]] },
+      { k: 'fin', title: 'Твой отпечаток готов', text: 'Ниже разбор и карточка. Можно начать заново или перейти в детектор.', say: 'Готово. Твой эмоциональный отпечаток собран.', enter: () => this.finish(), btns: [['Ещё раз', '', () => this.start()], ['В детектор', 'pri', () => go('det')]] }]);
+  },
+  panel() { return `<div class="k">Эмоции</div><h2>Что видит камера</h2><p class="lead">Восемь эмоций каждый кадр, поток за последние 30 секунд и вспышки микровыражений.</p>
+    <div class="card"><div class="k">Сейчас</div><div id="eBars">${liveEmo()}</div></div>
+    <div class="sec"><h3>Поток эмоций</h3><canvas class="ch" id="eStream"></canvas><div class="row k" style="margin-top:6px">${EMO.slice(0, 7).map(e => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${e[2]}"></i> ${e[1]}</span>`).join('')}</div></div>
+    <div class="sec" id="eRes"></div>`; },
+  tick() { const el = $('#eBars'); if (el) el.innerHTML = liveEmo(); },
+  charts() { const s = S(); if (!s || !s.frames.length) return; const t1 = s.frames[s.frames.length - 1].t; C.stream($('#eStream'), s.frames, Math.max(0, t1 - 30000), Math.max(t1, 1000)); },
+  finish() {
+    const s = S(), P = s && profile(s), el = $('#eRes'); if (!el) return;
+    if (!P) { el.innerHTML = '<p class="card">Мало данных: лицо было видно меньше пары секунд.</p>'; return; }
+    el.innerHTML = `<h3>Разбор</h3>${profileHTML(P)}<div class="sec" id="eCard"></div>`; showCard(P, 'Эмоциональный отпечаток', $('#eCard'));
+    saveHist({ kind: 'Эмоции', title: P.type[0], sum: `напряжение ${pct(P.st)}%, выразительность ${pct(P.expr)}%` });
+  }
+},
+
+/* ---------- 2. Детектор ---------- */
+det: {
+  name: 'Детектор', srcs: ['front', 'back', 'screen', 'file'],
+  idle() { idleGuide('Детектор: вероятность неправды', 'Калибровка на честных ответах, потом твои вопросы. На каждый ответ — процент и что его выдало. Можно проверить себя (вопросы задаёт ведущий голосом) или другого человека.'); },
+  intro() {
+    const self = this;
+    sheet({ title: 'Детектор', sub: 'Алгоритм сравнивает каждый ответ с нормой этого человека по 16 признакам: моргание, задержка ответа, голос, взгляд, губы, микровыражения, пульс, руки.',
+      roles: [{ k: 'self', t: 'Проверить себя', d: 'Фронтальная камера. Ведущий сам читает вопросы вслух — ты отвечаешь в камеру.' }, { k: 'other', t: 'Проверить другого', d: 'Основная камера на человека. Вопросы на экране — ты читаешь их вслух, человек отвечает.' }, { k: 'meet', t: 'По видеосвязи', d: 'С компьютера: захват окна Zoom или Meet с собеседником.' }],
+      extra: `<div class="k" style="margin-top:8px">Набор вопросов</div><select id="shSet" style="width:100%;margin:6px 0">${Object.entries(SETN).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}<option value="own">Свои вопросы</option></select><textarea id="shOwn" class="hide" placeholder="Каждый вопрос с новой строки"></textarea><label class="row k" style="margin:6px 0"><input type="checkbox" id="shBody" style="min-height:0;width:16px;height:16px"> Учитывать тело (руки, поза) — нужен человек в кадре по пояс</label>`,
+      bind: box => { box.querySelector('#shSet').onchange = e => box.querySelector('#shOwn').classList.toggle('hide', e.target.value !== 'own'); },
+      need: ['лицо крупно', 'тихое место', '3–5 минут'],
+      steps: ['Проверка камеры и света', 'Норма: 6 секунд спокойно', 'Три контрольных вопроса — отвечать честно', 'Твои вопросы по одному: процент сразу после ответа', 'Итог с графиками; можно отметить, где была правда — алгоритм учится'],
+      go: async r => {
+        const set = $('#shSet') ? $('#shSet').value : 'self'; const own = ($('#shOwn') ? $('#shOwn').value : '').split('\n').map(x => x.trim()).filter(Boolean);
+        self.qs = set === 'own' && own.length ? own : SETS[set] || SETS.self; self.role = r; self.bodyOpt = $('#shBody') && $('#shBody').checked;
+        if (r === 'meet') { X.FACES = 1; X.BODY = false; if (await ME.startScreen()) self.start(); } else { X.FACES = 1; if (await camFor(r)) self.start(); }
+      } });
+  },
+  start() {
+    const selfR = this.role === 'self', who = selfR ? 'Отвечай' : 'Пусть человек отвечает';
+    const steps = [step.cam(selfR ? 'Лицо' : 'Лицо человека'), step.still(6, 'Норма лица', (selfR ? 'Сиди спокойно' : 'Попроси человека сидеть спокойно') + ' и смотреть в камеру 6 секунд.', 'Сиди спокойно и смотри в камеру.')];
+    CTRL.forEach((q, i) => steps.push(Object.assign(askStep({ text: q, kind: 'ctrl', self: selfR, show: false, yesno: false, onDone: () => { if (i === 2) { const s = S(), cs = s.segs.filter(x => x.kind === 'ctrl'); s.cal = { t0: Math.min(s.cal ? s.cal.t0 : Infinity, cs[0].t0), t1: cs[cs.length - 1].ta, arr: [], done: true }; } } }), { title: `Контрольный ${i + 1} из 3`, tag: who + ' честно' })));
+    this.qs.forEach((q, i) => steps.push(Object.assign(askStep({ text: q, self: selfR, onDone: seg => { bigP(seg.p, verdictWord(seg.p), true); this.list(); } }), { title: `Вопрос ${i + 1} из ${this.qs.length}`, tag: 'проверка' })));
+    steps.push({ k: 'fin', title: 'Итог', text: 'Отметь в списке ответов, где на самом деле была правда, а где нет — так алгоритм учится на твоих людях.', say: 'Готово. Смотри итог.', enter: () => this.finish(), btns: [['Ещё вопрос', '', () => this.more()], ['Копировать отчёт', '', () => copy(report('детектор'))], ['Заново', 'pri', () => this.intro()]] });
+    Q.run(steps);
+  },
+  more() {
+    const el = $('#guide');
+    el.innerHTML = `<h3>Свой вопрос</h3><input id="mQ" style="width:100%" placeholder="Напиши вопрос"><div class="acts"><button class="pri" id="mGo">Задать</button></div>`;
+    $('#mGo').onclick = () => { const v = $('#mQ').value.trim(); if (!v) return; Q.steps.splice(Q.i, 0, Object.assign(askStep({ text: v, self: this.role === 'self', onDone: seg => { bigP(seg.p, verdictWord(seg.p), true); this.list(); } }), { title: 'Дополнительный вопрос', tag: 'проверка' })); Q.i--; Q.next(); };
+  },
+  panel() { return `<div class="k">Детектор</div><h2>Вероятность неправды</h2><p class="lead">Процент — насколько ответ отличается от нормы этого человека. Ниже — что именно повлияло.</p>
+    <div class="meters" id="dM"></div>
+    <div class="sec"><h3>Лента</h3><canvas class="ch" id="dTL"></canvas><p class="k" style="margin:6px 0 0">Линия — напряжение лица; полосы — ответы (цвет по проценту); штрихи снизу — моргания; точки сверху — микровыражения.</p></div>
+    <div class="sec"><h3>Ответы</h3><div class="qs" id="dList"><p class="k">Ответы появятся здесь.</p></div></div>
+    <div class="sec" id="dMat"></div>
+    <div class="sec card"><div class="k">Алгоритм MIGI Veritas</div><p style="margin:6px 0">Обучен на ${ME.model().n} размеченных ответах${ME.model().n ? `, попаданий ${pct(ME.model().hit / ME.model().n)}%` : ''}.</p><button id="dReset" style="font-size:13px;min-height:36px">Сбросить обучение</button></div>`; },
+  bindPanel() { $('#dReset').onclick = () => { ME.resetModel(); toast('Веса сброшены'); }; },
+  list() {
+    const el = $('#dList'), s = S(); if (!el || !s) return; const qs = s.segs.filter(x => x.kind !== 'ctrl' && x.p != null);
+    el.innerHTML = qs.length ? qs.slice().reverse().map(x => segCard(x, { label: true })).join('') : '<p class="k">Ответы появятся здесь.</p>';
+    bindLabels(el, () => this.list());
+    const m = $('#dMat'); if (m && qs.length) m.innerHTML = `<h3>Карта признаков</h3><p class="k" style="margin:0 0 6px">Чем краснее клетка, тем сильнее признак сработал в ответе с этим номером.</p>${factorMatrix(qs)}`;
+  },
+  tick(t) {
+    const el = $('#dM'), s = S(); if (!el || !s) return; if (this._m && t - this._m < 400) return; this._m = t;
+    el.innerHTML = [['Пульс', X.ST.hrv ? Math.round(X.ST.hrv) : '…', s.baseHr ? 'норма ' + Math.round(s.baseHr) : 'уд/мин'], ['Моргания', Math.round(ME.blinkRate(t - 30000, t)) || '—', 'в минуту'], ['Напряжение', pct(Math.min(1, s.tr[0].stress * 1.6)) + '%', 'лицо'], ['Голос', (() => { const r = s.frames.slice(-60).filter(f => f.pi).map(f => f.pi); return r.length ? Math.round(median(r)) : '—'; })(), s.basePitch ? 'норма ' + Math.round(s.basePitch) + ' Гц' : 'Гц'], ['Микро', s.micro.length, 'вспышки'], ['Кивки / нет', s.heads.filter(h => h.k === 'nod').length + '/' + s.heads.filter(h => h.k === 'shake').length, 'голова']].map(([a, b, c]) => `<div class="m"><small>${a}</small><b>${b}</b><em>${c}</em></div>`).join('');
+  },
+  charts() {
+    const s = S(); if (!s || !s.frames.length) return; const t1 = s.frames[s.frames.length - 1].t, t0 = X.SRC === 'file' ? 0 : Math.max(0, t1 - 90000);
+    C.lines($('#dTL'), [{ pts: s.frames.filter(f => f.st != null).map(f => [f.t, Math.min(1, f.st * 1.6)]), col: cssv('--fg'), label: 'напряжение' }, { pts: s.hr.map(h => [h[0], (h[1] - 50) / 80]), col: '#FF5C5C', w: 1.5, label: 'пульс' }],
+      { t0, t1: Math.max(t1, t0 + 10000), bands: s.segs.filter(x => x.ta).map(x => ({ t0: x.t0, t1: x.ta, col: x.kind === 'ctrl' ? 'rgba(128,128,128,.18)' : x.p > .6 ? 'rgba(255,92,92,.28)' : x.p > .38 ? 'rgba(245,196,81,.28)' : 'rgba(200,255,46,.25)' })), ticks: s.blinks.map(b => ({ t: b.t, col: cssv('--mu') })), dots: s.micro.map(m => ({ t: m.t, col: EMO.find(e => e[0] === m.k)[2] })) });
+  },
+  finish() {
+    this.list(); const s = S(); if (!s) return; const qs = s.segs.filter(x => x.kind === 'q' && x.p != null);
+    if (qs.length) saveHist({ kind: 'Детектор', title: qs[0].text, sum: qs.map(x => pct(x.p) + '%').join(' · '), segs: qs.map(x => ({ text: x.text, p: x.p })) });
+  }
+},
+
+/* ---------- 3. Клиент ---------- */
+client: {
+  name: 'Клиент', srcs: ['back', 'front', 'screen', 'file'], bodyOpt: true,
+  idle() { idleGuide('Переговоры с клиентом', 'Подсказчик на встрече: интерес, согласие, сомнение и напряжение клиента в реальном времени. Отмечаешь тему — «цена», «условия», — и видишь, как он на неё отреагировал.'); },
+  intro() {
+    sheet({ title: 'Клиент', sub: 'Положи телефон на стол основной камерой на клиента или захвати окно созвона. Система не говорит «врёт», она показывает, где интерес растёт, а где появляется сопротивление.',
+      roles: [{ k: 'other', t: 'Встреча вживую', d: 'Телефон стоит на столе, камера на клиента' }, { k: 'meet', t: 'Созвон Zoom / Meet', d: 'С компьютера: захват окна с клиентом' }, { k: 'self', t: 'Тренировка', d: 'Фронтальная камера: потренируй питч на себе' }],
+      need: ['лицо клиента крупно', 'плечи в кадре — для позы', '20 секунд на норму'],
+      steps: ['Проверка: вижу лицо клиента', '20 секунд обычного разговора — норма клиента', 'Встреча: четыре шкалы и живые подсказки', 'Нажимаешь тему, когда её озвучиваешь — видишь реакцию', 'Отчёт: реакция на каждую тему и рекомендации'],
+      go: async r => { this.role = r; X.FACES = 1; X.BODY = true; if (r === 'meet') { X.BODY = false; if (await ME.startScreen()) this.start(); } else if (await camFor(r)) this.start(); } });
+  },
+  start() {
+    this.m = { I: .5, A: .3, D: .2, T: .2, hist: [], topics: [], tipAt: 0, tip: '' };
+    Q.run([step.cam('Лицо клиента'), { k: 'base', title: 'Норма клиента', text: 'Поговорите 20 секунд о нейтральном: как добрались, как дела. Не о деле.', say: '', dur: 20000, enter: calStart, done: calEnd, okText: 'Норма снята', live: () => 'идёт калибровка…' },
+      { k: 'live', title: 'Встреча идёт', text: 'Когда озвучиваешь важную тему — нажми её кнопку в панели режима. Подсказки появятся сами.', btns: [['Завершить встречу', 'pri', () => Q.next()]] },
+      { k: 'fin', title: 'Отчёт по встрече', text: 'Реакция на темы и рекомендации — в панели режима.', enter: () => this.finish(), btns: [['Новая встреча', 'pri', () => this.intro()], ['Копировать', '', () => copy(this.txt || '')]] }]);
+    this.renderTopics();
+  },
+  panel() { return `<div class="k">Клиент</div><h2>Пульс переговоров</h2><p class="lead">Интерес, согласие, сомнение и напряжение клиента — относительно его собственной нормы.</p>
+    <div class="gauges" id="cG"></div><div class="tip" id="cTip"><small>Подсказка</small>Начни встречу — подсказки появятся здесь.</div>
+    <div class="sec"><h3>Темы</h3><p class="k" style="margin:0 0 6px">Нажимай в момент, когда говоришь об этом. Реакция считается 8 секунд.</p><div class="topics" id="cT"></div><div class="row" style="margin-top:6px"><input id="cOwn" placeholder="Своя тема" style="flex:1"><button id="cAdd">Отметить</button></div></div>
+    <div class="sec"><h3>Динамика встречи</h3><canvas class="ch" id="cTL"></canvas></div>
+    <div class="sec"><h3>Реакция на темы</h3><div id="cR"><p class="k">Отметь хотя бы одну тему.</p></div></div><div class="sec" id="cRep"></div>`; },
+  bindPanel() { this.renderTopics(); $('#cAdd').onclick = () => { const v = $('#cOwn').value.trim(); if (v) { this.mark(v); $('#cOwn').value = ''; } }; },
+  renderTopics() { const el = $('#cT'); if (!el) return; el.innerHTML = ['Цена', 'Предложение', 'Сроки', 'Условия', 'Гарантии', 'Конкуренты', 'Следующий шаг', 'Решение'].map(n => `<button data-tp="${n}">${n}</button>`).join(''); el.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => this.mark(b.dataset.tp)); },
+  mark(name) { if (!X.RUN || !this.m) { toast('Сначала начни встречу'); return; } const t = now(); this.m.topics.push({ name, t0: t, t1: t + 8000, pre: this.snap(t - 8000, t) }); toast('Отмечено: ' + name); },
+  snap(a, b) { const h = this.m.hist.filter(x => x[0] >= a && x[0] <= b); return h.length ? { I: mean(h.map(x => x[1])), A: mean(h.map(x => x[2])), D: mean(h.map(x => x[3])) } : { I: this.m.I, A: this.m.A, D: this.m.D }; },
+  tick(t) {
+    const m = this.m, s = S(), L = L0(); if (!m || !s || !L) return;
+    const win = s.frames.slice(-90).filter(f => f.ok), av = mean(win.map(f => f.av || 0));
+    const nods = s.heads.filter(h => h.k === 'nod' && t - h.t < 6000).length, shakes = s.heads.filter(h => h.k === 'shake' && t - h.t < 6000).length;
+    const b = s.body.last, e = L.E.e;
+    const I = clamp(.35 * (1 - av) + .25 * e.joy + .12 * e.surprise + .15 * Math.min(1, nods * .5) + .1 * (b && b.lean > .1 ? 1 : 0) + .1 * (1 - e.neutral), 0, 1);
+    const A = clamp(.4 * Math.min(1, nods * .5) + .35 * mean(win.map(f => f.du || 0)) * 3 + .25 * (b ? b.open : .5), 0, 1);
+    const D = clamp(.25 * mean(win.map(f => f.pr || 0)) * 2 + .2 * clamp((L.E.knitT || 0) / 2, 0, 1) + .2 * e.contempt * 3 + .15 * Math.min(1, shakes) + .1 * av + .1 * (b ? b.hf : 0), 0, 1);
+    const T = clamp(s.tr[0].stress * 1.6, 0, 1);
+    m.I += (I - m.I) * .05; m.A += (A - m.A) * .05; m.D += (D - m.D) * .05; m.T += (T - m.T) * .05;
+    if (!m.lh || t - m.lh > 250) { m.lh = t; m.hist.push([t, m.I, m.A, m.D, m.T]); }
+    for (const tp of m.topics) if (!tp.done && t >= tp.t1) { tp.done = true; const po = this.snap(tp.t0, tp.t1); const mic = s.micro.filter(x => x.t >= tp.t0 && x.t <= tp.t1 && NEG.has(x.k)).length; tp.react = clamp((po.I - tp.pre.I) + (po.A - tp.pre.A) - (po.D - tp.pre.D) * 1.3 - mic * .12, -1, 1); tp.post = po; tp.mic = mic; this.reacts(); }
+    if (t - m.tipAt > 3000) { m.tipAt = t; const tip = m.D > .45 ? ['Сомнение', 'Спроси прямо: «Что вас смущает?» — и замолчи.'] : m.T > .55 ? ['Напряжение', 'Снизь давление: сделай паузу, расскажи историю, предложи воду.'] : m.I < .35 ? ['Интерес падает', 'Задай вопрос о его задаче — верни внимание к нему.'] : m.A > .5 ? ['Согласие', 'Хороший момент: зафиксируй договорённость и предложи следующий шаг.'] : m.I > .6 ? ['Интерес высокий', 'Продолжай в том же направлении, добавь конкретику и цифры.'] : ['Нейтрально', 'Задавай открытые вопросы, наблюдай за реакцией на темы.'];
+      if (s.micro.length && t - s.micro[s.micro.length - 1].t < 3000 && NEG.has(s.micro[s.micro.length - 1].k)) tip.splice(0, 2, 'Мелькнула негативная эмоция', 'Последняя фраза задела. Уточни: «Как вам такой вариант?»');
+      const el = $('#cTip'); if (el) el.innerHTML = `<small>${esc(tip[0])}</small>${esc(tip[1])}`; }
+    if (!m.lg || t - m.lg > 400) { m.lg = t; const g = $('#cG'); if (g) g.innerHTML = C.gauge(m.I, 'Интерес', '', 'var(--ac)') + C.gauge(m.A, 'Согласие', '', 'var(--ac)') + C.gauge(m.D, 'Сомнение', '', 'var(--bad)') + C.gauge(m.T, 'Напряжение', '', '#F5C451'); }
+  },
+  reacts() { const el = $('#cR'); if (!el) return; const tp = this.m.topics.filter(x => x.done); el.innerHTML = tp.length ? C.bars(tp.map(x => [x.name, x.react, null, x.react > .08 ? 'позитив' : x.react < -.08 ? 'против' : 'ровно']), true) : '<p class="k">Реакция появится через 8 секунд после отметки.</p>'; },
+  charts() { const m = this.m; if (!m || !m.hist.length) return; const t1 = m.hist[m.hist.length - 1][0], t0 = Math.max(0, t1 - 180000); C.lines($('#cTL'), [{ pts: m.hist.map(h => [h[0], h[1]]), col: '#C8FF2E', w: 2.4, label: 'интерес' }, { pts: m.hist.map(h => [h[0], h[2]]), col: cssv('--fg'), label: 'согласие' }, { pts: m.hist.map(h => [h[0], h[3]]), col: '#FF5C5C', label: 'сомнение' }], { t0, t1: Math.max(t1, t0 + 10000), bands: m.topics.map(x => ({ t0: x.t0, t1: x.t1, col: 'rgba(128,128,128,.14)', label: x.name })) }); },
+  finish() {
+    const m = this.m, el = $('#cRep'); if (!m || !el || !m.hist.length) return;
+    const tp = m.topics.filter(x => x.done).sort((a, b) => b.react - a.react), best = tp[0], worst = tp[tp.length - 1];
+    const aI = mean(m.hist.map(h => h[1])), aD = mean(m.hist.map(h => h[3])), aA = mean(m.hist.map(h => h[2]));
+    const rec = [];
+    if (worst && worst.react < -.05) rec.push(`Сопротивление на теме «${worst.name}». Подготовь аргументы и вопрос «что для вас важно здесь?».`);
+    if (best && best.react > .05) rec.push(`Лучше всего зашла тема «${best.name}». Начни следующую встречу с неё.`);
+    if (aD > .4) rec.push('В целом много сомнения: клиенту не хватает доверия или конкретики. Дай кейсы и цифры.');
+    if (aI < .4) rec.push('Интерес был невысоким — больше спрашивай о его задачах, меньше рассказывай о себе.');
+    if (aA > .45) rec.push('Сигналов согласия много — можно переходить к предложению и срокам.');
+    if (!rec.length) rec.push('Встреча прошла ровно. Отмечай больше тем — так видно, что работает.');
+    this.txt = `MIGI · Встреча с клиентом ${new Date().toLocaleString('ru')}\nИнтерес ${pct(aI)}%, согласие ${pct(aA)}%, сомнение ${pct(aD)}%\n` + tp.map(x => `${x.name}: ${x.react > .08 ? 'позитив' : x.react < -.08 ? 'сопротивление' : 'ровно'} (${Math.round(x.react * 100)})`).join('\n') + '\n\n' + rec.join('\n');
+    el.innerHTML = `<h3>Итог встречи</h3><div class="meters"><div class="m"><small>Средний интерес</small><b>${pct(aI)}%</b></div><div class="m"><small>Согласие</small><b>${pct(aA)}%</b></div><div class="m"><small>Сомнение</small><b>${pct(aD)}%</b></div><div class="m"><small>Тем отмечено</small><b>${tp.length}</b></div></div><div class="card" style="margin-top:10px"><div class="k">Рекомендации</div><ul style="margin:6px 0 0;padding-left:18px">${rec.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    saveHist({ kind: 'Клиент', title: 'Встреча · ' + tp.length + ' тем', sum: `интерес ${pct(aI)}%, сомнение ${pct(aD)}%` });
+  }
+},
+
+/* ---------- 4. Эфир ---------- */
+live: {
+  name: 'Эфир', srcs: ['front', 'back'],
+  idle() { idleGuide('Шоу для прямого эфира', 'Сценарий для TikTok: калибровка-челлендж на глазах у зрителей, вопросы из чата с большим вердиктом на экране, история на правдоподобие и финальная карточка.'); },
+  intro() {
+    sheet({ title: 'Эфир', sub: 'Ведущий голосом ведёт шоу, на экране крупные вердикты. Для эфира с компьютера: TikTok LIVE Studio → захват окна браузера, кнопка «Сцена» сделает кадр вертикальным.',
+      roles: [{ k: 'self', t: 'Я в кадре', d: 'Отвечаю на вопросы зрителей сам' }, { k: 'other', t: 'Гость в кадре', d: 'Камера на гостя, вопросы задаю я' }],
+      need: ['свет спереди', 'тишина вокруг', 'включи звук ведущего 🔊'],
+      steps: ['Приветствие и проверка камеры', 'Челлендж: улыбка, удивление, взгляд, моргание — с галочками на экране', 'Норма: 5 секунд спокойно', 'Вопросы из чата: читаешь вопрос — отвечаешь — большой вердикт', 'История на правдоподобие, 30 секунд', 'Финал: счёт эфира и карточка'],
+      go: async r => { this.role = r; X.FACES = 1; X.BODY = false; if (await camFor(r)) this.start(); } });
+  },
+  start() {
+    this.score = []; const st = $('#stage'); st.classList.add('tall');
+    Q.run([{ k: 'hi', title: 'Привет, эфир!', text: 'Скажи зрителям, что сейчас детектор MIGI будет считывать тебя в реальном времени. Нажми, когда готов.', say: 'Привет, эфир! Детектор MIGI включён. Сейчас проверим, можно ли тебя считать.', btns: [['Поехали', 'pri', () => Q.next()]] },
+      step.cam(), step.task('smile'), step.task('brows'), step.task('left'), step.task('right'), step.task('blink'), step.still(5, 'Замри на 5 секунд', 'Это твоя норма. Не двигайся, смотри в камеру.'),
+      this.chatStep(),
+      { k: 'fin', title: 'Финал эфира', text: 'Счёт и карточка — в панели режима. Покажи её зрителям.', say: 'Эфир окончен. Вот твой итог.', enter: () => this.finish(), btns: [['Ещё раунд', 'pri', () => { Q.steps.splice(Q.i, 0, this.chatStep()); Q.i--; Q.next(); }]] }]);
+  },
+  chatStep() {
+    const self = this; const st = { k: 'chat', title: 'Вопрос из чата', tag: 'раунд', text: 'Впиши вопрос зрителя или возьми случайный. Потом нажми «Отвечаю» и отвечай.' };
+    st.ui = () => `<div class="row"><input id="lvQ" style="flex:1" placeholder="Вопрос зрителя" value="${esc(self.q || '')}"><button id="lvR">Случайный</button></div>`;
+    st.bind = g => { g.querySelector('#lvR').onclick = () => { const a = SETS.fun; self.q = a[Math.floor(Math.random() * a.length)]; g.querySelector('#lvQ').value = self.q; }; };
+    st.btns = [['Отвечаю', 'pri', () => { const v = ($('#lvQ').value || '').trim(); if (!v) { toast('Впиши вопрос'); return; } self.q = ''; const a = askStep({ text: v, self: self.role === 'self', yesno: false, onDone: seg => { self.score.push(seg); bigP(seg.p, verdictWord(seg.p).toUpperCase(), true); ME.say(verdictWord(seg.p) + '. ' + pct(seg.p) + ' процентов.'); self.list(); } }); a.title = 'Отвечай'; a.tag = 'раунд ' + (self.score.length + 1); const after = { k: 'after', title: 'Что дальше?', text: 'Ещё вопрос, история на правдоподобие или финал.', btns: [['Ещё вопрос', 'pri', () => { Q.steps.splice(Q.i + 1, 0, self.chatStep()); Q.next(); }], ['История 30 с', '', () => { Q.steps.splice(Q.i + 1, 0, self.storyStep()); Q.next(); }], ['Финал', '', () => Q.jump('fin')]] }; Q.steps.splice(Q.i + 1, 0, a, after); Q.next(); }], ['История 30 с', '', () => { Q.steps.splice(Q.i + 1, 0, self.storyStep()); Q.next(); }], ['Финал', '', () => Q.jump('fin')]];
+    return st;
+  },
+  storyStep() {
+    const self = this; const st = { k: 'story', title: 'История на правдоподобие', text: 'Расскажи историю из жизни — правдивую или выдуманную. Зрители гадают, а система считает 30 секунд.', say: 'Рассказывай историю. У тебя тридцать секунд.', dur: 30000, okText: 'Время!' };
+    st.enter = () => { st.seg = { kind: 'q', t0: now(), text: 'История' }; S().segs.push(st.seg); };
+    st.live = t => { if (t - (st._lt || 0) < 400) return null; st._lt = t; const tmp = ME.scoreSeg({ ...st.seg, ta: t }); bigP(tmp.p, 'история'); return `осталось ${Math.max(0, Math.ceil((30000 - (t - st.seg.t0)) / 1000))} с`; };
+    const after = { k: 'after2', title: 'Что дальше?', btns: [['Вопрос из чата', 'pri', () => { Q.steps.splice(Q.i + 1, 0, self.chatStep()); Q.next(); }], ['Финал', '', () => Q.jump('fin')]] };
+    st.done = () => { st.seg.ta = now(); ME.scoreSeg(st.seg); self.score.push(st.seg); bigP(st.seg.p, verdictWord(st.seg.p).toUpperCase(), true); ME.say('История: ' + verdictWord(st.seg.p).toLowerCase()); self.list(); Q.steps.splice(Q.i + 1, 0, after); };
+    return st;
+  },
+  panel() { return `<div class="k">Эфир</div><h2>Шоу-режим</h2><p class="lead">Крупный вердикт на экране, голос ведущего и счёт эфира.</p>
+    <div class="row"><button id="lvScene" class="inv">Сцена на весь экран</button><button id="lvVert">Вертикальный кадр</button></div>
+    <div class="sec card"><div class="k">Сейчас</div><div id="lvBars">${liveEmo()}</div></div>
+    <div class="sec"><h3>Раунды</h3><div class="qs" id="lvList"><p class="k">Раунды появятся здесь.</p></div></div><div class="sec" id="lvRes"></div>`; },
+  bindPanel() {
+    $('#lvScene').onclick = () => { const st = $('#stage'); try { st.requestFullscreen ? st.requestFullscreen() : st.webkitRequestFullscreen(); } catch (e) { toast('Полный экран недоступен'); } };
+    $('#lvVert').onclick = () => $('#stage').classList.toggle('tall');
+  },
+  tick() { const el = $('#lvBars'); if (el && (!this._b || performance.now() - this._b > 300)) { this._b = performance.now(); el.innerHTML = liveEmo(); } },
+  list() { const el = $('#lvList'); if (!el) return; el.innerHTML = this.score.length ? this.score.slice().reverse().map(x => segCard(x, { label: true })).join('') : '<p class="k">Раунды появятся здесь.</p>'; bindLabels(el, () => this.list()); },
+  finish() {
+    const s = S(), P = s && profile(s), el = $('#lvRes'); if (!el) return;
+    const sc = this.score; const avg = sc.length ? mean(sc.map(x => x.p)) : 0;
+    el.innerHTML = `<h3>Счёт эфира</h3><div class="meters"><div class="m"><small>Раундов</small><b>${sc.length}</b></div><div class="m"><small>Средний процент</small><b>${pct(avg)}%</b></div><div class="m"><small>Похоже на правду</small><b>${sc.filter(x => x.p <= .38).length}</b></div><div class="m"><small>Похоже на ложь</small><b>${sc.filter(x => x.p > .6).length}</b></div></div>${sc.length ? `<div class="card" style="margin-top:10px">${C.bars(sc.map((x, i) => [(i + 1) + '. ' + (x.text || '').slice(0, 18), x.p, x.p > .6 ? 'var(--bad)' : x.p > .38 ? '#F5C451' : 'var(--ac)']))}</div>` : ''}<div class="sec" id="lvCard"></div>`;
+    if (P) showCard(P, 'Итог эфира', $('#lvCard'));
+    saveHist({ kind: 'Эфир', title: sc.length + ' раундов', sum: 'средний ' + pct(avg) + '%' });
+  }
+},
+
+/* ---------- 5. Тело ---------- */
+body: {
+  name: 'Тело', srcs: ['back', 'front', 'file'], body: true,
+  idle() { idleGuide('Язык тела', 'Скелет в реальном времени: открытая или закрытая поза, руки у лица, жесты, наклон к собеседнику, пожимание плечами.'); },
+  intro() {
+    sheet({ title: 'Язык тела', sub: 'Поставь телефон так, чтобы человек был виден минимум по пояс. Система строит скелет из 33 точек и считывает позу.',
+      roles: [{ k: 'other', t: 'Считываю другого', d: 'Основная камера, человек в 1,5–2 метрах' }, { k: 'self', t: 'Себя', d: 'Фронтальная камера, отойди от телефона' }],
+      need: ['видно плечи и руки', '1,5–2 метра', 'модель тела ≈ 12 МБ'],
+      steps: ['Отойти — проверю, что видны плечи и руки', 'Норма позы: 5 секунд спокойно', 'Калибровка: скрестить руки, коснуться лица, пожестикулировать', 'Живой режим со шкалами', 'Разбор позы'],
+      go: async r => { X.FACES = 1; X.BODY = true; if (await camFor(r)) this.start(); } });
+  },
+  start() {
+    Q.run([step.body(), step.still(5, 'Стой спокойно 5 секунд', 'Руки свободно, смотри в камеру. Это норма позы.'), step.bodyTask('cross'), step.bodyTask('touch'), step.bodyTask('gest'),
+      { k: 'free', title: 'Живой режим', text: 'Общайся как обычно. В панели режима — открытость, жесты, касания лица.', say: 'Калибровка тела пройдена.', btns: [['Разбор', 'pri', () => Q.next()]] },
+      { k: 'fin', title: 'Разбор позы', enter: () => this.finish(), btns: [['Заново', 'pri', () => this.intro()]] }]);
+  },
+  panel() { return `<div class="k">Тело</div><h2>Язык тела</h2><p class="lead">Поза, руки и жесты — сигналы, которые человек контролирует хуже, чем лицо.</p><div class="gauges" id="bG"></div><div class="sec"><h3>Динамика позы</h3><canvas class="ch" id="bTL"></canvas><p class="k" style="margin:6px 0 0">Линия — открытость позы; красные полосы — скрещённые руки; штрихи снизу — касания лица.</p></div><div class="sec" id="bRes"></div>`; },
+  tick(t) {
+    if (this._g && t - this._g < 400) return; this._g = t; const s = S(), b = s && s.body.last, g = $('#bG'); if (!g) return;
+    const dur = s.frames.length ? (s.frames[s.frames.length - 1].t - s.frames[0].t) / 60000 : 0;
+    g.innerHTML = C.gauge(b ? b.open : 0, 'Открытость', b ? (b.crossed ? 'руки скрещены' : b.hidden ? 'кисти спрятаны' : 'открыта') : 'нет тела') + C.gauge(clamp((b ? b.ge : 0) * 4, 0, 1), 'Жестикуляция', (dur > .1 ? Math.round(s.body.gest / dur) : 0) + ' жестов/мин') + C.gauge(clamp(s.body.touches.length / 10, 0, 1), 'Касания лица', s.body.touches.length + ' раз', 'var(--bad)') + C.gauge(b ? (b.lean + 1) / 2 : .5, 'Наклон', b ? (b.lean > .15 ? 'к собеседнику' : b.lean < -.15 ? 'отстраняется' : 'ровно') : '—', cssv('--fg'));
+  },
+  charts() { const s = S(); if (!s) return; const fr = s.frames.filter(f => f.b); if (!fr.length) return; const t1 = fr[fr.length - 1].t, t0 = X.SRC === 'file' ? 0 : Math.max(0, t1 - 90000); const bands = []; let st = null; for (const f of fr) { if (f.b[1] && st == null) st = f.t; if (!f.b[1] && st != null) { bands.push({ t0: st, t1: f.t, col: 'rgba(255,92,92,.25)' }); st = null; } } C.lines($('#bTL'), [{ pts: fr.map(f => [f.t, f.b[0]]), col: '#C8FF2E', w: 2.4, label: 'открытость', fill: 'rgba(200,255,46,.12)' }], { t0, t1: Math.max(t1, t0 + 10000), bands, ticks: s.body.touches.map(x => ({ t: x.t, col: '#FF5C5C' })) }); },
+  finish() { const el = $('#bRes'); if (el) el.innerHTML = bodyReport(S()); }
+},
+
+/* ---------- 6. Видео ---------- */
+video: {
+  name: 'Видео', srcs: ['file'], bodyOpt: true,
+  idle() { idleGuide('Разбор любого видео', 'Загрузи интервью, переговоры, сторис или запись, где человек что-то делает. Покадровый разбор лица, тела и голоса, ключевые моменты с кадрами и полный отчёт с графиками.'); },
+  intro() {
+    sheet({ title: 'Разбор видео', sub: 'Покадровый режим проходит ролик кадр за кадром — точнее и не зависит от скорости телефона. Звук для голоса и пауз берётся из файла.',
+      roles: [{ k: 'frames', t: 'Покадрово (точно)', d: '8–12 кадров в секунду, можно оставить вкладку и ждать' }, { k: 'live', t: 'В реальном времени', d: 'Видео играет со звуком, можно ставить метки вопросов' }],
+      extra: `<label class="row k" style="margin:8px 0"><input type="checkbox" id="shB" checked style="min-height:0;width:16px;height:16px"> Анализировать тело (если человек виден по пояс)</label>`,
+      need: ['MP4 или MOV', 'лицо видно хотя бы иногда'],
+      steps: ['Выбрать файл', 'Разбор с прогрессом', 'Итог: графики эмоций, напряжения, пульса, позы', 'Ключевые моменты с кадрами', 'Фрагменты речи с процентами'],
+      cta: 'Выбрать видео', go: r => { X.FACES = 1; X.BODY = $('#shB') ? $('#shB').checked : false; this.bodyOn = X.BODY; pickFile(r === 'frames'); } });
+  },
+  begin(frames) {
+    if (frames) Q.run([{ k: 'scan', title: 'Разбираю видео покадрово', text: 'Можно не смотреть — я сообщу, когда закончу.', noskip: true, live: () => `${pct(this.p || 0)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`, btns: [['Остановить', '', () => ME.cancelFrames()]] }, { k: 'fin', title: 'Разбор готов', text: 'Отчёт в панели режима. Ниже кадры ключевых моментов.', btns: [['Другое видео', 'pri', () => this.intro()], ['Копировать отчёт', '', () => copy(this.txt || report('видео'))]] }]);
+    else Q.run([{ k: 'play', title: 'Видео играет', text: 'Если в ролике задают вопросы — ставь метки: «Вопрос» после вопроса, «Ответ» когда ответили.', btns: [['Вопрос', 'pri', () => this.mq()], ['Ответ', '', () => this.ma()], ['Пауза', '', () => ME.vid.paused ? ME.vid.play() : ME.vid.pause()]] }, { k: 'fin', title: 'Разбор готов', text: 'Отчёт в панели режима.', btns: [['Другое видео', 'pri', () => this.intro()], ['Копировать отчёт', '', () => copy(this.txt || report('видео'))]] }]);
+  },
+  mq() { this.cur = { kind: 'q', t0: now(), text: 'Метка ' + (S().segs.length + 1) }; S().segs.push(this.cur); toast('Метка вопроса'); },
+  ma() { if (!this.cur) return; this.cur.ta = now(); ME.scoreSeg(this.cur); this.cur = null; toast('Ответ отмечен'); },
+  panel() { return `<div class="k">Видео</div><h2>Покадровый разбор</h2><p class="lead">Лицо, голос и тело по всему ролику.</p><div id="vSum"><div class="card"><p class="k" style="margin:0">Отчёт появится после разбора.</p></div></div>
+    <div class="sec"><h3>Поток эмоций</h3><canvas class="ch" id="vStream"></canvas></div>
+    <div class="sec"><h3>Напряжение и пульс</h3><canvas class="ch" id="vTL"></canvas></div>
+    <div class="sec hide" id="vBodyS"><h3>Открытость позы</h3><canvas class="ch" id="vBody"></canvas></div>
+    <div class="sec" id="vMore"></div>`; },
+  charts() {
+    const s = S(); if (!s || !s.frames.length) return; const t1 = Math.max(1000, s.frames[s.frames.length - 1].t);
+    C.stream($('#vStream'), s.frames, 0, t1);
+    C.lines($('#vTL'), [{ pts: s.frames.filter(f => f.st != null).map(f => [f.t, Math.min(1, f.st * 1.6)]), col: cssv('--fg'), label: 'напряжение' }, { pts: s.hr.map(h => [h[0], (h[1] - 50) / 80]), col: '#FF5C5C', w: 1.5, label: 'пульс' }], { t0: 0, t1, bands: s.segs.filter(x => x.p != null).map(x => ({ t0: x.t0, t1: x.ta, col: x.p > .6 ? 'rgba(255,92,92,.25)' : x.p > .38 ? 'rgba(245,196,81,.25)' : 'rgba(200,255,46,.2)' })), ticks: s.blinks.map(b => ({ t: b.t, col: cssv('--mu') })), dots: s.micro.map(m => ({ t: m.t, col: EMO.find(e => e[0] === m.k)[2] })) });
+    const fb = s.frames.filter(f => f.b); $('#vBodyS') && $('#vBodyS').classList.toggle('hide', !fb.length);
+    if (fb.length) C.lines($('#vBody'), [{ pts: fb.map(f => [f.t, f.b[0]]), col: '#C8FF2E', w: 2.4, fill: 'rgba(200,255,46,.12)', label: 'открытость' }], { t0: 0, t1, ticks: s.body.touches.map(x => ({ t: x.t, col: '#FF5C5C' })) });
+  },
+  async analyze() {
+    const s = S(); if (!s || s.frames.length < 20) { $('#vSum').innerHTML = '<p class="card">Лицо почти не найдено в ролике.</p>'; return; }
+    if (!s.segs.length) {
+      const U = s.utt.filter(u => u.t1 - u.t0 > 900);
+      if (U.length) U.slice(0, 40).forEach((u, i) => s.segs.push({ kind: 'utt', t0: Math.max(0, u.t0 - 1200), ta: u.t1, text: 'Фрагмент ' + (i + 1) + ' · ' + fmtT(u.t0) }));
+      else { const end = s.frames[s.frames.length - 1].t; for (let a = 0; a + 3000 < end && s.segs.length < 40; a += 6000) s.segs.push({ kind: 'utt', t0: a, ta: Math.min(end, a + 6000), text: 'Отрезок ' + fmtT(a) }); }
+    }
+    s.segs.forEach(x => { if (!x.ta) x.ta = x.t0 + 6000; ME.scoreSeg(x); });
+    const P = profile(s), fr = s.frames, okR = fr.filter(f => f.ok).length / fr.length, dur = fr[fr.length - 1].t;
+    // ключевые моменты
+    const moments = []; const pick = (t, why) => { if (!moments.some(m => Math.abs(m.t - t) < 2500)) moments.push({ t, why }); };
+    fr.filter(f => f.st != null).sort((a, b) => b.st - a.st).slice(0, 40).forEach(f => moments.length < 3 && pick(f.t, 'пик напряжения'));
+    s.micro.filter(m => NEG.has(m.k)).slice(0, 3).forEach(m => pick(m.t, 'микро: ' + EMO.find(e => e[0] === m.k)[1].toLowerCase()));
+    const jp = fr.filter(f => f.e).sort((a, b) => b.e[0] - a.e[0])[0]; if (jp) pick(jp.t, 'пик радости');
+    s.body.touches.slice(0, 2).forEach(x => pick(x.t, 'рука у лица'));
+    moments.sort((a, b) => a.t - b.t);
+    for (const m of moments.slice(0, 8)) m.img = await ME.seekThumb(m.t);
+    const top = s.segs.filter(x => x.p != null).sort((a, b) => b.p - a.p);
+    for (const x of top.slice(0, 3)) x.img = await ME.seekThumb((x.t0 + x.ta) / 2, 320);
+    const hr = s.hr.length ? Math.round(median(s.hr.map(h => h[1]))) : null;
+    $('#vSum').innerHTML = `<div class="meters"><div class="m"><small>Длительность</small><b>${fmtT(dur)}</b></div><div class="m"><small>Лицо в кадре</small><b>${pct(okR)}%</b></div><div class="m"><small>Фрагментов</small><b>${s.segs.length}</b></div><div class="m"><small>Макс. процент</small><b>${top[0] ? pct(top[0].p) : 0}%</b></div><div class="m"><small>Пульс</small><b>${hr || '—'}</b></div><div class="m"><small>Микровыражения</small><b>${s.micro.length}</b></div></div>`;
+    $('#vMore').innerHTML = `${moments.length ? `<h3>Ключевые моменты</h3><div class="thumbs">${moments.map(m => `<figure>${m.img ? `<img src="${m.img}" alt="">` : ''}<figcaption><b class="num">${fmtT(m.t)}</b> · ${esc(m.why)}</figcaption></figure>`).join('')}</div>` : ''}
+      ${P ? `<div class="sec"><h3>Профиль человека в ролике</h3>${profileHTML(P)}</div>` : ''}
+      <div class="sec"><h3>Карта взгляда</h3>${C.heat(s.gaze, false)}<p class="k">Направления от лица человека в кадре.</p></div>
+      ${this.bodyOn && fr.some(f => f.b) ? `<div class="sec"><h3>Тело</h3>${bodyReport(s)}</div>` : ''}
+      <div class="sec"><h3>Фрагменты речи</h3><p class="k" style="margin:0 0 6px">Каждый фрагмент сравнивается с нормой этого же человека в ролике.</p><div class="qs" id="vSegs">${top.map(x => segCard(x, { label: true })).join('')}</div></div>`;
+    bindLabels($('#vSegs'), () => this.analyze());
+    this.charts();
+    this.txt = report('видео') + (P ? `\nТип реакций: ${P.type[0]}. Напряжение ${pct(P.st)}%, моргания ${Math.round(P.br)}/мин.` : '');
+    saveHist({ kind: 'Видео', title: 'Ролик ' + fmtT(dur), sum: 'макс. ' + (top[0] ? pct(top[0].p) : 0) + '%, фрагментов ' + s.segs.length });
+    if (Q.cur() && Q.cur().k !== 'fin') Q.jump('fin');
+    toast('Разбор видео готов');
+  },
+  end() { this.analyze(); }
+},
+
+/* ---------- 7. Пара ---------- */
+pair: {
+  name: 'Пара', srcs: ['front', 'back', 'file'], faces: 2,
+  idle() { idleGuide('Резонанс пары', 'Два человека в кадре. Система считает, насколько синхронно вы улыбаетесь, удивляетесь и двигаетесь, кто ведёт, а кто подстраивается. Подходит для пар, партнёров и переговоров.'); },
+  intro() {
+    sheet({ title: 'Резонанс пары', sub: 'Когда людям хорошо вместе, они бессознательно зеркалят мимику и движения друг друга. Это и считаем.',
+      roles: [{ k: 'self', t: 'Мы оба в кадре', d: 'Фронтальная камера, сядьте рядом' }, { k: 'other', t: 'Снимаю двоих', d: 'Основная камера на пару' }],
+      need: ['оба лица в кадре', 'свет спереди', '1–3 минуты'],
+      steps: ['Сесть рядом — проверю, что вижу два лица', '30 секунд разговора — норма каждого', 'Живой резонанс: кто ведёт, кто зеркалит', 'Итог пары'],
+      go: async r => { X.FACES = 2; X.BODY = false; if (await camFor(r)) this.start(); } });
+  },
+  start() {
+    this.mir = 0; this.hist = []; this.lastA = 0; this.lastB = 0;
+    Q.run([{ k: 'two', title: 'Сядьте рядом', text: 'Оба лица в кадре, примерно одного размера.', say: 'Сядьте рядом, чтобы оба лица были в кадре.', auto: () => S().tr[0].last && S().tr[1].last, hold: 1000, okText: 'Вижу двоих', live: () => (S().tr[0].last ? 1 : 0) + (S().tr[1].last ? 1 : 0) + ' из 2 лиц' },
+      { k: 'talk', title: 'Поговорите 30 секунд', text: 'О чём угодно: как прошёл день, планы на выходные. Смотрите друг на друга.', say: 'Поговорите тридцать секунд о чём угодно.', dur: 30000, okText: 'Норма снята' },
+      { k: 'free', title: 'Резонанс в реальном времени', text: 'Шутите, спорьте, вспоминайте. В панели режима — синхронность и кто ведёт.', btns: [['Итог пары', 'pri', () => Q.next()]] },
+      { k: 'fin', title: 'Итог пары', enter: () => this.finish(), btns: [['Заново', 'pri', () => this.intro()]] }]);
+  },
+  panel() { return `<div class="k">Пара</div><h2>Резонанс</h2><p class="lead">Синхронность мимики и движений двух людей.</p><div class="gauges" id="pG"></div><div class="sec"><h3>Улыбки A и B</h3><canvas class="ch" id="pTL"></canvas></div><div class="sec" id="pRes"></div>`; },
+  tick(t) {
+    const s = S(); if (!s) return; const a = s.tr[0].last, b = s.tr[1].last;
+    if (a && b) { const ja = a.E.e.joy > .5, jb = b.E.e.joy > .5; if (ja && !this.pa) this.lastA = t; if (jb && !this.pb) this.lastB = t; if ((ja && !this.pa && t - this.lastB < 1500) || (jb && !this.pb && t - this.lastA < 1500)) this.mir++; this.pa = ja; this.pb = jb; }
+    if (!this._h || t - this._h > 300) { this._h = t; const sy = ME.sync(); this.hist.push([t, sy, a ? a.E.e.joy : null, b ? b.E.e.joy : null]); const g = $('#pG'); if (g) { const lag = ME.leader(); g.innerHTML = C.gauge(sy, 'Резонанс') + C.gauge(clamp(this.mir / 8, 0, 1), 'Зеркальные улыбки', this.mir + ' раз', cssv('--fg')) + `<div class="gauge"><div class="k">Кто ведёт</div><b style="margin:18px 0 6px;font-size:26px">${lag > 2 ? 'A' : lag < -2 ? 'B' : '—'}</b><small>${lag > 2 ? 'B подстраивается под A' : lag < -2 ? 'A подстраивается под B' : 'на равных'}</small></div>`; } }
+  },
+  charts() { const h = this.hist; if (!h || !h.length) return; const t1 = h[h.length - 1][0], t0 = Math.max(0, t1 - 60000); C.lines($('#pTL'), [{ pts: h.filter(x => x[2] != null).map(x => [x[0], x[2]]), col: '#C8FF2E', w: 2.4, label: 'A' }, { pts: h.filter(x => x[3] != null).map(x => [x[0], x[3]]), col: cssv('--fg'), label: 'B' }, { pts: h.map(x => [x[0], x[1]]), col: '#F5C451', w: 1.5, label: 'резонанс' }], { t0, t1: Math.max(t1, t0 + 10000) }); },
+  finish() {
+    const h = this.hist || [], el = $('#pRes'); if (!el || !h.length) return; const avg = mean(h.slice(-200).map(x => x[1])), lag = ME.leader();
+    const word = avg > .6 ? 'Сильный резонанс: вы на одной волне.' : avg > .35 ? 'Хороший контакт, местами каждый в своём ритме.' : 'Пока каждый в своём ритме. Это не плохо — просто вы разные.';
+    el.innerHTML = `<div class="card"><div class="k">Итог</div><h2 style="font-size:48px;margin:6px 0" class="num">${pct(avg)}%</h2><p style="margin:0">${word}</p><p class="k" style="margin:8px 0 0">Зеркальных улыбок: ${this.mir}. ${lag > 2 ? 'Ведёт A.' : lag < -2 ? 'Ведёт B.' : 'Ведёте на равных.'}</p></div>`;
+    saveHist({ kind: 'Пара', title: 'Резонанс ' + pct(avg) + '%', sum: 'зеркальных улыбок ' + this.mir });
+  }
+},
+
+/* ---------- 8. Портрет ---------- */
+face: {
+  name: 'Портрет', srcs: ['front', 'photo'],
+  idle() { idleGuide('Портрет по чертам лица', 'Брови, глаза, губы, пропорции и симметрия: что говорит традиция чтения лица и как такое лицо считывают окружающие.'); },
+  intro() {
+    sheet({ title: 'Портрет по лицу', sub: 'Лучше всего — нейтральное лицо анфас, ровный свет, волосы не закрывают брови.', roles: [{ k: 'self', t: 'Камера', d: 'Фронтальная, 5 секунд' }, { k: 'photo', t: 'Фото', d: 'Своё или чужое' }], steps: ['Проверка лица', '4 секунды нейтрального лица', 'Радар и 14 черт'],
+      go: async r => { if (r === 'photo') { $('#fPic').click(); return; } X.FACES = 1; X.BODY = false; if (await camFor(r)) this.start(); } });
+  },
+  start() { Q.run([step.cam(), step.still(4, 'Нейтральное лицо', 'Без улыбки, анфас, смотри в камеру.'), { k: 'fin', title: 'Портрет готов', text: 'Радар и черты — в панели режима.', enter: () => this.show(ME.geoAvg(S())), btns: [['Заново', 'pri', () => this.intro()]] }]); },
+  panel() { return `<div class="k">Портрет</div><h2>Черты лица</h2><p class="lead">Две линии чтения: традиция физиогномики и исследования первого впечатления.</p><div id="fRes"><div class="card"><p class="k" style="margin:0">Портрет появится после съёмки или загрузки фото.</p></div></div>`; },
+  show(g) { const el = $('#fRes'); if (!el) return; if (!g) { el.innerHTML = '<p class="card">Не удалось снять нейтральное лицо анфас. Попробуй ещё раз.</p>'; return; } el.innerHTML = portraitHTML(portrait(g)); saveHist({ kind: 'Портрет', title: 'Портрет по лицу', sum: '' }); }
+},
+
+/* ---------- 9. Игры ---------- */
+games: {
+  name: 'Игры', srcs: ['front', 'back'],
+  idle() { idleGuide('Игры', 'Две правды и ложь, покерфейс и зеркало эмоций. Хорошо заходят в эфире и в компании.'); },
+  intro() {
+    const st = LS.get('mg-scan-games', { tt: [0, 0], poker: 0, mirror: 0 });
+    sheet({ title: 'Игры', sub: `Угадано в «Двух правдах»: ${st.tt[0]} из ${st.tt[1]} · рекорд покерфейса: ${st.poker} · зеркала: ${st.mirror}`,
+      roles: [{ k: 'tt', t: 'Две правды и ложь', d: 'Скажи три факта о себе, один ложный. Угадаю какой.' }, { k: 'poker', t: 'Покерфейс', d: '45 секунд провокаций. Удержи лицо.' }, { k: 'mirror', t: 'Зеркало эмоций', d: 'Покажи эмоцию, которую назову. 60 секунд.' }],
+      need: ['фронтальная камера', 'свет спереди'], cta: 'Играть',
+      go: async r => { X.FACES = 1; X.BODY = false; if (await camFor('self')) this[r](); } });
+  },
+  tt() {
+    const segs = [], mk = i => Object.assign(askStep({ text: `Утверждение ${i} из 3`, self: false, show: false, yesno: false, btn: 'Говорю', onDone: seg => segs.push(seg) }), { title: `Скажи утверждение ${i}`, tag: 'одно из трёх — ложь', text: () => 'Нажми «Говорю», скажи утверждение вслух и замолчи.' });
+    Q.run([step.cam(), step.still(8, 'Норма: 8 секунд', 'Скажи вслух своё имя и что ел сегодня. Правду.'), mk(1), mk(2), mk(3),
+      { k: 'rev', title: 'Мой ответ', enter: () => { const ps = segs.map(s => s.p), g = ps.indexOf(Math.max(...ps)); this.guess = g; this.segs = segs; bigP(ps[g], 'ложь — №' + (g + 1), true); ME.say('Я думаю, ложь — номер ' + (g + 1)); }, text: () => `Я думаю, ложь — №${(this.guess ?? 0) + 1}. А где была на самом деле?`, btns: [1, 2, 3].map(i => ['№' + i, i === 1 ? 'pri' : '', () => { const li = i - 1; this.segs.forEach((s, j) => { s.label = j === li ? 1 : 0; ME.learn(s.c, s.label); }); const st = LS.get('mg-scan-games', { tt: [0, 0], poker: 0, mirror: 0 }); st.tt[1]++; if (li === this.guess) st.tt[0]++; LS.set('mg-scan-games', st); toast(li === this.guess ? 'Угадал! Алгоритм стал точнее' : 'Не угадал — алгоритм учёл ошибку'); saveHist({ kind: 'Две правды и ложь', title: li === this.guess ? 'Угадано' : 'Не угадано', sum: this.segs.map(s => pct(s.p) + '%').join(' · ') }); big(''); this.intro(); }]) }]);
+    this.showList = () => { const el = $('#gRes'); if (el) el.innerHTML = `<div class="qs">${segs.map(s => segCard(s)).join('')}</div>`; };
+  },
+  poker() {
+    const PR = ['Вспомни самый неловкий момент в школе', 'Представь, что зарплату подняли вдвое', 'Кто-то съел твою еду из холодильника', 'Вспомни бывшего', 'Тебе написал человек, который нравится', 'Представь лимон во рту', 'Тебя хвалят при всех', 'Ты захлопнул дверь, а ключи внутри'];
+    let leak = 0, n = 0, m0 = 0;
+    Q.run([step.cam(), step.still(4, 'Каменное лицо', 'Сделай максимально нейтральное лицо.'), { k: 'pk', title: 'Держи лицо', dur: 45000, enter: () => { m0 = S().micro.length; }, ui: () => '<div class="qbig" id="pkP">…</div>', say: 'Держи лицо сорок пять секунд.', live: t => { const i = Math.floor((t - Q.at) / 5500) % PR.length; const el = $('#pkP'); if (el && el.textContent !== PR[i]) { el.textContent = PR[i]; big(`<div class="v" style="font-size:clamp(18px,4vw,30px)">${esc(PR[i])}</div>`); } const L = L0(); if (L) { n++; if (Math.max(...EMO.slice(0, 7).map(([k]) => L.E.e[k])) > .45) leak++; } return `прорывы эмоций: ${pct(leak / Math.max(1, n))}%`; },
+      done: () => { const mic = S().micro.length - m0, sc = Math.round(clamp(100 - leak / Math.max(1, n) * 160 - mic * 4, 0, 100)); const st = LS.get('mg-scan-games', { tt: [0, 0], poker: 0, mirror: 0 }); st.poker = Math.max(st.poker, sc); LS.set('mg-scan-games', st); big(`<div class="l">Покерфейс</div><div class="v">${sc}/100</div>`, true); ME.say('Твой счёт ' + sc); saveHist({ kind: 'Покерфейс', title: sc + ' / 100', sum: 'микровыражений ' + mic }); } },
+      { k: 'end', title: 'Готово', text: 'Счёт на экране. Сыграем ещё?', btns: [['Ещё игра', 'pri', () => { big(''); this.intro(); }]] }]);
+  },
+  mirror() {
+    const pool = EMO.filter(e => !['neutral', 'contempt'].includes(e[0])); let score = 0, target = pool[0];
+    const pickT = () => { target = pool[Math.floor(Math.random() * pool.length)]; big(`<div class="l">Покажи</div><div class="v" style="color:${target[2]}">${target[1]}</div>`, true); ME.say(target[1]); };
+    let hold = 0;
+    Q.run([step.cam(), step.still(4), { k: 'mr', title: 'Зеркало эмоций', text: 'Покажи эмоцию с экрана и удержи секунду.', dur: 60000, enter: pickT, live: () => { const L = L0(); if (L && L.E.e[target[0]] > .5) { hold++; if (hold > 12) { score++; hold = 0; toast('+1'); pickT(); } } else hold = Math.max(0, hold - 1); return 'очки: ' + score; }, done: () => { const st = LS.get('mg-scan-games', { tt: [0, 0], poker: 0, mirror: 0 }); st.mirror = Math.max(st.mirror, score); LS.set('mg-scan-games', st); big(`<div class="l">Зеркало</div><div class="v">${score}</div>`, true); } },
+      { k: 'end', title: 'Готово', btns: [['Ещё игра', 'pri', () => { big(''); this.intro(); }]] }]);
+  },
+  panel() { return `<div class="k">Игры</div><h2>Проверь алгоритм</h2><p class="lead">Каждая отметка «где была ложь» обучает алгоритм.</p><div class="card"><div class="k">Сейчас</div><div id="gBars">${liveEmo()}</div></div><div class="sec" id="gRes"></div>`; },
+  tick() { const el = $('#gBars'); if (el && (!this._b || performance.now() - this._b > 300)) { this._b = performance.now(); el.innerHTML = liveEmo(); } }
+},
+
+/* ---------- 10. Сессии ---------- */
+hist: {
+  name: 'Сессии', srcs: [],
+  idle() { $('#guide').innerHTML = `<div class="sn">Архив</div><h3>Сессии</h3><p>Итоги хранятся только в этом браузере. Видео не сохраняется.</p>`; },
+  intro() {},
+  panel() {
+    const H = LS.get('mg-scan-hist', []); const by = {}; H.forEach(h => by[h.kind] = (by[h.kind] || 0) + 1);
+    return `<div class="k">Сессии</div><h2>История</h2>${H.length ? `<div class="card" style="margin-bottom:10px">${C.bars(Object.entries(by).map(([k, v]) => [k, v / Math.max(...Object.values(by)), 'var(--ac)', v]))}</div><div class="qs">${H.map((h, i) => `<div class="q"><div><b>${esc(h.title)}</b><br><span class="k">${esc(h.kind)} · ${new Date(h.at).toLocaleString('ru')}</span></div><div><button data-del="${i}" aria-label="Удалить" style="min-height:36px">✕</button></div><div class="f">${esc(h.sum || '')}${h.segs ? '<br>' + h.segs.map(s => esc(s.text || '') + ' — ' + (s.p != null ? pct(s.p) + '%' : '—')).join('<br>') : ''}</div></div>`).join('')}</div>` : '<p class="k">Пока пусто.</p>'}`;
+  },
+  bindPanel() { panel.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const H = LS.get('mg-scan-hist', []); H.splice(+b.dataset.del, 1); LS.set('mg-scan-hist', H); go('hist'); }); }
+},
+
+/* ---------- 11. Метод ---------- */
+how: {
+  name: 'Метод', srcs: [],
+  idle() { $('#guide').innerHTML = `<div class="sn">Метод</div><h3>Как это работает</h3><p>478 точек лица, 33 точки тела, голос и цвет кожи — сравниваются с нормой конкретного человека.</p>`; },
+  intro() {},
+  panel() {
+    const M = ME.model();
+    const RES = [['подтверждается', 'Моргание', 'Во время лжи моргание подавляется, после — всплеск (Leal, Vrij, 2008).'], ['подтверждается', 'Когнитивная нагрузка', 'Ложь требует больше усилий: длиннее задержка ответа, медленнее речь.'], ['слабая связь', 'Голос и зрачки', 'По мета-анализу DePaulo (2003) у лжецов чуть выше тон. Зрачок веб-камера не видит.'], ['слабая связь', 'Напряжение', 'Лжецы в среднем напряжённее, но и честный нервничает. Поэтому только сравнение с нормой.'], ['спорно', 'Микровыражения', 'Бывают и у честных; работают только в сумме.'], ['не подтверждается', 'Взгляд «вверх-вправо»', 'Wiseman и др. (2012): связи нет. Карта взгляда есть, в процент не входит.'], ['интерпретация', 'Характер по лицу', 'Связи черт лица с характером наука не находит, но первые впечатления устойчивы. В портрете слои разделены.'], ['точность людей', '54%', 'Bond и DePaulo (2006), 206 исследований: люди угадывают ложь почти как монетка.']];
+    const SRC = [['Leal, Vrij (2008). Blinking during and after lying', 'https://researchportal.port.ac.uk/en/publications/blinking-during-and-after-lying/'], ['Wiseman и др. (2012). The Eyes Don’t Have It', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3394779'], ['DePaulo и др. (2003). Cues to Deception', 'https://smg.media.mit.edu/library/DePauloEtAl.Cues%20to%20Deception.pdf'], ['Hartwig, Bond (2011). Why do lie-catchers fail?', 'https://pubmed.ncbi.nlm.nih.gov/21707129/'], ['Spence и др. (2012). Pitch, latency and speech rate', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3498872']];
+    return `<div class="k">Метод</div><h2>MIGI Veritas</h2><p class="lead">Камера даёт точки лица и тела, микрофон — голос, кожа — пульс. На калибровке снимается норма. Каждый ответ сравнивается с нормой по 16 признакам, отклонения складываются с весами в вероятность. Веса учатся на твоих отметках.</p>
+    <div class="card"><div class="k">Веса признаков сейчас · обучено на ${M.n} ответах</div>${C.bars(FACT.map((f, i) => [f[1].length > 26 ? f[1].slice(0, 25) + '…' : f[1], M.w[i] / 2.5, 'var(--ac)', M.w[i].toFixed(2)]))}</div>
+    <div class="sec scroll"><table><thead><tr><th>Признак</th><th>Что меряем</th></tr></thead><tbody>${FACT.map(f => `<tr><td>${f[1]}</td><td class="mu">${f[3]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="sec"><h3>Что подтверждают исследования</h3><div class="two">${RES.map(r => `<div class="trait"><div class="k">${r[0]}</div><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join('')}</div></div>
+    <div class="sec"><h3>Источники</h3><ul class="src">${SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></div>`;
+  }
+}
+};
+
+function bodyReport(s) {
+  const fr = s.frames.filter(f => f.b); if (!fr.length) return '<p class="card">Тело не было видно.</p>';
+  const open = mean(fr.map(f => f.b[0])), cr = mean(fr.map(f => f.b[1])), hid = mean(fr.map(f => f.b[3])), lean = mean(fr.map(f => f.b[5])), sh = mean(fr.map(f => f.b[6]));
+  const dur = (fr[fr.length - 1].t - fr[0].t) / 60000 || 1, gpm = s.body.gest / dur, tpm = s.body.touches.length / dur;
+  const out = [];
+  out.push(open > .65 ? ['Открытая поза', 'Человек расслаблен и доступен для контакта.'] : open < .45 ? ['Закрытая поза', 'Много защиты: руки скрещены или спрятаны. Нужна безопасность и доверие.'] : ['Смешанная поза', 'Открытость то появляется, то пропадает — следи, на каких темах.']);
+  if (cr > .2) out.push(['Скрещённые руки ' + pct(cr) + '% времени', 'Защита или холод. Иногда просто удобство — смотри, совпадает ли с темами.']);
+  if (hid > .3) out.push(['Кисти спрятаны', 'Руки в карманах или за спиной — меньше открытости и спонтанности.']);
+  out.push(gpm > 12 ? ['Активная жестикуляция', Math.round(gpm) + ' жестов в минуту: вовлечённость, эмоциональность, желание убедить.'] : gpm < 3 ? ['Мало жестов', 'Сдержанность или контроль себя.'] : ['Умеренные жесты', Math.round(gpm) + ' в минуту — спокойная вовлечённость.']);
+  if (tpm > 2) out.push(['Руки к лицу ' + Math.round(tpm) + '/мин', 'Самоуспокоение: дискомфорт, сомнение или поиск слов.']);
+  if (Math.abs(lean) > .12) out.push([lean > 0 ? 'Наклон вперёд' : 'Отклонение назад', lean > 0 ? 'Интерес и вовлечённость.' : 'Дистанция, оценка, сомнение.']);
+  if (sh > .25) out.push(['Плечи приподняты', 'Напряжение или неуверенность в сказанном.']);
+  return `<div class="meters"><div class="m"><small>Открытость</small><b>${pct(open)}%</b></div><div class="m"><small>Жесты</small><b>${Math.round(gpm)}</b><em>в минуту</em></div><div class="m"><small>Касания лица</small><b>${s.body.touches.length}</b></div><div class="m"><small>Руки скрещены</small><b>${pct(cr)}%</b></div></div><div class="two" style="margin-top:10px">${out.map(([a, b]) => `<div class="trait"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`;
+}
+
+/* ================= НАВИГАЦИЯ ================= */
+const ORDER = ['emo', 'det', 'client', 'live', 'body', 'video', 'pair', 'face', 'games', 'hist', 'how'];
+$('#modes').innerHTML = ORDER.map(k => `<button data-m="${k}">${MODES[k].name}</button>`).join('');
+$('#modes').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.m));
+function go(m, auto) {
+  if (!MODES[m]) m = 'emo';
+  if (m !== MODE || !auto) { ME.stop(); Q.stop(); big(''); $('#stage').classList.remove('tall'); $('#empty').classList.remove('hide'); ME.ov.getContext('2d').clearRect(0, 0, ME.ov.width, ME.ov.height); $('#hud').innerHTML = ''; $('#prog').style.width = '0'; X.S = null; }
+  MODE = m; const M = MODES[m];
+  $('#modes').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); if (b.dataset.m === m) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+  panel.innerHTML = M.panel(); M.bindPanel && M.bindPanel();
+  srcBtns(M.srcs); $('#srcs').classList.toggle('hide', !M.srcs.length); $('#layers').classList.toggle('hide', !M.srcs.length); note('');
+  M.idle();
+  if (location.hash.slice(1) !== m) history.replaceState(null, '', '#' + m);
+  if (auto && M.intro && M.srcs.length) M.intro();
+}
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== MODE && MODES[h]) go(h); });
+
+/* ---------- хуки движка ---------- */
+let chAt = 0;
+ME.hooks.frame = (t, rec) => {
+  hud(); Q.tick(t); const M = MODES[MODE]; M.tick && M.tick(t, rec);
+  const n = performance.now(); if (n - chAt > 900) { chAt = n; M.charts && M.charts(); }
+};
+ME.hooks.progress = p => { MODES.video.p = p; $('#prog').style.width = (p * 100) + '%'; const L = $('#gLive'); if (L) L.textContent = `${pct(p)}% · ${fmtT(ME.vid.currentTime * 1000)} из ${fmtT((ME.vid.duration || 0) * 1000)}`; const n = performance.now(); if (n - chAt > 1500) { chAt = n; MODES.video.charts(); } };
+ME.hooks.end = kind => { const M = MODES[MODE]; if (M.end) M.end(kind); else if (kind === 'file' && M.finish) M.finish(); $('#prog').style.width = '0'; };
+
+/* ---------- файлы ---------- */
+const fin = document.createElement('div'); fin.innerHTML = '<input type="file" id="fVid" accept="video/*" class="hide"><input type="file" id="fPic" accept="image/*" class="hide">'; document.body.appendChild(fin);
+$('#fVid').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (MODE !== 'video' && MODE !== 'det' && MODE !== 'client' && MODE !== 'body' && MODE !== 'pair' && MODE !== 'emo') go('video');
+  X.FACES = MODES[MODE].faces || 1; if (MODE === 'body') X.BODY = true;
+  if (MODE === 'video') { MODES.video.begin(FILE_FRAMES); await ME.startFile(f, FILE_FRAMES); }
+  else { await ME.startFile(f, false); MODES[MODE].start && MODES[MODE].start(); }
+};
+$('#fPic').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (MODE !== 'face') go('face');
+  const g = await ME.photo(f); if (!g) { toast('Лицо на фото не найдено'); return; }
+  MODES.face.show(g); $('#guide').innerHTML = `<div class="sn">Готово</div><h3>Портрет по фото</h3><p>Разбор в панели режима.</p><div class="acts"><button class="pri" id="gAg">Другое фото</button></div>`; $('#gAg').onclick = () => $('#fPic').click();
+};
+window.addEventListener('resize', () => redraw());
+
+/* ---------- старт ---------- */
+const h0 = location.hash.slice(1);
+go(MODES[h0] ? h0 : 'emo');
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) note('Живая камера в этом окне недоступна. Используй режим «Видео» — он разберёт любой ролик.');
+try { speechSynthesis.getVoices(); } catch (e) {}
+})();
