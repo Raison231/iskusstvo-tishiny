@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>РаДар · цифровая психология</title>
+<meta name="claude:search" content="Сайт системы «РаДар» — методики диагностики и прогнозирования модели поведения человека. Расчёт четырёх чисел по дате рождения (сознание, действие, реализация, суть), совместимость двух людей, профайлинг по лицу через камеру, продукты, курсы и сообщество. Тёмный технологичный дизайн с анимированным радаром.">
+<meta name="description" content="РаДар — методика диагностики и прогнозирования модели поведения человека. Четыре числа по дате рождения, совместимость, профайлинг по лицу.">
+<meta property="og:title" content="РаДар — читай людей по цифрам и лицу">
+<meta name="theme-color" content="#07080A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--fg:#F1EEE6;--mu:rgba(241,238,230,.58);--ln:rgba(241,238,230,.12);--cd:rgba(241,238,230,.04);--ac:#FFB21A;--acT:#FFB21A;--on:#07080A;--ui:"Manrope",system-ui,sans-serif;--num:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#F3EFE6;--fg:#0C0D10;--mu:rgba(12,13,16,.6);--ln:rgba(12,13,16,.14);--cd:rgba(12,13,16,.04);--acT:#8A5A00}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.04em;line-height:1}
+a{color:inherit}.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px var(--ui);text-decoration:none;border:1px solid var(--ln);background:none;color:inherit;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.btn:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;min-height:56px;border-radius:16px;border:1px solid var(--ln);background:var(--cd);padding:0 16px}
+.k{font-size:14px;color:var(--mu);font-weight:600}.num{font-family:var(--num)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.nav .w{display:flex;align-items:center;gap:22px;min-height:64px}
+.lg{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.lg svg{width:30px;height:30px}
+.nav nav{display:flex;gap:20px;margin-left:auto;font-size:15px}.nav nav a{text-decoration:none;color:var(--mu)}.nav nav a:hover{color:var(--fg)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:15px}.th{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--fg);cursor:pointer}
+@media(max-width:980px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+</style>
+<header class="nav"><div class="w">
+ <a class="lg" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар</a>
+ <nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#pair">Совместимость</a><a href="#scan">Считывание</a><a href="#system">Система</a><a href="#products">Продукты</a><a href="#community">Сообщество</a></nav>
+ <button class="th" id="th" aria-label="Тема">◐</button><a class="btn pri" href="#calc">Рассчитать</a>
+</div></header>
+
+<style>
+.hero{padding:clamp(28px,5vw,64px) 0 30px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+@media(max-width:920px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(44px,7.4vw,98px)}.hero h1 em{font-style:normal;color:var(--acT)}
+.hero .l{font-size:clamp(18px,2vw,21px);color:var(--mu);max-width:40ch;margin:20px 0 26px}
+.qf{display:flex;gap:8px;flex-wrap:wrap}.qf input{flex:1 1 220px}
+.qf .btn{min-height:56px}
+.radar{position:relative;aspect-ratio:1;border-radius:50%;max-width:560px;width:100%;margin:0 auto}
+.radar canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:13px;color:var(--mu);margin-top:10px}
+.err{color:#FF6B5A;font-size:14px;min-height:1.3em;margin:6px 0 0}
+</style>
+<section class="hero" id="top"><div class="w">
+ <div>
+  <div class="k">Система «РаДар» · Александр Ра</div>
+  <h1 style="margin-top:14px">Читай людей <em>по цифрам и лицу.</em></h1>
+  <p class="l">Методика диагностики и прогнозирования модели поведения человека: цифровая психология, профайлинг и физиогномика в одной системе.</p>
+  <form class="qf" id="qf"><input id="qd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" aria-label="Дата рождения"><button class="btn pri" type="submit">Мои 4 числа →</button></form>
+  <p class="err" id="qe"></p><p class="hint">Расчёт мгновенный и бесплатный. Дата никуда не отправляется.</p>
+ </div>
+ <div class="radar"><canvas id="rc" aria-label="Радар четырёх чисел"></canvas></div>
+</div></section>
+
+<style>
+.strip{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.strip .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip .w>div{padding:22px 0}.strip b{display:block;font:700 clamp(30px,4vw,48px)/1 var(--num);letter-spacing:-.05em;color:var(--acT)}.strip span{font-size:14px;color:var(--mu)}
+@media(max-width:700px){.strip .w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="strip"><div class="w"><div><b>4</b><span>числа личности по дате рождения</span></div><div><b>3000+</b><span>отзывов, по данным автора</span></div><div><b>20</b><span>тем для модулей: отношения, бизнес, дети, миссия</span></div><div><b>478</b><span>точек лица в модуле считывания</span></div></div></section>
+
+<style>
+.sec{padding:clamp(56px,8vw,104px) 0 0}
+.sec h2{font-size:clamp(36px,5.4vw,68px);max-width:18ch}.sub{color:var(--mu);font-size:19px;max-width:54ch;margin:16px 0 30px}
+.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--ln);border-radius:28px;padding:22px;background:var(--cd)}
+.panel label{display:block;margin-bottom:12px}.panel input{width:100%;margin-top:6px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.nums{grid-template-columns:minmax(0,1fr)}}
+.n{border:1px solid var(--ln);border-radius:26px;padding:20px;position:relative;overflow:hidden}
+.n .v{font:800 clamp(64px,9vw,96px)/.9 var(--num);letter-spacing:-.06em;color:var(--acT)}
+.n h3{font-size:22px;margin:10px 0 4px}.n .s{font-size:13px;color:var(--mu)}.n p{margin:10px 0 0;font-size:16px}
+.n .ch{position:absolute;right:18px;top:20px;font:600 13px var(--num);color:var(--mu)}
+.n.core{background:var(--ac);color:var(--on);border-color:var(--ac)}.n.core .v{color:var(--on)}.n.core .s,.n.core .ch{color:rgba(7,8,10,.6)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tools .btn{min-height:44px;font-size:15px;padding:0 18px}
+details.f{margin-top:14px;border:1px solid var(--ln);border-radius:18px;padding:12px 16px}details.f summary{cursor:pointer;font-weight:700}
+.fx{font:500 14px/1.8 var(--num);color:var(--mu);margin-top:8px}
+.empty{border:1px dashed var(--ln);border-radius:26px;padding:40px 20px;text-align:center;color:var(--mu)}
+</style>
+<section class="sec" id="calc"><div class="w">
+ <div class="k">Расчёт</div><h2>Четыре числа твоей модели</h2><p class="sub">Сознание — как ты устроен внутри. Действие — как проявляешься. Реализация — где энергия становится результатом. Суть — твоя глобальная задача.</p>
+ <div class="calc">
+  <form class="panel" id="cf"><label class="k">Имя<input id="cn" placeholder="Как тебя зовут" autocomplete="given-name"></label><label class="k">Дата рождения<input id="cd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label><button class="btn pri" style="width:100%" type="submit">Рассчитать</button><p class="err" id="ce"></p>
+   <p class="hint">Это бесплатный базовый расчёт. Полная матрица, энергии и прогноз — в письменном разборе и на консультации.</p></form>
+  <div id="res"><div class="empty">Введи дату рождения — здесь появятся четыре числа с расшифровкой.</div></div>
+ </div>
+</div></section>
+
+<style>
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+.rows .r{display:grid;grid-template-columns:7.5em 3em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.rows .r b{font:700 22px var(--num);text-align:center}.bar{height:8px;border-radius:8px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+</style>
+<section class="sec" id="pair"><div class="w">
+ <div class="k">Совместимость</div><h2>Двое: где совпадаете, а где искрит</h2><p class="sub">Сравни числа двух людей — партнёров, пары, родителя и ребёнка. Видно, по какому вектору вы звучите в унисон, а где нужна договорённость.</p>
+ <form class="pair" id="pf"><div class="panel"><label class="k">Первый человек<input id="pa" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label></div><div class="panel"><label class="k">Второй человек<input id="pb" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10"></label><button class="btn pri" style="width:100%" type="submit">Сравнить</button><p class="err" id="pe"></p></div>
+  <div class="panel" id="pr"><div class="k">Результат</div><p class="hint" style="margin-top:8px">Введи две даты.</p></div></form>
+</div></section>
+
+<style>
+.scan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:900px){.scan{grid-template-columns:minmax(0,1fr)}}
+.scanbox{border-radius:32px;background:#07080A;border:1px solid rgba(241,238,230,.12);position:relative;overflow:hidden;min-height:380px}
+.scanbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.mods{display:grid;gap:10px}
+.mod{display:block;padding:18px 20px;border-radius:22px;border:1px solid var(--ln);text-decoration:none;transition:border-color .2s}
+.mod:hover{border-color:var(--ac)}.mod b{font-size:19px}.mod span{display:block;color:var(--mu);font-size:15px;margin-top:4px}
+</style>
+<section class="sec" id="scan"><div class="w">
+ <div class="k">Модуль «Считывание»</div><h2>Профайлинг по лицу — прямо в браузере</h2><p class="sub">Цифры показывают модель. Камера показывает человека в моменте: эмоции, взгляд, микровыражения, голос, позу. Всё считается на устройстве — видео никуда не уходит.</p>
+ <div class="scan"><div class="scanbox" aria-label="Анимация считывания"><canvas id="sc"></canvas></div>
+  <div class="mods">
+   <a class="mod" href="../scan/app.html#minute"><b>Разбор минуты ↗</b><span>Минута разговора — и каждый момент, где выдали лицо, взгляд, голос или слово. С замедленным повтором.</span></a>
+   <a class="mod" href="../scan/app.html#det"><b>Детектор ↗</b><span>Калибровка на честных ответах, потом вопросы. Вероятность неправды по 17 признакам.</span></a>
+   <a class="mod" href="../scan/app.html#face"><b>Физиогномика ↗</b><span>Портрет по 14 чертам лица: брови, глаза, губы, пропорции.</span></a>
+   <a class="mod" href="../scan/app.html#pair"><b>Двое в кадре ↗</b><span>Совместимость пары по реакциям, эмпатия, кто ведёт разговор.</span></a>
+   <a class="mod" href="../scan/app.html#client"><b>Клиент ↗</b><span>Интерес, согласие и сомнение собеседника на встрече — с подсказками.</span></a>
+  </div></div>
+</div></section>
+
+<style>
+.sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:28px;overflow:hidden}
+@media(max-width:900px){.sys{grid-template-columns:minmax(0,1fr)}}
+.sys article{background:var(--bg);padding:24px;min-height:200px}.sys .i{font:700 14px var(--num);color:var(--acT)}.sys h3{font-size:24px;margin:30px 0 8px}.sys p{margin:0;color:var(--mu);font-size:15px}
+</style>
+<section class="sec" id="system"><div class="w">
+ <div class="k">Система</div><h2>Из чего состоит РаДар</h2><p class="sub">Цифровая психология даёт модель поведения. Профайлинг и физиогномика проверяют её на живом человеке. Нетворкинг и игры — где это применяется.</p>
+ <div class="sys">
+  <article><div class="i">01</div><h3>Цифровая психология</h3><p>Числа по дате рождения: модель сознания, действия, реализации и сути. Совместимость в отношениях, бизнесе, с детьми.</p></article>
+  <article><div class="i">02</div><h3>Профайлинг</h3><p>Чтение поведения: мимика, взгляд, голос, поза. Защита от манипуляций и понимание собеседника.</p></article>
+  <article><div class="i">03</div><h3>Физиогномика</h3><p>Черты лица и как их считывают окружающие. Первое впечатление как инструмент.</p></article>
+  <article><div class="i">04</div><h3>Четыре ДаРа</h3><p>Нумерология, профайлинг, нетворкинг и здоровье — четыре направления в одном курсе.</p></article>
+  <article><div class="i">05</div><h3>Карты ТАК</h3><p>Трансформационные ассоциативные карты «РаДар» — для работы с запросом и моделями.</p></article>
+  <article><div class="i">06</div><h3>Игры</h3><p>«Денежный поток олигарха», «Магия», «Эгрегор-2125» — модели поведения в действии, офлайн.</p></article>
+ </div>
+</div></section>
+
+<style>
+.prod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.prod{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.prod{grid-template-columns:minmax(0,1fr)}}
+.pc{display:flex;flex-direction:column;padding:22px;border-radius:26px;border:1px solid var(--ln);min-height:230px}
+.pc.hl{background:var(--ac);color:var(--on);border-color:var(--ac)}.pc.hl .k,.pc.hl p{color:rgba(7,8,10,.68)}
+.pc h3{font-size:23px;margin:8px 0 6px}.pc p{margin:0;color:var(--mu);font-size:15px}
+.pc .pr{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.pc .pr b{font:700 26px var(--num);letter-spacing:-.04em}.pc .pr span{font-size:13px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.filters button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:none;color:inherit;font:600 14px var(--ui);cursor:pointer}.filters button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+<section class="sec" id="products"><div class="w">
+ <div class="k">Продукты</div><h2>Курсы, разборы и игры</h2><p class="sub">Цены — по каналу «Продукты и цены РаДар». Записаться и задать вопрос — в Telegram.</p>
+ <div class="filters" id="pfl"></div><div class="prod" id="pl"></div>
+ <p class="hint">Актуальные цены и условия уточняй в канале <a href="https://t.me/radar_cena" target="_blank" rel="noopener">@radar_cena</a>.</p>
+</div></section>
+
+<style>
+.com{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:900px){.com{grid-template-columns:minmax(0,1fr)}}
+.cm{padding:24px;border-radius:26px;border:1px solid var(--ln);text-decoration:none;display:flex;flex-direction:column;min-height:220px;transition:border-color .2s}.cm:hover{border-color:var(--ac)}
+.cm h3{font-size:24px;margin:8px 0}.cm p{margin:0;color:var(--mu);font-size:15px}.cm .go{margin-top:auto;padding-top:14px;font-weight:700;color:var(--acT)}
+</style>
+<section class="sec" id="community"><div class="w">
+ <div class="k">Сообщество</div><h2>Где живёт РаДар</h2>
+ <div class="com" style="margin-top:28px">
+  <a class="cm" href="https://t.me/+LnBc07E2Pr4wNzVi" target="_blank" rel="noopener"><div class="k">Офлайн · 2 раза в месяц</div><h3>Нетворкинг «Полезные связи+»</h3><p>Деловые знакомства, обмен опытом и контактами, поиск сотрудников, партнёров и инвесторов. Обычно пятница или суббота, с 18:00.</p><span class="go">Вступить в чат →</span></a>
+  <a class="cm" href="https://t.me/+9Zqqbzk8JoUyNTFi" target="_blank" rel="noopener"><div class="k">Закрытый чат</div><h3>Карты и модели «ТАК РаДар»</h3><p>Трансформационные ассоциативные карты: практика, разборы и общение владельцев колоды.</p><span class="go">Перейти →</span></a>
+  <a class="cm" href="https://t.me/radar_cena" target="_blank" rel="noopener"><div class="k">Канал</div><h3>Продукты и цены</h3><p>Все курсы, разборы, игры и актуальные цены системы «РаДар» и Александра Ра.</p><span class="go">Открыть канал →</span></a>
+ </div>
+</div></section>
+
+<style>
+.band{margin-top:clamp(56px,8vw,104px);background:var(--ac);color:var(--on)}
+.band .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding:clamp(44px,7vw,88px) 20px;align-items:end}@media(max-width:860px){.band .w{grid-template-columns:minmax(0,1fr)}}
+.band h2{font-size:clamp(40px,6vw,80px)}.band p{margin:0 0 18px;font-size:18px}.band .btn{border-color:var(--on)}
+.faq{max-width:860px}.faq details{border-bottom:1px solid var(--ln);padding:18px 0}.faq summary{cursor:pointer;font-size:20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";color:var(--acT)}.faq details[open] summary::after{content:"−"}.faq p{color:var(--mu);margin:10px 0 0}
+footer{border-top:1px solid var(--ln);margin-top:60px;padding:24px 0 40px;font-size:14px;color:var(--mu)}footer .w{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<section class="band"><div class="w"><h2>Хочешь полный разбор?</h2><div><p>Письменный разбор даты рождения: энергии, рекомендации, совместимость и ответы на три твоих вопроса — до 5 рабочих дней. Или онлайн-консультация 45–60 минут.</p><a class="btn" href="https://t.me/radar_cena" target="_blank" rel="noopener">Записаться в Telegram →</a></div></div></section>
+<section class="sec"><div class="w faq"><div class="k">Вопросы</div><h2 style="margin-bottom:18px">Коротко</h2>
+ <details><summary>Что такое РаДар?</summary><p>Авторская методика Александра Ра для диагностики и прогнозирования модели поведения человека. Соединяет цифровую психологию (числа по дате рождения), профайлинг и физиогномику.</p></details>
+ <details><summary>Как считаются четыре числа?</summary><p>Из даты рождения: число сознания, число действия, число реализации и число сути. Схему расчёта можно раскрыть под результатом — кнопка «Как посчитано».</p></details>
+ <details><summary>Зачем камера, если есть дата рождения?</summary><p>Дата даёт модель — каким человек склонен быть. Камера показывает, каким он является сейчас: реакции, эмоции, напряжение. Вместе это профиль, который трудно получить по одному источнику.</p></details>
+ <details><summary>Куда уходят мои данные?</summary><p>Расчёт и считывание лица идут прямо в браузере. Дата и видео никуда не отправляются.</p></details>
+</div></section>
+<footer><div class="w"><span>Система «РаДар» · Александр Ра</span><span><a href="https://t.me/radar_cena" target="_blank" rel="noopener">Telegram</a> · <a href="../scan/">MIGI · Считывание</a></span></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const r=document.documentElement;const t0=LS.get('radar-theme','');if(t0)r.dataset.theme=t0;
+$('#th').onclick=()=>{r.dataset.theme=r.dataset.theme==='light'?'dark':'light';LS.set('radar-theme',r.dataset.theme)};
+const DP={
+0:['Внутри — огромное пространство: ты заряжаешься тишиной и свободой, а не событиями.','Действуешь скачками: долго копишь — потом взрыв. Твой режим — «всё или ничего».','Результат приходит рывками после пауз. Пауза — не простой, а разгон.','Твоя суть — давать место другим. Рядом с тобой людям становится просторно.'],
+1:['Внутри у тебя лазер: состояние само по себе — вектор. Ты не умеешь «никуда».','Действуешь первым. Ты тот, кто начинает, когда остальные ещё обсуждают.','Реализуешься через прямой прорыв: делаешь то, чего до тебя не было.','Миссия — менять мировоззрения. Ты первичный создатель: кирпич, из которого потом строят.'],
+2:['Внутри — исследователь глубин: пока не поймёшь механизм, не успокоишься.','Действуешь через одного человека, а не через толпу. Твоё оружие — глубокий контакт.','Результат приходит через связку: ты раскрываешься в паре, в партнёрстве, в диалоге.','Миссия — соединять до самой сути. Ты видишь невидимые связи и делаешь их видимыми.'],
+3:['Внутри — поток: мысли, слова, образы текут постоянно, и их надо выпускать.','Действуешь в движении: новые места, люди, впечатления — это твоё топливо, не отдых.','Реализуешься как канал: передаёшь знания, точные слова, музыку, смыслы.','Миссия — быть руслом, по которому течёт Поле. Не источник — проводник.'],
+4:['Внутри — архитектор: ты всё раскладываешь на блоки и видишь, как они складываются.','Действуешь через системы. Тебе нужно не «делать», а выстроить то, что будет делать само.','Реализуешься, собирая готовое в новое: продукты, процессы, команды.','Миссия — превращать хаос в форму. Ты — точка, где гамма меняет характер.'],
+5:['Внутри — лёгкость: ты понимаешь суть быстрее, чем тебе её объяснили.','Действуешь через людей и коммуникацию. Ты легко окружаешь себя нужными.','Реализуешься, донося сложное просто: переводчик между мирами.','Миссия — суть. Ты звезда, от которой лучи идут во все стороны.'],
+6:['Внутри — чувствование: ты считываешь пространство между людьми раньше слов.','Действуешь через связь: проекты у тебя живые, только когда в них есть «между».','Реализуешься, соединяя то, что должно было встретиться. Не продукт — встреча.','Миссия — сердце. Рядом с тобой другие вспоминают, кто они (×6 сводит всё к оси).'],
+7:['Внутри — чистая энергия: ты либо горишь, либо выключен. Середина — работа.','Действуешь как проводник: в твоём поле люди находят друг друга.','Реализуешься, заряжая: ты топливо для восьмёрки — без тебя системы не едут.','Миссия — воплощение. Ты превращаешь движение тела в энергию мира.'],
+8:['Внутри — материя: тебе важно, чтобы было ощутимо, работало, приносило.','Действуешь через готовые механизмы, команды, ресурсы. Ты умеешь масштабировать.','Реализуешься в деньгах и системах — как форме реализованной энергии.','Миссия — материализация. Ты делаешь бесконечный обмен (∞) между полюсами реальным.'],
+9:['Внутри — всё сразу: ты вмещаешь сотни миров, и все в движении.','Действуешь масштабом: тысячи людей, сотни проектов — через систему, а не руками.','Реализуешься как зеркало: люди видят себя рядом с тобой и доверяют безусловно.','Миссия — быть Источником в проявлении. 9×2=18→9: ты возвращаешься к себе всегда.']};
+const POS=[['Сознание','внутренний мир','Как ты устроен внутри: что тебя заряжает и в каком состоянии ты настоящий.'],['Действие','как проявляешься','Через что проявляться, чтобы энергия шла, а не тратилась.'],['Реализация','где результат','Где энергия становится результатом — когда сознание и действие соединяются.'],['Суть','глобальная задача','То, ради чего ты здесь: миссия, через которую ты проявляешься в мире.']];
+const sum=n=>String(n).split('').reduce((a,b)=>a+(+b||0),0);
+const chain=x=>{const a=[x];while(a[a.length-1]>9)a.push(sum(a[a.length-1]));return a};
+function calc(ds){const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(ds||'');if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];if(d<1||d>31||mo<1||mo>12||y<1900||y>2100)return null;const dt=new Date(y,mo-1,d);if(dt.getMonth()!==mo-1)return null;
+ const all=(m[1]+m[2]+m[3]).split('').map(Number),s1=d,s2=all.reduce((a,b)=>a+b,0),s3=s1+s2,s4=s1+s2+s3;
+ const C=[s1,s2,s3,s4].map(chain);return{ds,raw:[s1,s2,s3,s4],C,v:C.map(c=>c[c.length-1]),master:[...new Set(C.flat().filter(x=>[11,22,33].includes(x)))]}}
+const mask=i=>{i.addEventListener('input',()=>{let v=i.value.replace(/\D/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'.'+v.slice(2,4)+'.'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'.'+v.slice(2);i.value=v})};
+['#qd','#cd','#pa','#pb'].forEach(s=>mask($(s)));
+/* ---------- радар ---------- */
+const rc=$('#rc'),g=rc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let CUR=null,W=0;
+function fit(){const b=rc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=b.width;rc.width=W*d;rc.height=W*d;g.setTransform(d,0,0,d,0,0)}fit();new ResizeObserver(fit).observe(rc);
+const css=n=>getComputedStyle(r).getPropertyValue(n).trim();
+function drawR(t){const c=W/2,R=W*.46,fg=css('--fg'),ac='#FFB21A';g.clearRect(0,0,W,W);
+ for(let i=1;i<=4;i++){g.beginPath();g.arc(c,c,R*i/4,0,7);g.strokeStyle=fg;g.globalAlpha=.16;g.lineWidth=1;g.stroke()}
+ for(let k=0;k<9;k++){const a=-Math.PI/2+k*2*Math.PI/9;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*R,c+Math.sin(a)*R);g.stroke();g.globalAlpha=.5;g.fillStyle=fg;g.font=`600 ${Math.max(11,W/40)}px JetBrains Mono,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(k+1,c+Math.cos(a)*(R+W*.03),c+Math.sin(a)*(R+W*.03))}
+ g.globalAlpha=1;const sw=(t*.0011)%(Math.PI*2)-Math.PI/2;
+ const grd=g.createConicGradient?g.createConicGradient(sw-0.9,c,c):null;if(grd){grd.addColorStop(0,'rgba(255,178,26,0)');grd.addColorStop(.143,'rgba(255,178,26,.35)');grd.addColorStop(.1431,'rgba(255,178,26,0)');g.fillStyle=grd;g.beginPath();g.arc(c,c,R,0,7);g.fill()}
+ g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(sw)*R,c+Math.sin(sw)*R);g.strokeStyle=ac;g.lineWidth=2;g.stroke();
+ const names=['сознание','действие','реализация','суть'];g.font=`600 ${Math.max(10,W/48)}px Manrope,sans-serif`;g.textAlign='left';
+ names.forEach((n,i)=>{g.fillStyle=fg;g.globalAlpha=.45;g.fillText(n,c+4,c-R*(i+1)/4+12)});g.globalAlpha=1;
+ const v=CUR?CUR.v:[3,7,1,6];const pts=v.map((n,i)=>{const a=-Math.PI/2+(n-1)*2*Math.PI/9,rr=R*(i+.6)/4;return[c+Math.cos(a)*rr,c+Math.sin(a)*rr,a,n]});
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(255,178,26,.14)';g.fill();g.strokeStyle='rgba(255,178,26,.7)';g.lineWidth=1.5;g.stroke();
+ pts.forEach((p,i)=>{let da=((sw-p[2])%(Math.PI*2)+Math.PI*2)%(Math.PI*2);const glow=Math.max(0,1-da/2.5);g.beginPath();g.arc(p[0],p[1],W*.018+glow*W*.02,0,7);g.fillStyle=`rgba(255,178,26,${.25+glow*.4})`;g.fill();g.beginPath();g.arc(p[0],p[1],W*.016,0,7);g.fillStyle=ac;g.fill();g.fillStyle='#07080A';g.font=`800 ${W/34}px JetBrains Mono,monospace`;g.textAlign='center';g.fillText(p[3],p[0],p[1]+1)});
+ if(!RM)requestAnimationFrame(drawR)}
+requestAnimationFrame(drawR);
+/* ---------- результат ---------- */
+function show(o,name){CUR=o;LS.set('radar-last',{d:o.ds,n:name||''});
+ const hi=name?esc(name)+', ':'';
+ $('#res').innerHTML=`<div class="k" style="margin-bottom:10px">${hi}дата ${esc(o.ds)}${o.master.length?` · мастер-числа: <b style="color:var(--acT)">${o.master.join(', ')}</b>`:''}</div><div class="nums">${POS.map((p,i)=>`<div class="n${i===3?' core':''}"><span class="ch">${o.C[i].join(' → ')}</span><div class="v">${o.v[i]}</div><h3>${p[0]}</h3><div class="s">${p[1]}</div><p>${esc((DP[o.v[i]]||[])[i]||'')}</p></div>`).join('')}</div>
+ <details class="f"><summary>Как посчитано</summary><div class="fx">Сознание = день рождения: ${o.raw[0]} → ${o.v[0]}<br>Действие = сумма всех цифр даты: ${o.raw[1]} → ${o.v[1]}<br>Реализация = сознание + действие: ${o.raw[2]} → ${o.v[2]}<br>Суть = сумма трёх: ${o.raw[3]} → ${o.v[3]}</div></details>
+ <div class="tools"><button class="btn" id="cp">Копировать</button><a class="btn" href="#pair">Сравнить с другим человеком</a><a class="btn" href="../scan/app.html#minute">Добавить считывание лица ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Полный разбор — 150$</a></div>`;
+ $('#cp').onclick=()=>{const txt=`РаДар · ${name||''} ${o.ds}\n`+POS.map((p,i)=>`${p[0]}: ${o.v[i]} — ${(DP[o.v[i]]||[])[i]||''}`).join('\n');try{navigator.clipboard.writeText(txt).then(()=>$('#cp').textContent='Скопировано')}catch(e){}};}
+$('#qf').onsubmit=e=>{e.preventDefault();const o=calc($('#qd').value);if(!o){$('#qe').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#qe').textContent='';$('#cd').value=o.ds;show(o,$('#cn').value.trim());$('#calc').scrollIntoView()};
+$('#cf').onsubmit=e=>{e.preventDefault();const o=calc($('#cd').value);if(!o){$('#ce').textContent='Нужна дата в формате ДД.ММ.ГГГГ';return}$('#ce').textContent='';show(o,$('#cn').value.trim())};
+const last=LS.get('radar-last',null);if(last&&calc(last.d)){$('#cd').value=last.d;$('#cn').value=last.n;show(calc(last.d),last.n)}
+/* ---------- совместимость ---------- */
+function rel(a,b){if(a===b)return[1,'унисон: одинаково чувствуете'];if(a+b===10)return[.85,'дополняете друг друга'];const d=Math.abs(a-b);if(d===3||d===6)return[.8,'один ритм, разная роль'];if(d===1)return[.6,'близко, но разные акценты'];if(d>=5)return[.35,'разные полюса — нужна договорённость'];return[.5,'разные подходы']}
+$('#pf').onsubmit=e=>{e.preventDefault();const A=calc($('#pa').value),B=calc($('#pb').value);if(!A||!B){$('#pe').textContent='Нужны две даты в формате ДД.ММ.ГГГГ';return}$('#pe').textContent='';
+ const R=POS.map((p,i)=>[p[0],A.v[i],B.v[i],...rel(A.v[i],B.v[i])]),x=rel(A.v[3],B.v[0])[0]*.5+rel(B.v[3],A.v[0])[0]*.5;
+ const tot=Math.round((R.reduce((s,r)=>s+r[3],0)/4*.8+x*.2)*100);
+ $('#pr').innerHTML=`<div class="k">Совместимость по числам</div><div style="font:800 clamp(56px,8vw,80px)/1 var(--num);letter-spacing:-.05em;color:var(--acT);margin:6px 0 10px">${tot}%</div><div class="rows">${R.map(r=>`<div class="r"><span>${r[0]}</span><b>${r[1]}·${r[2]}</b><span class="bar"><i style="width:${Math.round(r[3]*100)}%"></i></span><span class="num" style="text-align:right">${Math.round(r[3]*100)}</span></div><div class="k" style="margin:-4px 0 6px">${r[4]}</div>`).join('')}</div><p class="hint">Быстрая оценка по четырём числам. Глубокая совместимость в отношениях, бизнесе и с детьми — курс «Совместимость».</p><a class="btn" style="margin-top:8px" href="../scan/app.html#pair">Проверить вживую камерой ↗</a>`};
+/* ---------- продукты ---------- */
+const P=[['course','Полный курс о системе «РаДар»','Цифровая психология, профайлинг, физиогномика.',[['330$','«Осознанный» · 6 ч видео с обратной связью'],['1590$','«Углубленный» · 3 ч лично + коучинг + 8 ч видео']],1],
+['course','Четыре ДаРа','Нумерология, профайлинг, нетворкинг, здоровье.',[['963$','Стандарт · 5 часов'],['1236$','Углубленный · настройка и коучинг']]],
+['course','Совместимость','Нумерология совместимости в отношениях, бизнесе, с детьми.',[['360$','Самостоятельный · 2,5 ч видео'],['420$','Углубленный · + 1 ч онлайн-урок']]],
+['course','Профессиональный курс','Нумерология 10 ч, «4 ДаРа» 5 ч, до 6 ч личного обучения с Александром Ра.',[['2499$','']]],
+['course','Модуль по теме','Один модуль из 20 тем: отношения, бизнес, дети, миссия и другие.',[['150$','за модуль']]],
+['course','Танец двух начал','Цифровая психология мужчины и женщины, интенсив 90 минут.',[['296€','вместо 536€']]],
+['course','Про нетворкинг','Мини-курс о полезных связях.',[['24$','']]],
+['personal','Письменный разбор даты','Энергии, рекомендации, совместимость, ответы на 3 вопроса. До 5 рабочих дней.',[['150$','']],1],
+['personal','Онлайн-консультация','Разбор по дате рождения, 45–60 минут.',[['150$','']]],
+['personal','Личный коучинг','Сессия до 90 минут.',[['330$','']]],
+['personal','Наставничество','Регулярные встречи: психология, профайлинг, защита от манипуляций.',[['по запросу','']]],
+['game','Денежный поток олигарха','Офлайн-игра, 3–8 участников, 5–8 часов.',[['350$','за всех участников']]],
+['game','Карты «ТАК РаДар»','Трансформационные ассоциативные карты + закрытый чат владельцев.',[['150€','']]]];
+const F=[['all','Все'],['course','Курсы'],['personal','Лично'],['game','Игры и карты']];let FI='all';
+function prods(){$('#pfl').innerHTML=F.map(f=>`<button data-f="${f[0]}" class="${f[0]===FI?'on':''}">${f[1]}</button>`).join('');$('#pfl').querySelectorAll('button').forEach(b=>b.onclick=()=>{FI=b.dataset.f;prods()});
+ $('#pl').innerHTML=P.filter(p=>FI==='all'||p[0]===FI).map(p=>`<a class="pc${p[4]?' hl':''}" href="https://t.me/radar_cena" target="_blank" rel="noopener" style="text-decoration:none"><div class="k">${F.find(f=>f[0]===p[0])[1]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="pr">${p[3].map(x=>`<b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}`).join('')}</div></a>`).join('')}
+prods();
+/* ---------- анимация считывания ---------- */
+const sc=$('#sc'),sg=sc.getContext('2d');let SW=0,SH=0;function sfit(){const b=sc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);SW=b.width;SH=b.height;sc.width=SW*d;sc.height=SH*d;sg.setTransform(d,0,0,d,0,0)}sfit();new ResizeObserver(sfit).observe(sc);
+const FACE=[[.5,.12],[.36,.16],[.64,.16],[.27,.3],[.73,.3],[.24,.48],[.76,.48],[.3,.66],[.7,.66],[.4,.8],[.6,.8],[.5,.86]];
+function sdraw(t){sg.clearRect(0,0,SW,SH);const s=Math.min(SW,SH)*.8,ox=(SW-s)/2,oy=(SH-s)/2+10;
+ sg.strokeStyle='rgba(241,238,230,.25)';sg.lineWidth=1;sg.beginPath();FACE.forEach((p,i)=>{const x=ox+p[0]*s,y=oy+p[1]*s;i?sg.lineTo(x,y):sg.moveTo(x,y)});
+ sg.beginPath();sg.ellipse(ox+.5*s,oy+.5*s,.26*s,.38*s,0,0,7);sg.stroke();
+ const eye=(cx)=>{sg.beginPath();sg.ellipse(ox+cx*s,oy+.42*s,.06*s,.025*s,0,0,7);sg.strokeStyle='#FFB21A';sg.lineWidth=2;sg.stroke();const gx=Math.sin(t*.0012)*.02*s;sg.beginPath();sg.arc(ox+cx*s+gx,oy+.42*s,.012*s,0,7);sg.fillStyle='#FFB21A';sg.fill()};eye(.4);eye(.6);
+ sg.beginPath();sg.moveTo(ox+.33*s,oy+.34*s);sg.quadraticCurveTo(ox+.4*s,oy+(.31-.015*Math.max(0,Math.sin(t*.002)))*s,ox+.46*s,oy+.34*s);sg.moveTo(ox+.54*s,oy+.34*s);sg.quadraticCurveTo(ox+.6*s,oy+.31*s,ox+.67*s,oy+.34*s);sg.strokeStyle='#FFB21A';sg.lineWidth=2.4;sg.stroke();
+ const sm=Math.sin(t*.0015)*.03;sg.beginPath();sg.moveTo(ox+.42*s,oy+.68*s);sg.quadraticCurveTo(ox+.5*s,oy+(.7+sm)*s,ox+.58*s,oy+.68*s);sg.stroke();
+ for(let i=0;i<160;i++){const a=i*2.399,rr=Math.sqrt(i/160);const x=ox+.5*s+Math.cos(a)*rr*.24*s,y=oy+.5*s+Math.sin(a)*rr*.35*s;sg.fillStyle='rgba(241,238,230,.35)';sg.fillRect(x,y,1.5,1.5)}
+ const ly=oy+((t*.00025)%1)*s;sg.fillStyle='rgba(255,178,26,.12)';sg.fillRect(0,ly-20,SW,40);sg.fillStyle='#FFB21A';sg.fillRect(0,ly,SW,1.5);
+ const tags=[['Радость',Math.round(40+20*Math.sin(t*.001))+'%',.06,.1],['Пульс',Math.round(72+3*Math.sin(t*.0007)),.7,.16],['Взгляд','в центр',.06,.78],['Напряжение',Math.round(22+10*Math.max(0,Math.sin(t*.0005)))+'%',.66,.84]];
+ sg.textBaseline='middle';tags.forEach(([a,b,x,y])=>{const X=x*SW,Y=y*SH;sg.font='600 12px Manrope,sans-serif';const w=Math.max(sg.measureText(a).width,60)+28;sg.fillStyle='rgba(7,8,10,.85)';sg.strokeStyle='rgba(241,238,230,.16)';sg.beginPath();sg.roundRect?sg.roundRect(X,Y-22,w,44,12):sg.rect(X,Y-22,w,44);sg.fill();sg.stroke();sg.fillStyle='rgba(241,238,230,.7)';sg.textAlign='left';sg.fillText(a,X+12,Y-9);sg.fillStyle='#FFB21A';sg.font='700 15px JetBrains Mono,monospace';sg.fillText(b,X+12,Y+10)});
+ if(!RM)requestAnimationFrame(sdraw)}
+requestAnimationFrame(sdraw);
+}
+</script>
+</body>
+</html>
