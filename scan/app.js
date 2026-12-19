@@ -727,41 +727,206 @@ minute: {
     this.ev = ev;
     return mom.sort((x, y) => y.str - x.str).slice(0, 12).sort((x, y) => x.t - y.t).map((m, i) => Object.assign(m, { i }));
   },
+  metrics() {
+    const s = S(), a = this.t0, b = this.t1, all = s.frames.filter(f => f.t >= a && f.t <= b), fr = all.filter(f => f.ok && f.e), dur = Math.max(1, (b - a) / 1000), M = { dur };
+    const runs = this.runs.bind(this);
+    M.val = fr.map(f => [f.t, f.e[0] + .5 * f.e[1] - .8 * (f.e[2] + f.e[3] + f.e[4] + f.e[5] + f.e[6])]);
+    M.duch = runs(fr, f => f.du, 500); M.fake = runs(fr, f => f.fs, 400);
+    M.sinc = M.duch.length + M.fake.length ? M.duch.length / (M.duch.length + M.fake.length) : null;
+    M.tension = clamp(mean(fr.map(f => f.st || 0)) * 1.6, 0, 1);
+    M.expr = clamp(mean(EMO.slice(0, 7).map((_, i) => sd(fr.map(f => f.e[i])))) * 6, 0, 1);
+    M.eye = 1 - mean(fr.map(f => f.av || 0));
+    const dirs = { 'влево': 0, 'вправо': 0, 'вверх': 0, 'вниз': 0 }; runs(fr, f => f.av, 600).forEach(r => { const gx = mean(r.fr.map(f => f.gx)), gy = mean(r.fr.map(f => f.gy)); dirs[Math.abs(gx) > Math.abs(gy) * 1.2 ? (gx > 0 ? 'влево' : 'вправо') : gy < 0 ? 'вверх' : 'вниз']++; }); M.dirs = dirs;
+    M.blinkW = []; for (let t = a; t < b; t += 10000) M.blinkW.push([t, s.blinks.filter(x => x.t >= t && x.t < t + 10000).length * 6]);
+    M.blinkRate = s.blinks.filter(x => x.t >= a && x.t <= b).length / (dur / 60);
+    const pv = all.filter(f => f.pi).map(f => f.pi); M.pitch = all.filter(f => f.pi).map(f => [f.t, f.pi]);
+    if (pv.length > 15) { const so = pv.slice().sort((x, y) => x - y); M.p10 = so[Math.floor(so.length * .1)]; M.p90 = so[Math.floor(so.length * .9)]; M.mono = sd(pv) / (median(pv) || 1); M.pmed = median(pv); }
+    M.speak = all.length ? all.filter(f => f.v).length / all.length : 0;
+    const U = s.utt.filter(u => u.t1 >= a && u.t0 <= b); M.pauses = []; for (let i = 1; i < U.length; i++) { const gp = U[i].t0 - U[i - 1].t1; if (gp > 1200) M.pauses.push([U[i - 1].t1, gp]); }
+    const ws = ME.stt.words.filter(w => w.t >= a && w.t0 <= b + 1500); M.ws = ws; M.A = ws.length ? ME.lingSum(ws) : null; M.wpm = M.A ? M.A.n / (dur / 60) : null;
+    const STOP = new Set('и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну вдруг ли если уже или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между это как бы просто очень типа короче вообще то есть там вот ещё'.split(' '));
+    const fq = {}; ME.tokens(ws.map(w => w.text).join(' ')).forEach(w => { if (w.length > 2 && !STOP.has(w)) fq[w] = (fq[w] || 0) + 1; }); M.top = Object.entries(fq).sort((x, y) => y[1] - x[1]).slice(0, 18);
+    const POS = /(хорош|отличн|люблю|рад|нрав|класс|счаст|кайф|супер|прекрасн|доволен|довольн|уверен|конечно|обожаю)/, NEGW = /(плохо|страшн|боюсь|ненави|грустн|устал|тяжел|бесит|злюсь|обидн|стыдн)/;
+    let chk = 0, inc = []; ws.forEach(w => { const tx = w.text.toLowerCase(), win = fr.filter(f => f.t >= w.t0 - 300 && f.t <= w.t + 500); if (!win.length) return; const v = mean(win.map(f => f.e[0] + .5 * f.e[1] - .8 * (f.e[2] + f.e[3] + f.e[4] + f.e[5] + f.e[6]))), hd = s.heads.filter(h => h.t >= w.t0 - 300 && h.t <= w.t + 800);
+      if (POS.test(tx)) { chk++; if (v < -.08 || hd.some(h => h.k === 'shake')) inc.push([w.t0, w.text, 'слова позитивные, а лицо — нет']); }
+      else if (NEGW.test(tx)) { chk++; if (v > .35) inc.push([w.t0, w.text, 'о неприятном — с улыбкой']); }
+      if (/\b(да|конечно|согласен|согласна)\b/.test(tx) && hd.some(h => h.k === 'shake')) { chk++; inc.push([w.t0, w.text, '«да» словами, «нет» головой']); }
+      if (/\bнет\b/.test(tx) && hd.some(h => h.k === 'nod')) { chk++; inc.push([w.t0, w.text, '«нет» словами, кивок головой']); } });
+    M.congr = chk ? clamp(1 - inc.length / chk, 0, 1) : null; M.inc = inc;
+    const th = [0, 1, 2].map(k => { const x0 = a + k * (b - a) / 3, x1 = x0 + (b - a) / 3, w = fr.filter(f => f.t >= x0 && f.t < x1), aw = all.filter(f => f.t >= x0 && f.t < x1); return { expr: w.length ? clamp(mean(EMO.slice(0, 7).map((_, i) => sd(w.map(f => f.e[i])))) * 6, 0, 1) : 0, st: w.length ? clamp(mean(w.map(f => f.st || 0)) * 1.6, 0, 1) : 0, voice: aw.length ? clamp(mean(aw.map(f => f.rms || 0)) * 12, 0, 1) : 0, eye: w.length ? 1 - mean(w.map(f => f.av || 0)) : 0 }; }); M.thirds = th;
+    M.hr = s.hr.filter(h => h[0] >= a && h[0] <= b);
+    const pk = []; fr.slice().sort((x, y) => (y.st || 0) - (x.st || 0)).forEach(f => { if (pk.length < 3 && !pk.some(p => Math.abs(p - f.t) < 6000)) pk.push(f.t); });
+    M.trig = pk.map(t => ({ t, words: ws.filter(w => w.t0 <= t + 3000 && w.t >= t - 3000).map(w => w.text).join(' '), q: s.segs.filter(x => x.kind === 'q' && x.t0 - 2500 <= t).pop() }));
+    const g = ME.geoAvg(s); M.port = g ? portrait(g) : null;
+    M.prof = profile(s);
+    return M;
+  },
   analyze() {
     const s = S(); if (!s || !this.t1) return;
-    this.mom = this.detect();
-    const qs = s.segs.filter(x => x.kind === 'q' && x.t0 >= this.t0 && x.p != null), P = profile(s);
-    const byLane = l => this.ev.filter(e => e.lane === l).length;
-    const fnd = [];
-    const hot = qs.slice().sort((a, b) => b.p - a.p)[0], cold = qs.slice().sort((a, b) => a.p - b.p)[0];
-    if (hot && qs.length > 1) fnd.push(`Сильнее всего задел вопрос «${hot.text}» — ${pct(hot.p)}%.`);
-    if (cold && qs.length > 1 && cold !== hot) fnd.push(`Спокойнее всего — «${cold.text}».`);
-    const negM = s.micro.filter(m => m.t >= this.t0 && NEG.has(m.k)).length; if (negM) fnd.push(`${negM} негативных микровыражени${negM === 1 ? 'е' : negM < 5 ? 'я' : 'й'} — эмоции, которые ты не планировал показывать.`);
-    if (byLane('gaze') >= 3) fnd.push(`Взгляд уходил ${byLane('gaze')} раз — ты часто ищешь слова или уходишь от темы.`);
-    const hg = this.ev.filter(e => e.kind === 'hedge'); if (hg.length) fnd.push(`Оговорки-страховки: ${[...new Set(hg.map(e => e.label.replace('Сказал ', '')))].join(', ')}.`);
-    if (P) fnd.push(`Тип реакций — ${P.type[0].toLowerCase()}: ${P.type[1].charAt(0).toLowerCase() + P.type[1].slice(1)}`);
-    this.fnd = fnd;
+    this.mom = this.detect(); const M = this.M = this.metrics(), P = M.prof;
+    const qs = s.segs.filter(x => x.kind === 'q' && x.t0 >= this.t0 && x.p != null);
+    const H = LS.get('mg-min-hist', []), prev = H[H.length - 1];
+    const cur = { at: Date.now(), mom: this.mom.length, sinc: M.sinc, ten: M.tension, eye: M.eye, expr: M.expr, congr: M.congr, wpm: M.wpm };
+    H.push(cur); LS.set('mg-min-hist', H.slice(-30));
     const el = $('#mnRes'); if (!el) return;
-    el.innerHTML = `<div class="card" style="background:var(--fg);color:var(--bg);border-color:var(--fg)"><div class="k" style="color:inherit;opacity:.6">Найдено моментов</div><div style="font:800 clamp(48px,8vw,72px)/1 var(--num);letter-spacing:-.05em;margin:4px 0 10px">${this.mom.length}</div><ul style="margin:0;padding-left:18px">${fnd.map(f => `<li style="margin:4px 0">${esc(f)}</li>`).join('')}</ul></div>
-    <div class="sec"><h3>Лента минуты</h3><canvas class="ch" id="mnTL" style="height:200px;cursor:pointer"></canvas><p class="k" style="margin:6px 0 0">Четыре дорожки: лицо, взгляд, голос, слова. Нажми на точку — проиграется момент.</p></div>
-    <div class="sec" id="mnPlay"><h3>Замедленный повтор</h3><div class="card" style="padding:10px"><canvas id="rpC" style="width:100%;border-radius:14px;background:#000;display:block"></canvas><div id="rpCap" style="margin-top:8px;min-height:3em"></div><div class="row" style="margin-top:6px"><span class="k">Скорость:</span>${[.25, .5, 1].map(v => `<button data-sp="${v}" class="${v === (this.sp || .25) ? 'on' : ''}" style="min-height:34px;font-size:13px">${v === 1 ? '1×' : v === .5 ? '½×' : '¼×'}</button>`).join('')}<button id="rpRe" style="min-height:34px;font-size:13px">↻ Повтор</button>${typeof MediaRecorder !== 'undefined' ? '<button id="rpSave" style="min-height:34px;font-size:13px">Сохранить момент как видео</button>' : ''}</div></div></div>
-    <div class="sec"><h3>Моменты</h3><div class="qs" id="mnList">${this.mom.map(m => this.card(m)).join('') || '<p class="k">Явных моментов не найдено — ты был удивительно ровным.</p>'}</div></div>
-    ${qs.length ? `<div class="sec"><h3>Реакция на вопросы</h3><div class="card">${C.bars(qs.map(x => [x.text.length > 34 ? x.text.slice(0, 33) + '…' : x.text, x.p, x.p > .6 ? 'var(--bad)' : x.p > .38 ? '#F5C451' : 'var(--ac)']))}</div></div>` : ''}
-    ${ME.stt.words.some(w => w.t >= this.t0) ? `<div class="sec"><h3>Что ты говорил</h3><div style="margin-bottom:8px">${LEGEND}</div><div class="tx" style="font-size:15px">${this.transcript()}</div></div>` : ''}
-    <div class="sec"><h3>Поток эмоций</h3><canvas class="ch" id="mnStream"></canvas></div>
-    ${P ? `<div class="sec"><h3>Профиль</h3>${profileHTML(P)}</div>` : ''}
-    <div class="sec" id="mnCard"></div>`;
+    const CH = this.chapters(M, qs, P, prev, H);
+    this.CH = CH;
+    el.innerHTML = `<div class="filmbar"><button class="pri" id="fmPlay">▶ Смотреть разбор как фильм</button><button id="fmAll">Показать всё сразу</button><span class="k">${CH.length} глав · ~${Math.round(CH.length * 6 / 60 + .5)} мин</span></div>` + CH.map((c, i) => `<section class="fb" id="fb${i}"><div class="fbh"><span class="fbn num">${String(i + 1).padStart(2, '0')}</span><div><div class="k">${esc(c.k)}</div><h3>${c.t}</h3></div></div>${c.h}${c.m ? `<div class="mean"><small>что это значит</small>${c.m}</div>` : ''}${c.a && c.a.length ? `<div class="apply"><small>как применить</small><ul>${c.a.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}</section>`).join('');
+    this.bindRes(el);
+    const hd = document.querySelector('header.top'); if (hd) document.documentElement.style.setProperty('--toph', hd.offsetHeight + 'px');
+    const bl = [...el.querySelectorAll('.fb')];
+    bl.forEach((x, i) => setTimeout(() => { x.classList.add('on'); if (i === 3) { this.charts(); this.thumbs(); } }, 250 + i * 450));
+    setTimeout(() => { this.charts(); this.thumbs(); if (P) showCard(P, 'Разбор минуты · моментов: ' + this.mom.length, $('#mnCard')); }, 300 + bl.length * 450);
+    $('#fmAll').onclick = () => { this.film(false); bl.forEach(x => x.classList.add('on')); this.charts(); this.thumbs(); };
+    $('#fmPlay').onclick = () => this.film(!this.filmOn);
+    saveHist({ kind: 'Разбор минуты', title: this.mom.length + ' моментов', sum: CH[0].say || '' });
+    ME.say(`Разбор готов. ${CH.length} глав. Нажми «смотреть как фильм», и я проведу тебя по ним.`);
+  },
+  async film(on) {
+    this.filmOn = on; const b = $('#fmPlay'); if (b) b.textContent = on ? '■ Остановить фильм' : '▶ Смотреть разбор как фильм';
+    if (!on) { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.fb.focus').forEach(x => x.classList.remove('focus')); return; }
+    const tok = this.ftok = Symbol();
+    for (let i = 0; i < this.CH.length; i++) {
+      if (this.ftok !== tok || !this.filmOn) return;
+      const el = $('#fb' + i); if (!el) return; el.classList.add('on'); document.querySelectorAll('.fb.focus').forEach(x => x.classList.remove('focus')); el.classList.add('focus');
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (i === 3) { this.charts(); this.thumbs(); }
+      const t0 = performance.now(); await ME.sayP(this.CH[i].say || this.CH[i].t.replace(/<[^>]+>/g, ''));
+      const left = 3200 - (performance.now() - t0); if (left > 0) await new Promise(r => setTimeout(r, left));
+    }
+    this.film(false);
+  },
+  bindRes(el) {
     el.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => this.play(this.mom[+b.dataset.mm]));
     el.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.sp = +b.dataset.sp; el.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); if (this.curM) this.play(this.curM); });
-    $('#rpRe').onclick = () => this.curM && this.play(this.curM);
+    const re = $('#rpRe'); if (re) re.onclick = () => this.curM && this.play(this.curM);
     const sv = $('#rpSave'); if (sv) sv.onclick = () => this.curM && this.play(this.curM, true);
     el.querySelectorAll('[data-jt]').forEach(b => b.onclick = () => { const t = +b.dataset.jt; const m = this.mom.slice().sort((x, y) => Math.abs(x.t - t) - Math.abs(y.t - t))[0]; this.play(m && Math.abs(m.t - t) < 2500 ? m : { t, top: { label: 'Момент ' + fmtT(t - this.t0), mean: '', part: '' }, ev: [], words: '' }); });
-    $('#mnTL').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, t = this.t0 + x * (this.t1 - this.t0); const m = this.mom.slice().sort((p, q) => Math.abs(p.t - t) - Math.abs(q.t - t))[0]; if (m) this.play(m); };
-    this.charts(); this.thumbs();
-    if (P) { showCard(P, 'Разбор минуты · моментов: ' + this.mom.length, $('#mnCard')); }
-    saveHist({ kind: 'Разбор минуты', title: this.mom.length + ' моментов', sum: fnd.slice(0, 2).join(' ') });
-    if (this.mom.length) this.play(this.mom.slice().sort((a, b) => b.str - a.str)[0]);
-    ME.say(`Разбор готов. Я нашёл ${this.mom.length} моментов.`);
+    const tl = $('#mnTL'); if (tl) tl.onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, t = this.t0 + x * (this.t1 - this.t0); const m = this.mom.slice().sort((p, q) => Math.abs(p.t - t) - Math.abs(q.t - t))[0]; if (m) this.play(m); };
+  },
+  chapters(M, qs, P, prev, H) {
+    const a = this.t0, b = this.t1, D = b - a, X = (t, w) => (t - a) / D * w, E = esc, AC = '#C8FF2E', BAD = '#FF5C5C', WARM = '#F5C451';
+    const mob = innerWidth < 640, FS = mob ? 1.55 : 1;
+    const sv = (w, h, body, lbl) => `<svg viewBox="0 0 ${w} ${h}" class="viz" role="img" aria-label="${lbl || ''}">${body}</svg>`;
+    const tx = (x, y, s, fs = 12, an = 'middle', fw = 600, op = .7, fill = 'currentColor') => `<text x="${x}" y="${y}" font-size="${(fs * FS).toFixed(1)}" text-anchor="${an}" font-weight="${fw}" fill="${fill}" fill-opacity="${op}" dominant-baseline="central">${s}</text>`;
+    const ring = (cx, cy, r, v, col, lab, val) => { const a2 = clamp(v || 0, 0, .999) * Math.PI * 2, x2 = cx + Math.sin(a2) * r, y2 = cy - Math.cos(a2) * r; return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="10"/>${v ? `<path d="M${cx} ${cy - r} A${r} ${r} 0 ${a2 > Math.PI ? 1 : 0} 1 ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>` : ''}${tx(cx, cy - 4, val, 22, 'middle', 800, 1)}${tx(cx, cy + r + 18, lab, 12, 'middle', 600, .65)}`; };
+    const qMarks = (w, h) => qs.map((q, i) => `<line x1="${X(q.t0, w)}" y1="10" x2="${X(q.t0, w)}" y2="${h - 18}" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="3 4"/>${tx(X(q.t0, w) + 4, 14, 'В' + (i + 1), 10, 'start', 700, .5)}`).join('');
+    const pathOf = (pts, w, h, y0, y1) => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0], w).toFixed(1) + ' ' + (h - 20 - (clamp(p[1], y0, y1) - y0) / (y1 - y0) * (h - 40)).toFixed(1)).join(' ');
+    const smooth = (pts, k = 8) => pts.map((p, i) => [p[0], mean(pts.slice(Math.max(0, i - k), i + k + 1).map(x => x[1]))]);
+    const pc = v => v == null ? '—' : pct(v) + '%', CH = [];
+    const typ = P ? P.type : ['—', ''], open = M.expr, sinc = M.sinc;
+    // 1. Обложка
+    CH.push({ k: 'твоя минута', t: `${E(typ[0])}<span class="mu"> · ${this.mom.length} моментов</span>`, say: `Твой тип реакций — ${typ[0]}. Я нашёл ${this.mom.length} моментов, где лицо, взгляд, голос или слово сказали больше, чем ты планировал.`,
+      h: (mob ? sv(360, 330, ring(90, 70, 46, open, AC, 'открытость', pc(open)) + ring(270, 70, 46, sinc ?? 0, AC, 'искренность', pc(sinc)) + ring(90, 230, 46, M.tension, BAD, 'напряжение', pc(M.tension)) + ring(270, 230, 46, M.eye, '#5CC8FF', 'взгляд', pc(M.eye)), 'Четыре главных показателя') : sv(640, 170, ring(80, 78, 52, open, AC, 'открытость', pc(open)) + ring(240, 78, 52, sinc ?? 0, AC, 'искренность улыбки', pc(sinc)) + ring(400, 78, 52, M.tension, BAD, 'напряжение', pc(M.tension)) + ring(560, 78, 52, M.eye, '#5CC8FF', 'взгляд в камеру', pc(M.eye)), 'Четыре главных показателя')) + `<p class="lead">${E(typ[1])}</p>`,
+      m: `Четыре кольца — это сжатая формула твоей минуты. Открытость показывает, насколько эмоции видны на лице. Искренность — доля настоящих улыбок среди всех. Напряжение — фон лица. Взгляд — сколько времени ты держал контакт.` });
+    // 2. Эмоциональная дуга
+    if (M.val.length > 20) { const sm = smooth(M.val, 10), mx = sm.reduce((p, c) => c[1] > p[1] ? c : p), mn = sm.reduce((p, c) => c[1] < p[1] ? c : p), W = 640, Hh = 200, y = v => Hh - 20 - (clamp(v, -.6, .8) + .6) / 1.4 * (Hh - 40);
+      const pos = sm.map(p => [p[0], Math.max(0, p[1])]), neg = sm.map(p => [p[0], Math.min(0, p[1])]);
+      const area = (pts) => pathOf(pts, W, Hh, -.6, .8) + ` L${X(pts[pts.length - 1][0], W)} ${y(0)} L${X(pts[0][0], W)} ${y(0)}Z`;
+      CH.push({ k: 'эмоциональная дуга', t: 'Как менялось твоё состояние', say: `Вот твоя эмоциональная дуга. Самый светлый момент на ${Math.round((mx[0] - a) / 1000)}-й секунде, самый тяжёлый — на ${Math.round((mn[0] - a) / 1000)}-й.`,
+        h: sv(W, Hh, qMarks(W, Hh) + `<line x1="0" y1="${y(0)}" x2="${W}" y2="${y(0)}" stroke="currentColor" stroke-opacity=".25"/><path d="${area(pos)}" fill="${AC}" fill-opacity=".25"/><path d="${area(neg)}" fill="${BAD}" fill-opacity=".25"/><path d="${pathOf(sm, W, Hh, -.6, .8)}" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="${X(mx[0], W)}" cy="${y(mx[1])}" r="7" fill="${AC}"/>${tx(X(mx[0], W), y(mx[1]) - 16, 'пик ' + fmtT(mx[0] - a), 11, 'middle', 700, .9)}<circle cx="${X(mn[0], W)}" cy="${y(mn[1])}" r="7" fill="${BAD}"/>${tx(X(mn[0], W), y(mn[1]) + 16, 'спад ' + fmtT(mn[0] - a), 11, 'middle', 700, .9)}${tx(4, y(.6), 'светло', 10, 'start', 600, .5)}${tx(4, y(-.45), 'тяжело', 10, 'start', 600, .5)}`, 'Эмоциональная дуга'),
+        m: `Выше линии — радость и интерес, ниже — страх, гнев, грусть, напряжение. ${mx[1] - mn[1] > .5 ? 'Амплитуда большая: ты проживаешь разговор, эмоции не прячутся.' : 'Амплитуда небольшая: ты держишь ровный фон — это контроль, но и меньше живости для собеседника.'}`,
+        a: [`Посмотри, о чём ты говорил на ${fmtT(mx[0] - a)} — это твоя «зажигающая» тема. Используй её в начале встреч и эфиров.`, `Спад на ${fmtT(mn[0] - a)} — точка, которую стоит прожить или проговорить отдельно.`] }); }
+    // 3. Что задело
+    if (qs.length) { const W = 640, rh = 46, Hh = qs.length * rh + 10, mxl = Math.max(1, ...qs.map(q => q.lat || 0));
+      const rows = qs.map((q, i) => { const y0 = 8 + i * rh, col = q.p > .6 ? BAD : q.p > .38 ? WARM : AC; return `${tx(0, y0 + 10, E(q.text.length > 46 ? q.text.slice(0, 45) + '…' : q.text), 13, 'start', 700, .9)}<rect x="0" y="${y0 + 22}" width="420" height="12" rx="6" fill="currentColor" fill-opacity=".08"/><rect x="0" y="${y0 + 22}" width="${Math.max(6, q.p * 420)}" height="12" rx="6" fill="${col}"/>${tx(432, y0 + 28, pct(q.p) + '%', 13, 'start', 800, 1)}${q.lat != null ? tx(500, y0 + 28, '⏱ ' + (q.lat / 1000).toFixed(1) + ' с', 12, 'start', 600, .6) : ''}`; }).join('');
+      const hot = qs.slice().sort((x, y) => y.p - x.p)[0];
+      CH.push({ k: 'что задело', t: `Сильнее всего — «${E(hot.text)}»`, say: `Сильнее всего тебя задел вопрос: ${hot.text}. ${pct(hot.p)} процентов отклонения от твоей нормы.`, h: `<div class="qbars">${qs.map(q => { const col = q.p > .6 ? BAD : q.p > .38 ? WARM : AC; return `<div class="qb"><div class="qt">${E(q.text)}</div><div class="qr"><div class="qtrack"><i style="width:${Math.max(3, pct(q.p))}%;background:${col}"></i></div><b class="num">${pct(q.p)}%</b>${q.lat != null ? `<span class="k num">⏱ ${(q.lat / 1000).toFixed(1)} с</span>` : ''}</div></div>`; }).join('')}</div>` + `<p>${E(hot.text)}: ${hot.top && hot.top.length ? 'выдало — ' + hot.top.map(k => FACT[k][1].toLowerCase()).join(', ') : 'небольшие отклонения'}.</p>`,
+        m: 'Процент — насколько ответ отличался от твоей нормы, снятой в начале. Высокий процент — не обязательно ложь: это значит, что тема живая, задевает, требует усилия.', a: [`Тема «${E(hot.text)}» — точка роста. Проговори её с близким или запиши мысли — напряжение уходит, когда тема названа.`, 'Время до ответа (⏱) больше 2 секунд — признак, что ответ ты собирал, а не доставал готовым.'] }); }
+    // 4. Моменты + повтор
+    CH.push({ k: 'ключевые моменты', t: `${this.mom.length} моментов, которые ты не заметил`, say: `Теперь ключевые моменты. Нажми на любой — он проиграется в замедлении с разметкой лица.`,
+      h: `<canvas class="ch" id="mnTL" style="height:200px;cursor:pointer"></canvas><p class="k" style="margin:6px 0 10px">Дорожки: лицо, взгляд, голос, слова. Нажми на точку — проиграется момент.</p><div id="mnPlay"><div class="card" style="padding:10px"><canvas id="rpC" style="width:100%;border-radius:14px;background:#000;display:block"></canvas><div id="rpCap" style="margin-top:8px;min-height:3em"></div><div class="row" style="margin-top:6px"><span class="k">Скорость:</span>${[.25, .5, 1].map(v => `<button data-sp="${v}" class="${v === (this.sp || .25) ? 'on' : ''}" style="min-height:34px;font-size:13px">${v === 1 ? '1×' : v === .5 ? '½×' : '¼×'}</button>`).join('')}<button id="rpRe" style="min-height:34px;font-size:13px">↻ Повтор</button>${typeof MediaRecorder !== 'undefined' ? '<button id="rpSave" style="min-height:34px;font-size:13px">Сохранить момент как видео</button>' : ''}</div></div></div><div class="qs" id="mnList" style="margin-top:10px">${this.mom.map(m => this.card(m)).join('') || '<p class="k">Явных моментов не найдено — ты был удивительно ровным.</p>'}</div>` });
+    // 5. Улыбка
+    { const n1 = M.duch.length, n2 = M.fake.length, tot = n1 + n2, ang = tot ? n1 / tot : 0, R = 62, c = 2 * Math.PI * R, longest = Math.max(0, ...M.duch.map(r => r.b - r.a));
+      CH.push({ k: 'улыбка', t: tot ? `${n1} настоящих из ${tot}` : 'Улыбок почти не было', say: tot ? `Улыбки: ${n1} настоящих и ${n2} вежливых. Искренность ${pct(ang)} процентов.` : 'Улыбок почти не было — лицо держало серьёзность.',
+        h: `<div class="two" style="align-items:center">` + sv(180, 170, `<circle cx="90" cy="85" r="${R}" fill="none" stroke="${WARM}" stroke-opacity="${tot ? .8 : .15}" stroke-width="22"/>${tot ? `<circle cx="90" cy="85" r="${R}" fill="none" stroke="${AC}" stroke-width="22" stroke-dasharray="${ang * c} ${c}" transform="rotate(-90 90 85)"/>` : ''}${tx(90, 85, pc(tot ? ang : null), 22, 'middle', 800, 1)}`.replace('',''), 'Искренность улыбки'),
+        m: 'Настоящая улыбка (её называют улыбкой Дюшена) поднимает щёки и собирает морщинки у глаз — её трудно подделать. Вежливая работает только губами. Люди считывают разницу за долю секунды, даже не осознавая.',
+        a: [ang < .5 && tot ? 'Вежливых улыбок больше настоящих — перед встречей вспомни что-то реально смешное: глаза включатся сами.' : 'Твоя улыбка искренняя — используй её в начале разговора, это самый быстрый способ расположить.', 'Улыбайся после того, как человек договорил, а не во время — так улыбка читается как реакция на него.'] }); }
+    // 6. Взгляд
+    { const g = (S().gaze || []).slice(), tot = g.reduce((x, y) => x + y, 0) || 1, nm = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'], top = Object.entries(M.dirs).sort((x, y) => y[1] - x[1])[0];
+      let cells = ''; g.forEach((v, i) => { const r = Math.floor(i / 3), c = i % 3, f = v / tot; cells += `<rect x="${20 + c * 62}" y="${12 + r * 50}" width="56" height="44" rx="10" fill="${AC}" fill-opacity="${.06 + f * .94}"/>${tx(48 + c * 62, 34 + r * 50, nm[i] + ' ' + pct(f), 12, 'middle', 700, f > .45 ? 1 : .8, f > .45 ? '#0B0B0D' : 'currentColor')}`; });
+      const bars = Object.entries(M.dirs).map(([k, v], i) => { const mxv = Math.max(1, ...Object.values(M.dirs)); return `${tx(260, 26 + i * 30, k, 13, 'start', 700, .85)}<rect x="330" y="${18 + i * 30}" width="230" height="14" rx="7" fill="currentColor" fill-opacity=".08"/><rect x="330" y="${18 + i * 30}" width="${Math.max(4, v / mxv * 230)}" height="14" rx="7" fill="#5CC8FF"/>${tx(570, 26 + i * 30, v, 12, 'start', 700, .8)}`; }).join('');
+      CH.push({ k: 'взгляд', t: `Контакт ${pc(M.eye)} времени`, say: `Взгляд. Ты держал контакт ${pct(M.eye)} процентов времени, а когда уходил — чаще всего ${top[1] ? top[0] : 'никуда'}.`,
+        h: `<div class="two" style="align-items:center">${sv(230, 175, cells, 'Карта взгляда')}<div>${Object.entries(M.dirs).map(([k, v]) => { const mxv = Math.max(1, ...Object.values(M.dirs)); return `<div class="qr" style="margin:6px 0"><span style="min-width:62px">${k}</span><div class="qtrack"><i style="width:${Math.max(3, v / mxv * 100)}%;background:#5CC8FF"></i></div><b class="num">${v}</b></div>`; }).join('')}<div class="k">куда уходил взгляд, раз</div></div></div>`,
+        m: `Слева — где был взгляд всю минуту (от лица смотрящего), справа — куда он уходил, когда покидал камеру. ${M.eye > .75 ? 'Контакт сильный — это читается как уверенность и интерес.' : M.eye > .5 ? 'Контакт средний: ты то с собеседником, то в себе.' : 'Взгляд часто уходит — собеседник может считать это как неуверенность или скрытность, даже если ты просто думаешь.'} Направление ухода — твоя личная привычка «думать глазами»; универсального правила «вверх-вправо = ложь» нет.`,
+        a: ['На ключевых фразах — цифра, цена, обещание — смотри прямо в камеру или в глаза.', top[1] ? `Ты уходишь взглядом ${top[0]}. Знай это о себе: в переговорах делай паузу и возвращай взгляд перед ответом.` : ''] }); }
+    // 7. Моргание
+    if (M.blinkW.length > 1) { const W = 640, Hh = 160, mx = Math.max(40, ...M.blinkW.map(x => x[1])), y = v => Hh - 22 - v / mx * (Hh - 44), bw = (W - 20) / M.blinkW.length;
+      const bars = M.blinkW.map((p, i) => `<rect x="${12 + i * bw}" y="${y(p[1])}" width="${bw - 8}" height="${Hh - 22 - y(p[1])}" rx="8" fill="${p[1] > 26 ? WARM : p[1] < 8 ? '#5CC8FF' : AC}"/>${tx(12 + i * bw + (bw - 8) / 2, Hh - 10, fmtT(p[0] - a), 10, 'middle', 600, .5)}`).join('');
+      CH.push({ k: 'моргание и концентрация', t: `${Math.round(M.blinkRate)} в минуту`, say: `Моргание: ${Math.round(M.blinkRate)} раз в минуту. Норма в покое — 15–20.`,
+        h: sv(W, Hh, `<rect x="0" y="${y(20)}" width="${W}" height="${y(15) - y(20)}" fill="currentColor" fill-opacity=".07"/>${tx(W - 4, y(17.5), 'норма 15–20', 10, 'end', 600, .5)}` + bars, 'Моргание по отрезкам'),
+        m: `Жёлтые столбики — моргание чаще 26 в минуту: волнение, сброс напряжения. Голубые — реже 8: глубокая концентрация или самоконтроль, мозг занят. Исследования показывают: во время сложного ответа моргание подавляется, а сразу после — всплеск.`,
+        a: [M.blinkRate > 26 ? 'Частое моргание — сигнал волнения. Перед важной фразой медленный выдох через рот: частота упадёт.' : M.blinkRate < 10 ? 'Ты почти не моргал — много контроля. Расслабь лоб и брови, это смягчит взгляд.' : 'Моргание в норме — ты спокоен.'] }); }
+    // 8. Голос
+    if (M.pitch.length > 15) { const W = 640, Hh = 180, sm = smooth(M.pitch, 4), y0 = M.p10 * .85, y1 = M.p90 * 1.15;
+      CH.push({ k: 'голос', t: M.mono < .05 ? 'Голос ровный, почти монотонный' : M.mono > .2 ? 'Голос очень подвижный' : 'Живая интонация', say: `Голос. Диапазон от ${Math.round(M.p10)} до ${Math.round(M.p90)} герц. ${M.mono < .05 ? 'Интонация ровная.' : 'Интонация живая.'}`,
+        h: sv(W, Hh, qMarks(W, Hh) + `<path d="${pathOf(sm, W, Hh, y0, y1)}" fill="none" stroke="${WARM}" stroke-width="2.2"/>${M.pauses.map(p => `<rect x="${X(p[0], W)}" y="${Hh - 18}" width="${Math.max(3, p[1] / D * W)}" height="8" rx="4" fill="${BAD}" fill-opacity=".7"/>`).join('')}${tx(4, 26, Math.round(y1) + ' Гц', 10, 'start', 600, .5)}${tx(4, Hh - 30, Math.round(y0) + ' Гц', 10, 'start', 600, .5)}`, 'Мелодия голоса') + `<div class="meters" style="margin-top:6px"><div class="m"><small>Диапазон</small><b>${Math.round(M.p10)}–${Math.round(M.p90)}</b><em>Гц</em></div><div class="m"><small>Интонация</small><b>${pct(clamp(M.mono / .15, 0, 1))}%</b><em>подвижность</em></div><div class="m"><small>Говорил</small><b>${pct(M.speak)}%</b><em>времени</em></div><div class="m"><small>Паузы</small><b>${M.pauses.length}</b><em>длиннее 1,2 с</em></div>${M.wpm ? `<div class="m"><small>Темп</small><b>${Math.round(M.wpm)}</b><em>слов в минуту</em></div>` : ''}</div>`,
+        m: `Линия — мелодия твоего голоса, красные метки внизу — паузы. Ровная мелодия звучит спокойно, но удерживает внимание хуже; подвижная — живо и убедительно. Темп 130–160 слов в минуту воспринимается как уверенный.`,
+        a: [M.mono < .06 ? 'Выделяй голосом одно ключевое слово в каждой фразе — монотонность исчезнет.' : 'Интонация живая — сохрани её, особенно в начале разговора.', M.pauses.length > 3 ? 'Длинные паузы посреди мысли читаются как неуверенность. Пауза перед главным — сила, пауза посреди фразы — слабость.' : '', M.wpm && M.wpm > 175 ? 'Ты говоришь быстро — замедлись на важном, иначе его пропустят.' : M.wpm && M.wpm < 110 ? 'Темп медленный — добавь энергии в начале фраз.' : ''] }); }
+    // 9. Слова
+    if (M.A && M.A.n > 8) { const W = 640, Hh = 190, mxv = M.top.length ? M.top[0][1] : 1; let x = 10, y = 34, cloud = '';
+      M.top.forEach(([w, c], i) => { const fs = 14 + c / mxv * 22, wd = w.length * fs * .56 + 18; if (x + wd > W) { x = 10; y += 40; } cloud += `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${700 + (i < 3 ? 100 : 0)}" fill="${i < 3 ? AC : 'currentColor'}" fill-opacity="${i < 3 ? 1 : .55 + .4 * c / mxv}">${E(w)}</text>`; x += wd; });
+      const A = M.A, selfR = A.self / A.n, negR = A.neg / A.n;
+      CH.push({ k: 'твой словарь', t: M.top.length ? `Главное слово — «${E(M.top[0][0])}»` : 'Твой словарь', say: M.top.length ? `Твои слова. Чаще всего ты говорил «${M.top[0][0]}».` : 'Твои слова.',
+        h: sv(W, Math.min(Hh, y + 20), cloud, 'Облако слов') + `<div class="meters" style="margin-top:8px"><div class="m"><small>Слов</small><b>${A.n}</b></div><div class="m"><small>«Я» и о себе</small><b>${pct(selfR)}%</b><em>${selfR < .04 ? 'мало — дистанция' : selfR > .12 ? 'много — фокус на себе' : 'баланс'}</em></div><div class="m"><small>Отрицания</small><b>${pct(negR)}%</b></div><div class="m"><small>Оговорки</small><b>${A.hedge.length}</b><em>${E([...new Set(A.hedge)].slice(0, 2).join(', ')) || '—'}</em></div><div class="m"><small>Паразиты</small><b>${A.filler}</b></div><div class="m"><small>Детали</small><b>${A.detail}</b><em>${A.detail ? 'конкретика есть' : 'без конкретики'}</em></div></div>`,
+        m: `Облако — о чём ты на самом деле говорил. Доля «я» показывает дистанцию: в исследованиях лжи люди реже говорят о себе в первом лице. Оговорки вроде «честно говоря» усиливают слова, в которых человек сам не до конца уверен. Детали — время, числа, места — делают рассказ правдоподобным.`,
+        a: [A.hedge.length ? `Убери «${E(A.hedge[0])}» — без страховки фраза звучит сильнее.` : 'Оговорок нет — речь звучит уверенно.', A.filler > 3 ? 'Замени слова-паразиты паузой в полсекунды.' : '', !A.detail ? 'Добавляй конкретику: время, цифры, имена. Так тебе верят больше.' : ''] }); }
+    // 10. Конгруэнтность
+    if (M.congr != null) { const R = 56, c = 2 * Math.PI * R;
+      CH.push({ k: 'слова и лицо', t: `Совпадение ${pc(M.congr)}`, say: `Совпадение слов и лица — ${pct(M.congr)} процентов. ${M.inc.length ? 'Были моменты, где они разошлись.' : 'Ты говоришь то, что чувствуешь.'}`,
+        h: `<div class="two" style="align-items:center">` + sv(170, 150, `<circle cx="80" cy="75" r="${R}" fill="none" stroke="${BAD}" stroke-opacity=".5" stroke-width="18"/><circle cx="80" cy="75" r="${R}" fill="none" stroke="${AC}" stroke-width="18" stroke-dasharray="${M.congr * c} ${c}" transform="rotate(-90 80 75)"/>${tx(80, 75, pc(M.congr), 20, 'middle', 800, 1)}`, 'Конгруэнтность') + `<div>${M.inc.slice(0, 4).map(x => `<div class="qr" style="margin:6px 0"><b class="num">${fmtT(x[0] - a)}</b><span>«${E(x[1].slice(0, 40))}» — ${x[2]}</span></div>`).join('') || '<b>Слова, голова и лицо говорили одно и то же</b>'}</div></div>`,
+        m: 'Конгруэнтность — когда слова, лицо и голова говорят одно. Расхождения — самые ценные моменты разбора: «да» с покачиванием головой, рассказ о хорошем с напряжённым лицом. Люди чувствуют такое расхождение интуитивно и перестают доверять — даже если не понимают почему.',
+        a: [M.inc.length ? 'Посмотри на моменты расхождения: возможно, ты говорил «как надо», а не как есть.' : 'Высокая конгруэнтность — это то, что люди называют «ему веришь».'] }); }
+    // 11. Энергия по ходу
+    { const W = 640, Hh = 170, th = M.thirds, names = ['начало', 'середина', 'конец'], keys = [['expr', 'выразительность', AC], ['eye', 'взгляд', '#5CC8FF'], ['voice', 'голос', WARM], ['st', 'напряжение', BAD]];
+      let s2 = ''; th.forEach((t, i) => { keys.forEach(([k, n, col], j) => { const x = 30 + i * 205 + j * 40, h = t[k] * (Hh - 50); s2 += `<rect x="${x}" y="${Hh - 30 - h}" width="30" height="${Math.max(2, h)}" rx="8" fill="${col}" fill-opacity="${k === 'st' ? .75 : 1}"/>`; }); s2 += tx(30 + i * 205 + 75, Hh - 12, names[i], 12, 'middle', 700, .7); });
+      const drop = th[2].expr < th[0].expr * .7, rise = th[2].expr > th[0].expr * 1.3;
+      CH.push({ k: 'энергия по ходу', t: drop ? 'К концу ты выдыхаешься' : rise ? 'Ты разгоняешься к концу' : 'Энергия ровная', say: drop ? 'Энергия по ходу: к концу ты выдыхаешься.' : rise ? 'Ты медленно разгоняешься и к концу раскрываешься.' : 'Энергию ты держишь ровно.',
+        h: sv(W, Hh, s2, 'Энергия по третям') + `<div class="row k" style="gap:14px">${keys.map(([k, n, col]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col}"></i> ${n}</span>`).join('')}</div>`,
+        m: rise ? 'Тебе нужно время на разгон: первые 20 секунд ты «прогреваешься». В коротких форматах (рилс, питч, первое знакомство) это стоит тебе внимания.' : drop ? 'Ты стартуешь ярко, но к концу энергия падает. Собеседник запоминает начало и конец — конец у тебя слабее.' : 'Энергия ровная на всём отрезке — хороший знак выносливости в разговоре.',
+        a: [rise ? 'Прогревайся до разговора: 30 секунд проговори вслух что угодно перед звонком или эфиром.' : '', drop ? 'Готовь сильную финальную фразу заранее — конец должен быть ярче середины.' : ''] }); }
+    // 12. Пульс
+    if (M.hr.length > 3) { const W = 640, Hh = 160, v = M.hr.map(h => h[1]), lo = Math.min(...v) - 5, hi = Math.max(...v) + 5, peak = M.hr.reduce((p, c) => c[1] > p[1] ? c : p);
+      CH.push({ k: 'пульс по лицу', t: `${Math.round(median(v))} уд/мин, пик ${peak[1]}`, say: `Пульс по лицу: в среднем ${Math.round(median(v))}, пик ${peak[1]} на ${Math.round((peak[0] - a) / 1000)}-й секунде.`,
+        h: sv(W, Hh, qMarks(W, Hh) + `<path d="${pathOf(M.hr, W, Hh, lo, hi)}" fill="none" stroke="${BAD}" stroke-width="2.6"/><circle cx="${X(peak[0], W)}" cy="${Hh - 20 - (peak[1] - lo) / (hi - lo) * (Hh - 40)}" r="6" fill="${BAD}"/>${tx(4, 20, hi + '', 10, 'start', 600, .5)}${tx(4, Hh - 24, lo + '', 10, 'start', 600, .5)}`, 'Пульс'),
+        m: 'Пульс снимается без датчиков — по микроизменениям цвета кожи лица. Точность ниже, чем у часов, но динамика видна: рост на вопросе — тема задевает тело раньше, чем ты это осознаёшь.', a: ['Если пульс растёт на определённой теме — дыши медленно (вдох 4, выдох 6) перед тем, как отвечать.'] }); }
+    // 13. Карта типа
+    if (P) { const W = 640, Hh = 300, px = 40 + M.expr * 260, py = 20 + M.tension * 240;
+      const zones = [['Стратег', 40, 20, 'контроль · напряжение'], ['Искра', 170, 20, 'открыт · напряжён'], ['Наблюдатель', 40, 150, 'контроль · спокойствие'], ['Дипломат', 170, 150, 'открыт · спокоен']];
+      CH.push({ k: 'карта реакций', t: `Ты — ${E(typ[0])}`, say: `Карта реакций. Ты — ${typ[0]}. Вторая сторона — ${P.second[0]}.`,
+        h: `<div class="two">${sv(320, Hh, zones.map(z => `<rect x="${z[1]}" y="${z[2]}" width="128" height="128" rx="14" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-opacity=".15"/>${tx(z[1] + 64, z[2] + 56, z[0], 14, 'middle', 800, .85)}${tx(z[1] + 64, z[2] + 76, z[3], 10, 'middle', 600, .5)}`).join('') + `<circle cx="${px}" cy="${py}" r="16" fill="${AC}" fill-opacity=".3"/><circle cx="${px}" cy="${py}" r="8" fill="${AC}"/>${tx(40, Hh - 6, '← контроль · выразительность →', 10, 'start', 600, .5)}`, 'Карта типа')}<div style="display:grid;place-items:center">${C.radar(EMO.slice(0, 7).map(e => e[1]), EMO.slice(0, 7).map((_, i) => clamp(P.peak[i] * .7 + P.em[i] * 1.5, 0, 1)))}</div></div><p class="lead">${E(typ[1])}</p>`,
+        m: `Точка — ты на карте: по горизонтали — насколько эмоции видны, по вертикали — фон напряжения. Радар справа — какие эмоции у тебя ярче. Вторая сторона: ${E(P.second[0].toLowerCase())} — она включается, когда основной стиль не срабатывает.` }); }
+    // 14. Триггеры
+    if (M.trig.length) CH.push({ k: 'триггеры напряжения', t: 'О чём ты говорил, когда лицо напряглось', say: 'Триггеры. Вот что ты говорил в самые напряжённые моменты.',
+      h: `<div class="qs">${M.trig.map((x, i) => `<div class="q" style="grid-template-columns:auto minmax(0,1fr)"><div class="num" style="font:800 28px var(--num);color:var(--bad)">${i + 1}</div><div><span class="k num">${fmtT(x.t - a)}${x.q ? ' · ' + E(x.q.text) : ''}</span>${x.words ? `<div class="tx">«${ME.markHTML(x.words)}»</div>` : '<p class="k" style="margin:4px 0 0">слова не распознаны</p>'}</div></div>`).join('')}</div>`,
+      m: 'Это три пика напряжения лица за минуту и слова вокруг них. Если темы повторяются — это твой личный триггер: тема, которую тело переживает острее, чем ты думаешь.', a: ['Выпиши эти темы. Подготовь на каждую одну спокойную фразу — триггер теряет силу, когда ответ готов заранее.'] });
+    // 15. Как тебя видят
+    if (M.port) { const pt = M.port, bar = (l, r, v, lab) => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${l}</span><b>${lab}</b><span>${r}</span></div><div class="pbar" style="background:linear-gradient(90deg,var(--fg),var(--ac))"><i style="left:${pct(v)}%"></i></div></div>`;
+      CH.push({ k: 'как тебя видят', t: 'Первое впечатление по чертам лица', say: `Как тебя видят с первого взгляда: ${pt.warm > .6 ? 'добрым' : pt.warm < .4 ? 'строгим' : 'нейтральным'} и ${pt.dom > .6 ? 'властным' : pt.dom < .4 ? 'мягким' : 'сбалансированным'}.`,
+        h: `<div class="card">${bar('Строгий', 'Добрый', pt.warm, pt.warm > .6 ? 'добрый' : pt.warm < .4 ? 'строгий' : 'нейтральный')}${bar('Мягкий', 'Властный', pt.dom, pt.dom > .6 ? 'властный' : pt.dom < .4 ? 'мягкий' : 'баланс')}${bar('Закрытый', 'Открытый', M.expr, M.expr > .6 ? 'открытый' : M.expr < .35 ? 'закрытый' : 'умеренно')}</div><div class="two" style="margin-top:10px">${pt.T.slice(0, 4).map(t => `<div class="trait"><div class="k">${E(t.title)}</div><h3>${E(t.val)}</h3>${t.seen ? `<p class="s">${E(t.seen)}</p>` : `<p>${E(t.trad)}</p>`}</div>`).join('')}</div>`,
+        m: 'Первые две шкалы — по чертам лица в покое: так тебя считывают незнакомые люди за первые секунды, ещё до слов. Третья — по живой мимике за минуту. Если впечатление «строгий», а ты тёплый — это знание стоит денег: улыбнись первым.' }); }
+    // 16. Рекомендации
+    { const R = [];
+      if (M.eye < .6) R.push(['Взгляд', 'Держи взгляд на ключевых фразах: цифра, обещание, просьба — прямо в глаза.']);
+      if (sinc != null && sinc < .5) R.push(['Улыбка', 'Меньше вежливых улыбок, больше настоящих: улыбайся реакцией на человека, а не «для приличия».']);
+      if (M.tension > .5) R.push(['Напряжение', 'Перед разговором — 3 медленных выдоха и расслабить лоб. Напряжение лица считывается как закрытость.']);
+      if (M.expr < .35) R.push(['Открытость', 'Позволь эмоциям доходить до лица: удивляйся, смейся. Ровное лицо = меньше доверия в первые минуты.']);
+      if (M.mono != null && M.mono < .06) R.push(['Голос', 'Выделяй одно слово в каждой фразе голосом — монотонность уйдёт.']);
+      if (M.A && M.A.hedge.length) R.push(['Слова', `Убери оговорки «${E([...new Set(M.A.hedge)].slice(0, 2).join('», «'))}» — без них звучишь увереннее.`]);
+      if (M.congr != null && M.congr < .75) R.push(['Конгруэнтность', 'Говори то, что чувствуешь: расхождения слов и лица люди считывают интуитивно.']);
+      if (M.blinkRate > 26) R.push(['Волнение', 'Частое моргание — признак волнения. Замедли речь и дыхание.']);
+      if (!R.length) R.push(['Сила', 'Ты держишься уверенно по всем каналам. Следующий уровень — тренажёр «Уверенность» на сложных сценариях.']);
+      CH.push({ k: 'рекомендации', t: `${R.length} шагов, чтобы звучать сильнее`, say: `И главное — что сделать. ${R[0][1]}`, h: `<div class="qs">${R.map((r, i) => `<div class="tip" style="margin:0"><small>${i + 1} · ${E(r[0])}</small>${E(r[1])}</div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="location.hash='conf'">Тренажёр уверенности →</button><button onclick="location.hash='minute';location.reload()">Пройти ещё раз</button></div>` }); }
+    // 17. Прогресс
+    if (H.length > 1) { const W = 640, Hh = 170, pts = H.slice(-10), k2 = [['eye', 'взгляд', '#5CC8FF'], ['expr', 'открытость', AC], ['ten', 'напряжение', BAD]];
+      const xs = i => 30 + i * (W - 60) / Math.max(1, pts.length - 1), y = v => Hh - 24 - clamp(v || 0, 0, 1) * (Hh - 44);
+      const delta = (k, inv) => { if (!prev || prev[k] == null || M[k === 'ten' ? 'tension' : k] == null) return ''; const d = (M[k === 'ten' ? 'tension' : k] - prev[k]) * 100; const good = inv ? d < 0 : d > 0; return `<span style="color:${good ? 'var(--acT)' : 'var(--bad)'};font-weight:800">${d > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d))}</span>`; };
+      CH.push({ k: 'прогресс', t: `Разбор №${H.length}`, say: `Это твой ${H.length}-й разбор. Смотри, как ты меняешься.`,
+        h: sv(W, Hh, k2.map(([k, n, col]) => `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + xs(i) + ' ' + y(p[k])).join(' ')}" fill="none" stroke="${col}" stroke-width="2.6"/>${pts.map((p, i) => `<circle cx="${xs(i)}" cy="${y(p[k])}" r="4" fill="${col}"/>`).join('')}`).join('') + k2.map(([k, n, col], i) => `<circle cx="${30 + i * 130}" cy="10" r="5" fill="${col}"/>${tx(40 + i * 130, 10, n, 11, 'start', 600, .7)}`).join(''), 'Прогресс по разборам') + `<div class="meters"><div class="m"><small>Взгляд</small><b>${pc(M.eye)}</b><em>${delta('eye')} к прошлому</em></div><div class="m"><small>Открытость</small><b>${pc(M.expr)}</b><em>${delta('expr')}</em></div><div class="m"><small>Напряжение</small><b>${pc(M.tension)}</b><em>${delta('ten', true)}</em></div></div>`,
+        m: 'Каждый разбор сохраняется у тебя в браузере. Проходи раз в неделю на одну тему — и через месяц увидишь, как меняется твоя подача.' }); }
+    // 18. Финал
+    CH.push({ k: 'финал', t: 'Карточка и полная расшифровка', say: 'Финал. Карточку можно сохранить и выложить в сторис.',
+      h: `<div id="mnCard"></div>${ME.stt.words.some(w => w.t >= this.t0) ? `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Полная расшифровка с вопросами</summary><div style="margin:8px 0">${LEGEND}</div><div class="tx" style="font-size:15px">${this.transcript()}</div></details>` : ''}<canvas class="ch" id="mnStream" style="margin-top:12px"></canvas><p class="k" style="margin:6px 0 0">Поток всех эмоций за минуту.</p>` });
+    return CH;
   },
   card(m) {
     const ic = { face: '◉', gaze: '◎', voice: '♪', words: '❝' };
