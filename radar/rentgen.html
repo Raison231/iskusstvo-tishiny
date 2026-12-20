@@ -133,6 +133,36 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}.toast.on{opacity:1}
 #load{position:fixed;inset:0;z-index:65;background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;text-align:center}#load .bar{width:min(320px,70vw);height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin:14px auto 0}#load #loadP{height:100%;width:0;background:var(--ac);transition:width .2s}
 
+/* шапка: иконки */
+.ib svg .off1{display:none}#bVoice:not(.on) svg .on1{display:none}#bVoice:not(.on) svg .off1{display:inline}
+a.ib{color:inherit;text-decoration:none}
+/* настройки */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}.sheet .sp2{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.sheet .pan{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.sheet{align-items:center}.sheet .pan{border-radius:26px;border-bottom:1px solid var(--ln)}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 10px}.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shh h3{font-size:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--ln);cursor:pointer}.row.col{flex-direction:column;align-items:stretch;cursor:default}
+.row b{display:block;font-size:16px}.row small{display:block;color:var(--mu);font-size:13px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--ln);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw:checked{background:var(--ac)}.sw:checked::after{transform:translateX(20px)}
+.vrow{display:flex;gap:8px}.vrow select{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:inherit;font:600 15px var(--ui);padding:0 10px}
+.row2{display:flex;align-items:center;gap:10px;font-size:14px}.row2 input{flex:1;accent-color:var(--ac)}
+.tip{font-size:13px;color:var(--mu);margin:4px 0 0;line-height:1.45}
+/* голосовой ответ */
+.vbox{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.micb{position:relative;width:68px;height:68px;border-radius:50%;border:0;background:var(--ac);color:var(--on);cursor:pointer;display:grid;place-items:center;flex:none;transition:transform .15s}
+.micb:active{transform:scale(.94)}.micb svg{width:28px;height:28px;position:relative;z-index:1}
+.micb .rg{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ac);opacity:0}
+.micb.on{background:var(--bad);color:#fff}.micb.on .rg{border-color:var(--bad);animation:rg 1.4s ease-out infinite}
+@keyframes rg{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.vst{flex:1}.vst b{display:block;font-size:16px}.vst small{display:block;color:var(--mu);font-size:13px;line-height:1.35}
+.wave{display:flex;align-items:center;gap:3px;height:34px}.wave i{width:4px;height:6px;border-radius:2px;background:var(--mu);transition:height .12s}
+.wave.sp i{background:var(--ac);animation:wv .6s ease-in-out infinite alternate}.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.08s}
+@keyframes wv{from{height:6px}to{height:30px}}
+.mchk{display:flex;flex-direction:column;gap:8px;align-items:center;margin:0 auto 18px;max-width:460px}
+.lvl{display:flex;align-items:flex-end;gap:3px;height:36px}.lvl i{width:6px;height:4px;border-radius:3px;background:var(--ln);transition:height .06s}
+.mres{font-size:15px;min-height:1.4em}
 /* эфир */
 body.air{font-size:19px}body.air .nav .lnk{display:none}
 body.air .qt{font-size:clamp(34px,5.4vw,60px)}
@@ -143,13 +173,11 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
 </head>
 <body>
 <header class="nav"><div class="w">
- <a class="lg" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар <span style="color:var(--mu);font-weight:600">· Рентген</span></a>
+ <a class="lg" href="./" aria-label="РаДар"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар <span style="color:var(--mu);font-weight:600">· Рентген</span></a>
  <span class="sp"></span>
- <a class="btn sm lnk" href="./">← На РаДар</a>
- <button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего">🔊</button>
- <button class="ib" id="bAir" title="Режим эфира" aria-label="Режим эфира">●</button>
- <button class="ib" id="bVert" title="Вертикальный кадр 9:16" aria-label="Вертикальный кадр">▯</button>
- <button class="ib" id="bTh" title="Тема" aria-label="Тема">◐</button>
+ <a class="ib" href="./" title="На РаДар" aria-label="На РаДар"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+ <button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on1" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off1" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+ <button class="ib" id="bSet" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
 </div></header>
 
 <main id="start">
@@ -181,6 +209,18 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
 <!-- сцена движка считывания (используется в режиме с лицом) -->
 <div id="stageHold" class="hide"><video id="vid" playsinline muted></video><img id="pic" class="hide" alt=""><canvas id="ov"></canvas><div id="empty"></div></div>
 <div id="load" class="hide"><div><div class="k" id="loadT">Загрузка…</div><div class="bar"><div id="loadP"></div></div></div></div>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-label="Настройки"><div class="sp2" id="sheetBg"></div><div class="pan">
+ <div class="grab"></div><div class="shh"><h3>Настройки</h3><button class="ib" id="sheetX" aria-label="Закрыть">✕</button></div>
+ <label class="row"><span><b>Голос ведущего</b><small>Зачитывает вопросы и разбор</small></span><input type="checkbox" id="sVoice" class="sw"></label>
+ <div class="row col"><span><b>Какой голос</b><small id="vHint">Выбери самый живой</small></span><div class="vrow"><select id="sVname"></select><button class="btn sm" id="sTest">▶ Прослушать</button></div>
+  <div class="row2"><span>Скорость</span><input type="range" id="sRate" min="0.8" max="1.25" step="0.05"><b id="sRateV" class="num"></b></div>
+  <p class="tip" id="vTip"></p></div>
+ <label class="row"><span><b>Режим эфира</b><small>Крупный шрифт и подсказки ведущему</small></span><input type="checkbox" id="sAir" class="sw"></label>
+ <label class="row"><span><b>Вертикальный кадр 9:16</b><small>Для TikTok и Reels</small></span><input type="checkbox" id="sVert" class="sw"></label>
+ <label class="row"><span><b>Таймер 60 секунд</b><small>На каждый ответ</small></span><input type="checkbox" id="sTimer" class="sw"></label>
+ <label class="row"><span><b>Светлая тема</b></span><input type="checkbox" id="sLight" class="sw"></label>
+ <div class="row col"><span><b>Микрофон</b><small>Проверь, что тебя слышно и слова распознаются</small></span><div id="sMic"></div></div>
+</div></div>
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
 
@@ -279,15 +319,94 @@ function radar12(vals, o = {}) {
 
 /* ============ СОСТОЯНИЕ ============ */
 const ST = { mode: 'simple', role: 'self', timer: true, voice: LS.get('rg-voice', true), i: 0, ans: [], input: 'voice', rec: null, chunks: [], recT0: 0, blob: null, stream: null, engine: false, tmr: null };
-const say = (txt, cb) => { if (!ST.voice || !window.speechSynthesis || !txt) { cb && cb(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.02; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; u.onend = () => cb && cb(); u.onerror = () => cb && cb(); speechSynthesis.speak(u); } catch (e) { cb && cb(); } };
+/* ---- голос ведущего ---- */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const vscore = v => (/premium|премиум/i.test(v.name) ? 8 : 0) + (/enhanced|улучш/i.test(v.name) ? 6 : 0) + (/natural|neural|online/i.test(v.name) ? 7 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/milena|милена|svetlana|светлана|dariya|дария/i.test(v.name) ? 2 : 0) + (/yuri|юрий|dmitry|дмитрий/i.test(v.name) ? 1 : 0) - (/compact|eloquence|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(v.name) ? 6 : 0);
+const ruVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^ru/i.test(v.lang)).sort((a, b) => vscore(b) - vscore(a)); } catch (e) { return []; } };
+const pickVoice = () => { const vs = ruVoices(), want = LS.get('rg-vname', null); return vs.find(v => v.name === want) || vs[0] || null; };
+ST.rate = LS.get('rg-rate', 1);
+const clean = t => String(t).replace(/[«»"]/g, '').replace(/\s—\s/g, ', ').replace(/…/g, '.').replace(/\s+/g, ' ').trim();
+const say = (txt, cb) => {
+  if (!ST.voice || !window.speechSynthesis || !txt) { cb && cb(); return; }
+  try {
+    speechSynthesis.cancel(); STT.pause && STT.pause();
+    const parts = clean(txt).match(/[^.!?]+[.!?]*/g) || [txt], v = pickVoice(); let i = 0, done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(guard); cb && cb(); };
+    const guard = setTimeout(fin, 2500 + clean(txt).length * 90);
+    const nx = () => { if (i >= parts.length) return fin(); const u = new SpeechSynthesisUtterance(parts[i++].trim()); u.lang = 'ru-RU'; if (v) u.voice = v; u.rate = ST.rate * (IOS ? 1 : .98); u.pitch = 1.03; u.volume = 1; u.onend = nx; u.onerror = fin; speechSynthesis.speak(u); };
+    nx();
+  } catch (e) { cb && cb(); }
+};
 const sayP = txt => new Promise(r => say(txt, r));
-function syncBtns() { $('#bVoice').classList.toggle('on', ST.voice); $('#bAir').classList.toggle('on', document.body.classList.contains('air')); $('#bVert').classList.toggle('on', document.body.classList.contains('vert')); }
-$('#bVoice').onclick = () => { ST.voice = !ST.voice; LS.set('rg-voice', ST.voice); if (!ST.voice) try { speechSynthesis.cancel(); } catch (e) {} syncBtns(); };
-$('#bAir').onclick = () => { document.body.classList.toggle('air'); syncBtns(); toast(document.body.classList.contains('air') ? 'Режим эфира: крупный шрифт. Пробел — дальше, 1–4 — вариант.' : 'Обычный режим'); };
-$('#bVert').onclick = () => { document.body.classList.toggle('vert'); syncBtns(); };
+
+/* ---- распознавание речи (своё, устойчивое к iOS) ---- */
+const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+const jn = (...a) => a.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+const STT = { ok: !!SRC, on: false, committed: '', sess: '', interim: '', speaking: false, err: '', cb: null, started: false };
+STT.full = () => jn(STT.committed, STT.sess, STT.interim);
+STT.emit = () => STT.cb && STT.cb();
+STT.run = () => {
+  const r = new SRC(); r.lang = 'ru-RU'; r.continuous = !IOS ? true : true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onstart = () => { STT.started = true; STT.emit(); };
+  r.onresult = e => { if (r._dead) return; const arr = []; for (let i = 0; i < e.results.length; i++) { const t = (e.results[i][0].transcript || '').trim(); if (!t) continue; const L = arr[arr.length - 1]; if (L && t.toLowerCase().startsWith(L.t.toLowerCase())) arr[arr.length - 1] = { t, f: e.results[i].isFinal }; else if (L && L.t.toLowerCase().startsWith(t.toLowerCase())) continue; else arr.push({ t, f: e.results[i].isFinal }); }
+    STT.sess = arr.filter(x => x.f).map(x => x.t).join(' '); STT.interim = arr.filter(x => !x.f).map(x => x.t).join(' '); STT.speaking = true; clearTimeout(STT.spT); STT.spT = setTimeout(() => { STT.speaking = false; STT.emit(); }, 1200); STT.emit(); };
+  r.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) { STT.err = 'denied'; STT.on = false; } else if (e.error === 'audio-capture') { STT.err = 'nomic'; STT.on = false; } else if (e.error === 'network') { STT.err = 'network'; } STT.emit(); };
+  r.onend = () => { if (r._dead) return; STT.committed = STT.full(); STT.sess = ''; STT.interim = ''; STT.started = false; if (STT.on) setTimeout(() => { if (STT.on && STT.r === r) { try { STT.run(); } catch (e) {} } }, 250); STT.emit(); };
+  STT.r = r; try { r.start(); } catch (e) { STT.err = String(e.message || e); STT.on = false; STT.emit(); }
+};
+STT.start = cb => { if (cb) STT.cb = cb; if (!SRC) return false; if (STT.on) return true; STT.on = true; STT.err = ''; STT.run(); return true; };
+STT.stop = () => { STT.committed = STT.full(); STT.sess = ''; STT.interim = ''; STT.on = false; STT.started = false; STT.speaking = false; const r = STT.r; if (r) { r._dead = true; try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} } } STT.emit(); };
+STT.pause = () => { if (STT.on) STT.stop(); };
+STT.reset = (txt = '') => { STT.committed = txt; STT.sess = ''; STT.interim = ''; };
+
+/* ---- настройки ---- */
 const root = document.documentElement; try { const t = LS.get('rg-theme', null); if (t) root.dataset.theme = t; } catch (e) {}
-$('#bTh').onclick = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; LS.set('rg-theme', root.dataset.theme); };
-const qs = new URLSearchParams(location.search); if (qs.has('air')) document.body.classList.add('air'); if (qs.has('vert')) document.body.classList.add('vert'); syncBtns();
+function syncBtns() { $('#bVoice').classList.toggle('on', ST.voice); }
+$('#bVoice').onclick = () => { ST.voice = !ST.voice; LS.set('rg-voice', ST.voice); if (!ST.voice) try { speechSynthesis.cancel(); } catch (e) {} syncBtns(); toast(ST.voice ? 'Голос ведущего включён' : 'Голос ведущего выключен'); };
+function fillVoices() {
+  const vs = ruVoices(), sel = $('#sVname'), cur = pickVoice(); if (!sel) return;
+  sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}" ${cur && v.name === cur.name ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*?Russian.*?\)/i, ''))}${vscore(v) >= 5 ? ' ★' : ''}</option>`).join('') : '<option>Русских голосов не найдено</option>';
+  const good = vs.some(v => vscore(v) >= 5);
+  $('#vTip').textContent = IOS ? (good ? 'Голоса со ★ — самые живые.' : 'Чтобы голос звучал живо, скачай улучшенный голос: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Русский → Милена (улучшенный) или Юрий. Потом перезагрузи страницу.') : (good ? 'Голоса со ★ — самые живые.' : 'Самые живые голоса — «Google русский» в Chrome и «Natural» в Edge. Открой страницу в одном из них.');
+}
+try { speechSynthesis.onvoiceschanged = fillVoices; } catch (e) {}
+function openSheet() {
+  const b = document.body.classList; $('#sVoice').checked = ST.voice; $('#sAir').checked = b.contains('air'); $('#sVert').checked = b.contains('vert'); $('#sTimer').checked = ST.timer; $('#sLight').checked = root.dataset.theme === 'light';
+  $('#sRate').value = ST.rate; $('#sRateV').textContent = ST.rate.toFixed(2) + '×'; fillVoices(); micCheck($('#sMic')); $('#sheet').classList.remove('hide');
+}
+function closeSheet() { $('#sheet').classList.add('hide'); micStop(); }
+$('#bSet').onclick = openSheet; $('#sheetX').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').classList.contains('hide')) closeSheet(); });
+$('#sVoice').onchange = e => { ST.voice = e.target.checked; LS.set('rg-voice', ST.voice); syncBtns(); };
+$('#sAir').onchange = e => { document.body.classList.toggle('air', e.target.checked); LS.set('rg-air', e.target.checked); rerender(); };
+$('#sVert').onchange = e => { document.body.classList.toggle('vert', e.target.checked); LS.set('rg-vert', e.target.checked); };
+$('#sTimer').onchange = e => { ST.timer = e.target.checked; const t = $('#tTimer'); if (t) t.setAttribute('aria-pressed', ST.timer); };
+$('#sLight').onchange = e => { root.dataset.theme = e.target.checked ? 'light' : 'dark'; LS.set('rg-theme', root.dataset.theme); };
+$('#sVname').onchange = e => { LS.set('rg-vname', e.target.value); say('Привет. Так звучит этот голос.'); };
+$('#sRate').oninput = e => { ST.rate = +e.target.value; LS.set('rg-rate', ST.rate); $('#sRateV').textContent = ST.rate.toFixed(2) + '×'; };
+$('#sTest').onclick = () => { const was = ST.voice; ST.voice = true; say('Если бы завтра все забыли, кто ты, что бы ты сделал первым?'); ST.voice = was; };
+function rerender() { if (!$('#app').classList.contains('hide') && $('#qt') && ST.ans[ST.i] && !ST.ans[ST.i].t1) { /* подсказка ведущему появится на следующем вопросе */ } }
+if (LS.get('rg-air', false)) document.body.classList.add('air'); if (LS.get('rg-vert', false)) document.body.classList.add('vert');
+
+/* ---- проверка микрофона ---- */
+let MIC = null;
+function micStop() { if (!MIC) return; cancelAnimationFrame(MIC.raf); try { MIC.st.getTracks().forEach(t => t.stop()); MIC.ac.close(); } catch (e) {} STT.stop(); STT.cb = MIC.prevCb; MIC = null; }
+function micCheck(el, onOk) {
+  el.innerHTML = `<div class="mchk"><button class="btn sm" data-mc>🎙 Проверить микрофон</button><div class="lvl">${'<i></i>'.repeat(18)}</div><div class="mres" data-mr>${STT.ok ? 'Нажми и скажи: «раз, два, три»' : 'Распознавание речи в этом браузере недоступно — отвечай текстом или видео. Лучше всего работает Safari на iPhone и Chrome.'}</div></div>`;
+  const btn = el.querySelector('[data-mc]'), res = el.querySelector('[data-mr]'), bars = [...el.querySelectorAll('.lvl i')];
+  btn.onclick = async () => {
+    if (MIC) { micStop(); btn.textContent = '🎙 Проверить ещё раз'; return; }
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(st).connect(an); const d = new Uint8Array(an.frequencyBinCount);
+      MIC = { st, ac, prevCb: STT.cb, heard: false }; btn.textContent = '■ Стоп'; res.textContent = 'Говори… смотри на полоски';
+      const tick = () => { an.getByteFrequencyData(d); bars.forEach((b, i) => { const v = d[2 + i * 3] / 255; b.style.height = (4 + v * 32) + 'px'; b.style.background = v > .35 ? 'var(--ac)' : ''; if (v > .5) MIC.heard = true; }); MIC.raf = requestAnimationFrame(tick); }; tick();
+      if (STT.ok) { STT.reset(); STT.start(() => { const t = STT.full(); if (t) { res.innerHTML = `✓ Слышу: «${esc(t.slice(-80))}»`; ST.micOK = true; onOk && onOk(); } else if (STT.err === 'denied') res.textContent = 'Нет доступа к распознаванию. Разреши микрофон для сайта в настройках браузера.'; }); }
+      setTimeout(() => { if (MIC && MIC.st === st) { const h = MIC.heard; micStop(); btn.textContent = '🎙 Проверить ещё раз'; if (!ST.micOK) res.textContent = h ? 'Микрофон работает, но слова не распознались. Говори громче или ближе к телефону.' : 'Звука почти нет. Проверь, не выключен ли микрофон и не заняты ли наушники.'; } }, 7000);
+    } catch (e) { res.textContent = 'Нет доступа к микрофону. На iPhone: «аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить.'; }
+  };
+}
+const qs = new URLSearchParams(location.search); if (qs.has('air')) document.body.classList.add('air'); if (qs.has('vert')) document.body.classList.add('vert'); syncBtns(); setTimeout(fillVoices, 300);
 const tgl = (a, b) => { a.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-pressed', 'false'); };
 $('#rSelf').onclick = () => { ST.role = 'self'; tgl($('#rSelf'), $('#rHost')); };
 $('#rHost').onclick = () => { ST.role = 'host'; tgl($('#rHost'), $('#rSelf')); };
@@ -302,7 +421,6 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => begin(b.datase
 /* ============ ДВИЖОК (лицо, речь) ============ */
 function loadEngine() { if (window.ME) return Promise.resolve(true); return new Promise(ok => { const s = document.createElement('script'); s.src = SB + 'core.js'; s.onload = () => { ME.hooks.toast = toast; ME.hooks.note = () => {}; ok(true); }; s.onerror = () => { toast('Не удалось загрузить движок считывания'); ok(false); }; document.head.appendChild(s); }); }
 const nowT = () => window.ME ? ME.now() : performance.now();
-function sttStart(onupd) { if (!window.ME || !ME.stt.ok) return false; ME.stt.onupdate = onupd; return ME.stt.start(); }
 
 async function begin(mode) {
   ST.mode = mode; ST.i = 0; ST.ans = []; ST.blob = null;
@@ -315,9 +433,11 @@ function intro() {
   $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${ST.role === 'host' ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${ST.role === 'host' ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
    <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${ST.role === 'host' ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами — голосом, на видео или текстом. Потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
    <div class="tabs" role="tablist" style="max-width:460px;margin:0 auto 18px">${[['voice', '🎙 Голос'], ['video', '🎥 Видео'], ['text', '⌨ Текст']].map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
+   <div id="introMic"></div>
    <button class="btn pri" id="go" style="min-width:240px">Начать — вопрос 1 →</button></div>`;
-  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); });
-  $('#go').onclick = async () => { if (ST.input === 'video') { const ok = await camSimple(); if (!ok) { ST.input = 'voice'; toast('Камера недоступна — продолжаем голосом'); } } show(0); };
+  const im = () => { const el = $('#introMic'); if (ST.input === 'voice') micCheck(el); else { micStop(); el.innerHTML = ''; } }; im();
+  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); im(); });
+  $('#go').onclick = async () => { micStop(); if (ST.input === 'video') { const ok = await camSimple(); if (!ok) { ST.input = 'voice'; toast('Камера недоступна — продолжаем голосом'); } } show(0); };
 }
 async function camSimple() {
   try { ST.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: true }); startRec(ST.stream); return true; } catch (e) { return false; }
@@ -325,7 +445,7 @@ async function camSimple() {
 function startRec(stream) {
   try { const mt = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; ST.rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}); ST.chunks = []; ST.rec.ondataavailable = e => e.data.size && ST.chunks.push(e.data); ST.rec.onstop = () => { ST.blob = new Blob(ST.chunks, { type: ST.rec.mimeType || 'video/webm' }); }; ST.rec.start(1000); ST.recT0 = nowT(); } catch (e) { ST.rec = null; }
 }
-async function stopAll() { if (ST.rec && ST.rec.state !== 'inactive') { await new Promise(r => { const old = ST.rec.onstop; ST.rec.onstop = e => { old && old(e); r(); }; try { ST.rec.stop(); } catch (e) { r(); } setTimeout(r, 2500); }); } if (ST.stream) ST.stream.getTracks().forEach(t => t.stop()); ST.stream = null; if (window.ME) { try { ME.stt.stop(); } catch (e) {} if (ST.mode === 'face') try { ME.stop(); } catch (e) {} } }
+async function stopAll() { if (ST.rec && ST.rec.state !== 'inactive') { await new Promise(r => { const old = ST.rec.onstop; ST.rec.onstop = e => { old && old(e); r(); }; try { ST.rec.stop(); } catch (e) { r(); } setTimeout(r, 2500); }); } if (ST.stream) ST.stream.getTracks().forEach(t => t.stop()); ST.stream = null; STT.cb = null; STT.stop(); if (window.ME) { if (ST.mode === 'face') try { ME.stop(); } catch (e) {} } }
 
 /* калибровка в режиме лица */
 async function calib() {
@@ -364,23 +484,39 @@ function show(i) {
    <div class="nextrow"><button class="btn sm" id="back" ${i === 0 ? 'disabled' : ''}>← Назад</button><button class="btn pri" id="done">Ответил →</button></div>
   </div>`;
   if (vid) { const cam = $('#qCam'); if (face) { cam.prepend(ME.vid, ME.ov); ME.vid.play().catch(() => {}); } else { const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.autoplay = true; v.className = 'mir'; v.srcObject = ST.stream; cam.prepend(v); } }
-  document.querySelectorAll('#app [data-in]').forEach(b => b.onclick = async () => { const k = b.dataset.in; if (k === 'video' && !ST.stream) { if (!await camSimple()) { toast('Камера недоступна'); return; } } ST.input = k; saveText(); show(i); });
-  $('#back').onclick = () => { saveText(); finishSeg(); show(i - 1); };
+  document.querySelectorAll('#app [data-in]').forEach(b => b.onclick = async () => { const k = b.dataset.in; STT.stop(); ST.ans[ST.i].voice = STT.full(); STT.cb = null; if (k === 'video' && !ST.stream) { if (!await camSimple()) { toast('Камера недоступна'); return; } } ST.input = k; saveText(); show(i); });
+  $('#back').onclick = () => { STT.stop(); ST.ans[ST.i].voice = STT.full(); STT.cb = null; saveText(); finishSeg(); show(i - 1); };
   $('#done').onclick = () => toPicks();
   renderAnsBox();
   A.t0 = nowT(); A.seg = face ? { kind: 'q', t0: A.t0, text: q.t } : null;
   if (face && ME.X.S) ME.X.S.segs.push(A.seg);
-  say(q.t, () => { A.tq = nowT(); });
+  say(q.t, () => { A.tq = nowT(); if (ST.i === i && !A.t1 && ST.listen) ST.listen(); });
   startTimer();
 }
 function renderAnsBox() {
   const A = ST.ans[ST.i], box = $('#ansBox');
-  if (ST.input === 'text' && ST.mode !== 'face') { box.innerHTML = `<textarea id="ta" placeholder="Напиши первое, что пришло в голову…">${esc(A.text)}</textarea>`; setTimeout(() => $('#ta') && $('#ta').focus(), 400); try { ME.stt.stop(); } catch (e) {} return; }
-  box.innerHTML = `<div class="live" id="live" aria-live="polite"><span class="im">Говори — слова появятся здесь…</span></div><div class="mic" id="mic"></div><details style="margin-top:8px"><summary class="k" style="cursor:pointer">или допиши текстом</summary><textarea id="ta" style="margin-top:8px;min-height:70px" placeholder="Дополнение к ответу">${esc(A.extra || '')}</textarea></details>`;
-  const t0 = nowT();
-  const on = sttStart(() => { const ws = ME.stt.words.filter(w => w.t >= t0 - 500); A.words = ws; const txt = ws.map(w => w.text).join(' '); const L = $('#live'); if (!L) return; L.innerHTML = (txt ? markAns(txt) : '') + (ME.stt.interim ? ` <span class="im">${esc(ME.stt.interim)}</span>` : '') || '<span class="im">Говори — слова появятся здесь…</span>'; });
-  $('#mic').innerHTML = on ? '<i></i> Слушаю. Говори свободно.' : 'Распознавание речи недоступно в этом браузере — допиши ответ текстом ниже или просто отвечай вслух и выбери вариант.';
-  if (!on) { const d = box.querySelector('details'); if (d) d.open = true; }
+  if (ST.input === 'text' && ST.mode !== 'face') { box.innerHTML = `<textarea id="ta" placeholder="Напиши первое, что пришло в голову…">${esc(A.text)}</textarea>`; setTimeout(() => $('#ta') && $('#ta').focus(), 400); STT.cb = null; STT.stop(); return; }
+  const MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
+  box.innerHTML = `<div class="vbox"><button class="micb" id="micb" aria-label="Микрофон"><span class="rg"></span>${MICI}</button><div class="vst" id="vst"></div><div class="wave" id="wave">${'<i></i>'.repeat(9)}</div></div>
+   <div class="live" id="live" aria-live="polite"></div>
+   <details style="margin-top:8px"><summary class="k" style="cursor:pointer">или допиши текстом</summary><textarea id="ta" style="margin-top:8px;min-height:70px" placeholder="Дополнение к ответу">${esc(A.extra || '')}</textarea></details>`;
+  STT.cb = null; STT.stop(); STT.reset(A.voice || '');
+  const upd = () => {
+    const L = $('#live'), V = $('#vst'), M = $('#micb'), W = $('#wave'); if (!L) return;
+    const fin = jn(STT.committed, STT.sess), im = STT.interim; A.voice = STT.full();
+    L.innerHTML = (fin ? markAns(fin) : '') + (im ? ` <span class="im">${esc(im)}</span>` : '') || `<span class="im">${STT.on ? 'Говори — слова появляются здесь…' : 'Здесь появится твой ответ'}</span>`;
+    M.classList.toggle('on', STT.on); W.classList.toggle('sp', STT.on && STT.speaking);
+    V.innerHTML = !STT.ok ? '<b>Голосовой ввод недоступен</b><small>В этом браузере нет распознавания речи. Отвечай вслух и выбери вариант, или допиши текстом.</small>'
+      : STT.err === 'denied' ? '<b>Нет доступа к микрофону</b><small>На iPhone: «аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить. Потом нажми на микрофон.</small>'
+      : STT.err === 'nomic' ? '<b>Микрофон не найден</b><small>Проверь, что он не занят другим приложением.</small>'
+      : STT.on ? (STT.started ? '<b>Слушаю</b><small>Говори свободно. Нажми ещё раз, чтобы остановить.</small>' : '<b>Включаю микрофон…</b><small>Секунду</small>')
+      : '<b>Нажми на микрофон и говори</b><small>Слова сразу появятся ниже.</small>';
+    L.scrollTop = L.scrollHeight;
+  };
+  STT.cb = upd; upd();
+  $('#micb').onclick = () => { if (!STT.ok) { const d = box.querySelector('details'); if (d) d.open = true; return; } if (STT.on) STT.stop(); else { try { speechSynthesis.cancel(); } catch (e) {} STT.err = ''; STT.start(upd); } upd(); };
+  if (!STT.ok) { const d = box.querySelector('details'); if (d) d.open = true; }
+  ST.listen = () => { if (STT.ok && ST.input !== 'text' && $('#micb') && !STT.on) { STT.start(upd); upd(); setTimeout(() => { if (STT.on && !STT.started && !STT.full()) { STT.stop(); upd(); } }, 2500); } };
 }
 const markAns = txt => { let h = esc(txt); for (const k in MK) h = h.replace(new RegExp('(' + MK[k].source + ')', 'gi'), '<mark>$1</mark>'); return h; };
 function saveText() { const A = ST.ans[ST.i]; if (!A) return; const ta = $('#ta'); if (ta) { if (ST.input === 'text' && ST.mode !== 'face') A.text = ta.value; else A.extra = ta.value; } }
@@ -394,7 +530,7 @@ function finishSeg() {
     A.tension = clamp((mean(fr.map(f => f.st || 0)) - mean(base.map(f => f.st || 0))) * 4 + .3, 0, 1); A.sinc = A.seg.p != null ? 1 - A.seg.p : null; A.avert = mean(fr.map(f => f.av || 0)); A.lat = A.seg.lat; A.joy = mean(fr.map(f => f.e ? f.e[0] : 0)); }
 }
 function toPicks() {
-  saveText(); finishSeg(); clearInterval(ST.tmr);
+  if (STT.on || STT.full()) { STT.stop(); ST.ans[ST.i].voice = STT.full(); } STT.cb = null; saveText(); finishSeg(); clearInterval(ST.tmr);
   const q = Q[ST.i], A = ST.ans[ST.i], P = $('#picks');
   P.innerHTML = `<h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3><div class="pk">${q.o.map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
    ${ST.mode !== 'face' ? `<div class="hon"><span>${ST.role === 'host' ? 'Насколько вопрос задел гостя?' : 'Насколько трудно было ответить честно?'}</span>${[1, 2, 3, 4, 5].map(v => `<button data-h="${v}" aria-pressed="${A.hon === v}">${v}</button>`).join('')}</div>` : ''}`;
@@ -419,7 +555,7 @@ function compute() {
     const ch = ST.mode === 'face' ? clamp(.35 * (A.tension ?? .4) + .45 * (A.sinc != null ? 1 - A.sinc : .4) + .2 * (A.avert || 0) + (A.lat > 2500 ? .15 : 0), 0, 1) : ((A.hon || 3) - 1) / 4;
     charge[i] = ch; const mul = .55 + .9 * ch;
     const o = Q[i].o[A.pick]; if (o) for (const [k, w] of Object.entries(o[1])) { const j = FI[k]; if (w > 0) raw[j] += w * mul; else pos[j] += -w; }
-    const txt = ((A.words || []).map(w => w.text).join(' ') + ' ' + (A.text || '') + ' ' + (A.extra || '')).toLowerCase();
+    const txt = ((A.voice || '') + ' ' + (A.text || '') + ' ' + (A.extra || '')).toLowerCase();
     A.full = txt.trim();
     for (const k in MK) { const m = txt.match(new RegExp(MK[k].source, 'g')); if (m) { raw[FI[k]] += Math.min(2, m.length) * .22; (hits[k] = hits[k] || []).push(...m.slice(0, 3)); } }
   });
