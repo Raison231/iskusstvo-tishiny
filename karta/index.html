@@ -103,14 +103,30 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 .rare{font:600 11px var(--sans);color:var(--teal)}.rare.lo{color:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin:8px 0;line-height:1.5}
 .compass{display:flex;gap:10px;align-items:center;margin:8px 0}.compass svg{flex:none}
+.pk{display:block;width:100%;text-align:left;border-radius:16px;padding:12px 14px 12px 16px;margin:8px 0;min-height:0;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 16%,transparent),rgba(255,255,255,.03) 55%);border:1px solid color-mix(in srgb,var(--k) 40%,transparent);line-height:1.4;position:relative}
+.pk:hover{border-color:var(--k)}.pk b{display:block;font:600 15px var(--sans);margin:3px 0 2px}.pk small{color:var(--mute);font-size:12.5px;display:block}
+.pk-k{font:700 11px var(--sans);letter-spacing:.02em;color:var(--k,var(--gold))}.pk-k em{font-style:normal;color:#fff;background:var(--red);border-radius:6px;padding:0 5px}
+.pk-n{position:absolute;right:12px;top:11px;font:600 11px var(--sans);color:var(--mute)}
+.rare.hot{color:#ff9a8a}.fact.ins::before{content:"✦";color:var(--gold)}
+.x2{margin-top:8px;min-height:34px;font-size:12.5px}
+#bar5{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));display:flex;gap:5px;align-items:center;padding:6px;border-radius:999px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#bar5::-webkit-scrollbar{display:none}#bar5 button{flex:none;min-height:40px;padding:0 12px;font-weight:600;border-color:transparent;background:rgba(255,255,255,.06)}#bar5 button.on{background:var(--gold);color:#17120a}
+#bar5 .b5t{flex:none;display:flex;flex-direction:column;line-height:1.15;padding:0 8px;min-width:118px}#bar5 .b5t b{font-size:13px}#bar5 .b5t small{font-size:11px;color:var(--mute)}
+@media(min-width:861px){#bar5{left:calc(var(--pw) + 22px + (100vw - var(--pw) - 92px)/2)}}
+@media(max-width:860px){#bar5{bottom:calc(var(--sh,38vh) + 10px);transition:bottom .28s}}
+#coach{position:fixed;inset:0;z-index:40}#coach .hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,4,8,.72);border:2px solid var(--gold);transition:all .3s;pointer-events:none}
+#coach .cbox{position:fixed;width:min(320px,calc(100vw - 20px));padding:14px 16px;border-radius:18px}#coach h3{font-size:24px;color:var(--gold);margin:2px 0 6px}#coach p{font:14.5px/1.5 var(--serif);margin:0 0 10px}#coach small{color:var(--mute)}#coach .row button{flex:1}
+body.focus #views{box-shadow:0 0 0 1px rgba(226,181,82,.4)}
+
 </style>
 <aside id="panel" class="glass" aria-label="Панель исследования">
   <div id="grab"><i></i></div>
   <nav id="tabs">
-    <button data-tab="find" class="on">Находки</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
+    <button data-tab="find" class="on">Находки</button><button data-tab="atlas">Атлас</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
   </nav>
   <div id="body"></div>
 </aside>
+<div id="bar5" class="glass" hidden></div>
 <div id="toast" class="glass"></div>
 
 <script>window.__kerr=[];addEventListener('error',e=>{__kerr.push(e.message);var b=document.querySelector('#boot p');if(b)b.textContent=/WebGL/i.test(e.message||'')?'Этому браузеру недоступна графика WebGL — 3D-карта не запустится. Открой ссылку в Chrome или Safari на телефоне или компьютере и включи аппаратное ускорение.':'Ошибка: '+String(e.message).slice(0,160)});setTimeout(()=>{var b=document.getElementById('boot');if(b&&!b.classList.contains('off')&&!__kerr.length)b.classList.add('off')},9000)</script>

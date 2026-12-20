@@ -519,3 +519,111 @@
   }
   Object.assign(G, { rhythmLines, rhythmFind, rhythmBaseline, bandMembers, idszTest })
 })(typeof self !== 'undefined' ? self.GEO : globalThis.GEO)
+
+// ---------- пакеты: звёзды, кресты, прямоугольники, круги ----------
+;(function (G) {
+  'use strict'
+  const reps = pts => { if (pts.some(p => p.cl == null)) G.clusterize(pts); const s = new Set(), r = []; for (const p of pts) if (!s.has(p.cl)) { s.add(p.cl); r.push(p) } return r }
+  const toV = ([lon, lat]) => { const l = G.rad(lon), p = G.rad(lat); return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)] }
+  const fromV = v => { const n = Math.hypot(...v); return [G.deg(Math.atan2(v[1], v[0])), G.deg(Math.asin(v[2] / n))] }
+  // прямоугольники и квадраты: две диагонали с общей серединой и равной длиной
+  function rects(pts, o = {}) {
+    const P = o.raw ? pts : reps(pts), minL = o.minL ?? 60, maxL = o.maxL ?? 4500, rel = o.rel ?? 0.012, minTol = o.minTol ?? 3
+    const pairs = []
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const L = G.dist(P[i].ll, P[j].ll); if (L < minL || L > maxL) continue
+      const a = toV(P[i].ll), b = toV(P[j].ll), m = fromV([a[0] + b[0], a[1] + b[1], a[2] + b[2]])
+      const g = o.grid || 2
+      pairs.push({ i, j, L, m, ky: Math.round(m[1] / g), kx: Math.round(m[0] / g) })
+    }
+    const buck = new Map(); for (const p of pairs) { const k = p.ky + ':' + p.kx; if (!buck.has(k)) buck.set(k, []); buck.get(k).push(p) }
+    const out = [], seen = new Set()
+    for (const p of pairs) {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const q of buck.get((p.ky + dy) + ':' + (p.kx + dx)) || []) {
+        if (q === p || q.i === p.i || q.i === p.j || q.j === p.i || q.j === p.j) continue
+        const tol = Math.max(minTol, p.L * rel)
+        if (Math.abs(p.L - q.L) > tol) continue
+        if (G.dist(p.m, q.m) > tol) continue
+        const ids = [p.i, q.i, p.j, q.j], sig = ids.slice().sort((a, b) => a - b).join('-')
+        if (seen.has(sig)) continue
+        seen.add(sig)
+        const cross = G.axisDiff(G.bearing(p.m, P[p.i].ll), G.bearing(q.m, P[q.i].ll))
+        if (cross < 25) continue // вырожденный, почти отрезок
+        const sq = Math.abs(cross - 90) <= 1.5
+        const sides = [0, 1, 2, 3].map(k => G.dist(P[ids[k]].ll, P[ids[(k + 1) % 4]].ll))
+        const ratio = Math.max(sides[0], sides[1]) / Math.min(sides[0], sides[1]), rm = G.matchRatio(ratio, 0.02)
+        out.push({ kind: sq ? 'square' : 'rect', ids: ids.map(k => P[k].id), L: p.L, sides, ratio, rm: rm && rm.k, cross, err: Math.max(Math.abs(p.L - q.L), G.dist(p.m, q.m)) / p.L, score: (sq ? 9 : 6) + (rm && rm.k !== '1:1' ? 3 : 0) + Math.log10(p.L) })
+      }
+    }
+    return out.sort((a, b) => b.score - a.score)
+  }
+  // круги: 4+ мест на равном расстоянии от центра
+  function circles(pts, o = {}) {
+    const P = o.raw ? pts : reps(pts), rel = o.rel ?? 0.006, minR = o.minR ?? 100, maxR = o.maxR ?? 5000, minN = o.minN ?? 4, minTol = o.minTol ?? 1.5
+    const out = []
+    for (const c of P) {
+      const ds = P.filter(q => q !== c).map(q => ({ q, d: G.dist(c.ll, q.ll) })).filter(x => x.d >= minR && x.d <= maxR).sort((a, b) => a.d - b.d)
+      for (let i = 0; i < ds.length; i++) {
+        const tol = Math.max(minTol, ds[i].d * rel), grp = [ds[i]]
+        for (let j = i + 1; j < ds.length && ds[j].d - ds[i].d <= tol; j++) grp.push(ds[j])
+        if (grp.length < minN) continue
+        const b = grp.map(x => G.bearing(c.ll, x.q.ll)).sort((x, y) => x - y)
+        let gap = 360 - b[b.length - 1] + b[0]; for (let k = 1; k < b.length; k++) gap = Math.max(gap, b[k] - b[k - 1])
+        if (360 - gap < 120) continue // точки должны лежать по разные стороны от центра
+        const R = grp.reduce((t, x) => t + x.d, 0) / grp.length
+        if (out.some(z => z.center === c.id && grp.every(x => z.ids.includes(x.q.id)))) continue
+        out.push({ kind: 'circle', center: c.id, ids: grp.map(x => x.q.id), R, spread: grp[grp.length - 1].d - grp[0].d, cover: 360 - gap, score: grp.length * 3 + (360 - gap) / 60 })
+        i += grp.length - 1
+      }
+    }
+    return out.sort((a, b) => b.score - a.score)
+  }
+  // звёзды и кресты: через одно место проходят несколько найденных линий
+  function stars(found, llOf) {
+    const by = new Map()
+    for (const f of found) if (f.type === 'line' && (f.k || f.ids.length) >= 4) for (const id of f.ids) { if (!by.has(id)) by.set(id, []); by.get(id).push(f) }
+    const out = []
+    for (const [id, ls] of by) {
+      if (ls.length < 2) continue
+      const hub = llOf(id)
+      const rays = ls.map(l => { const far = l.ids.filter(x => x !== id).map(x => ({ x, d: G.dist(hub, llOf(x)) })).sort((a, b) => b.d - a.d)[0]; return { az: G.bearing(hub, llOf(far.x)) } })
+      const angs = []
+      for (let i = 0; i < rays.length; i++) for (let j = i + 1; j < rays.length; j++) { const a = G.axisDiff(rays[i].az, rays[j].az); angs.push({ a, m: G.matchAngle(a, 1.5) }) }
+      const cross = angs.some(x => Math.abs(x.a - 90) <= 2)
+      if (ls.length < 3 && !cross) continue
+      out.push({ kind: ls.length >= 3 ? 'star' : 'cross', hub: id, lines: ls, rays: rays.map(r => r.az), angs, cross, score: ls.length * 4 + angs.filter(x => x.m).length * 2 + (cross ? 3 : 0) })
+    }
+    return out.sort((a, b) => b.score - a.score)
+  }
+  function packStats(pts, found, o = {}) {
+    const ll = new Map(pts.map(p => [p.id, p.ll]))
+    return { rects: rects(pts, o.rect), circles: circles(pts, o.circle), stars: stars(found, id => ll.get(id)) }
+  }
+  function packBaseline(pts, opts = {}, runs = 8, seed = 11, onP) {
+    let s = seed
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
+    if (pts.some(p => p.cl == null)) G.clusterize(pts)
+    const t = { rect: 0, square: 0, circle: 0, star: 0, cross: 0, line4: 0, mer: 0, tri: 0 }
+    for (let r = 0; r < runs; r++) {
+      const mv = new Map()
+      for (const p of pts) if (!mv.has(p.cl)) mv.set(p.cl, [rnd() * 360, 150 + rnd() * 450])
+      const fake = pts.map(p => { const [b, km] = mv.get(p.cl); return { id: p.id, cl: p.cl, ll: G.dest(p.ll, b, km) } })
+      const f = G.findPatterns(fake, opts), st = packStats(fake, f)
+      for (const x of [...st.rects, ...st.circles, ...st.stars]) t[x.kind]++
+      for (const x of f) { const b = G.bucket(x); t[b] = (t[b] || 0) + 1; t[x.type] = (t[x.type] || 0) + 1; if (x.type === 'line' && x.k >= 4) t.line4++ }
+      if (onP) onP((r + 1) / runs)
+    }
+    for (const k in t) t[k] /= runs
+    return t
+  }
+  // ночь: полигон по линии терминатора, замкнутый через тёмный полюс (без рваных полос на глобусе)
+  function nightPoly(date) {
+    const ss = G.subsolar(date), dec = Math.abs(ss[1]) < 0.05 ? (ss[1] < 0 ? -0.05 : 0.05) : ss[1]
+    const ring = []
+    for (let lon = -180; lon <= 180; lon += 2) ring.push([lon, G.deg(Math.atan(-Math.cos(G.rad(lon - ss[0])) / Math.tan(G.rad(dec))))])
+    const pole = dec > 0 ? -89.9 : 89.9
+    ring.push([180, pole], [-180, pole], ring[0])
+    return ring
+  }
+  Object.assign(G, { rects, circles, stars, packStats, packBaseline, nightPoly })
+})(typeof self !== 'undefined' ? self.GEO : globalThis.GEO)

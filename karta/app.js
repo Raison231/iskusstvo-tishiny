@@ -92,7 +92,7 @@
     const st = await getStyle(S.base)
     map.setStyle(JSON.parse(JSON.stringify(st)), { diff: false })
   }
-  map.on('style.load', () => { addOverlays(); applyView(true); refreshAll() })
+  map.on('style.load', () => { addOverlays(); applyView(true); refreshAll(); if (S.pk) { FOCUS_HIDE.forEach(id => vis(id, false)); drawPkg() } })
 
   function firstSymbol() { const l = map.getStyle().layers.find(l => l.type === 'symbol'); return l && l.id }
   function addSrc(id, data) { if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: data || GJ[id] || FC() }); GJ[id] = data || GJ[id] || FC() }
@@ -106,7 +106,7 @@
       map.addLayer({ id: 'k-bld', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': S.base === 'dark' ? '#3a3f4f' : '#d9d2c4', 'fill-extrusion-opacity': 0.85, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol())
     }
     if (!map.getSource('dem')) map.addSource('dem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Рельеф: Mapzen / AWS Terrain Tiles' })
-    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt'].forEach(id => addSrc(id))
+    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt', 'k-pk', 'k-pkp'].forEach(id => addSrc(id))
     const L = (o) => { if (!map.getLayer(o.id)) map.addLayer(o) }
     L({ id: 'k-night', type: 'fill', source: 'k-night', paint: { 'fill-color': '#020410', 'fill-opacity': 0.45 } })
     L({ id: 'k-band-f', type: 'fill', source: 'k-band', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['match', ['get', 'role'], 'center', '#e2b552', '#5fd0bf'], 'fill-opacity': ['match', ['get', 'role'], 'center', 0.13, 0.09] } })
@@ -135,6 +135,12 @@
     L({ id: 'k-scan-vt', type: 'symbol', source: 'k-scanv', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, -1.2], 'text-allow-overlap': true }, paint: { 'text-color': ['case', ['get', 'hit'], '#ffe3a1', '#ece6da'], 'text-halo-color': '#07080c', 'text-halo-width': 1.8 } })
     L({ id: 'k-sel', type: 'circle', source: 'k-sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(226,181,82,.12)', 'circle-stroke-color': '#e2b552', 'circle-stroke-width': 2 } })
     L({ id: 'k-obj', type: 'circle', source: 'k-obj', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.5, 6, 6, 14, 9], 'circle-color': ['get', 'col'], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 1.5, 'circle-opacity': ['case', ['get', 'dim'], 0.25, 1], 'circle-stroke-opacity': ['case', ['get', 'dim'], 0.25, 1] } })
+    L({ id: 'k-pk-f', type: 'fill', source: 'k-pk', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['coalesce', ['get', 'col'], '#5fd0bf'], 'fill-opacity': 0.14 } })
+    L({ id: 'k-pk-g', type: 'line', source: 'k-pk', filter: ['!=', ['geometry-type'], 'Polygon'], paint: { 'line-color': ['coalesce', ['get', 'col'], '#e2b552'], 'line-width': ['*', ['coalesce', ['get', 'w'], 2.4], 4], 'line-opacity': 0.16, 'line-blur': 4 }, layout: { 'line-cap': 'round' } })
+    L({ id: 'k-pk-l', type: 'line', source: 'k-pk', filter: ['!=', ['geometry-type'], 'Polygon'], paint: { 'line-color': ['coalesce', ['get', 'col'], '#e2b552'], 'line-width': ['coalesce', ['get', 'w'], 2.4], 'line-opacity': ['coalesce', ['get', 'o'], 0.95], 'line-dasharray': ['case', ['boolean', ['get', 'dash'], false], ['literal', [2, 2]], ['literal', [1, 0]]] }, layout: { 'line-cap': 'round' } })
+    L({ id: 'k-pkp', type: 'circle', source: 'k-pkp', paint: { 'circle-radius': ['case', ['boolean', ['get', 'cur'], false], 13, 10], 'circle-color': ['case', ['boolean', ['get', 'cur'], false], '#ffffff', ['coalesce', ['get', 'col'], '#e2b552']], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 2 } })
+    L({ id: 'k-pkp-n', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['to-string', ['get', 'i']], 'text-font': FONT, 'text-size': 11.5, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#07080c' } })
+    L({ id: 'k-pkp-t', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-max-width': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#fff3d6', 'text-halo-color': '#07080c', 'text-halo-width': 1.8 } })
     L({ id: 'k-obj-t', type: 'symbol', source: 'k-obj', minzoom: 3.2, filter: ['!', ['get', 'dim']], layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 12, 13.5], 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#f3ecdd', 'text-halo-color': '#07080c', 'text-halo-width': 1.6 } })
   }
 
@@ -152,12 +158,14 @@
     const ext = v !== '2d' && S.lay.bld
     map.getStyle().layers.filter(l => l.type === 'fill-extrusion').forEach(l => vis(l.id, ext))
     if (v === '5d') { S.lay.idsz = true; S.lay.patlines = true; S.lay.night = true }
-    layerVis()
+    layerVis(); if (S.focus) FOCUS_HIDE.forEach(id => vis(id, false))
+    if (!globe && spin) { spin = false; cancelAnimationFrame(spinRaf) }
+    setTimeout(bar5, 0)
     if (silent) return
     if (v === '2d') map.easeTo({ pitch: 0, bearing: 0, padding: pad(), duration: 900 })
     if (v === '3d') map.easeTo({ pitch: 62, zoom: Math.max(map.getZoom(), 15.3), padding: pad(), duration: 1400 })
     if (globe) map.easeTo({ pitch: 0, bearing: 0, zoom: Math.min(map.getZoom(), v === '5d' ? 1.7 : 2.2), padding: pad(), duration: 1400 })
-    if (v === '5d') { hint('5D: глобус + время + сетка ИДСЗ + все линии находок. Время идёт — смотри, как ночь ползёт по узлам.', 6000); startPlay(true); renderIdsz(); renderPatLines() }
+    if (v === '5d') { hint('5D: глобус + время + сетка ИДСЗ + все линии. Пульт внизу: ▶ время, ⟳ вращение, ? — обучение.', 6000); startPlay(true); renderIdsz(); renderPatLines(); if (!ls.get('coached', 0)) setTimeout(() => coach(0), 1600) }
     else if (S.play && !silent) startPlay(false)
     if (S.tab === 'layers' && !S.card) renderPanel()
   }
@@ -191,16 +199,16 @@
     S.found = []; S.base0 = null; S.prog = 0; renderFindIfOpen()
     const onMsg = m => {
       if (m.id !== jobId) return
-      if (m.stage === 'found') { S.found = m.found; renderPatLines(); renderFindIfOpen() }
+      if (m.stage === 'found') { S.found = m.found; S.pkStats = m.pk; renderPatLines(); buildAtlas(); renderFindIfOpen() }
       if (m.stage === 'progress') { S.prog = m.p; const i = $('#prog i'); if (i) i.style.width = (m.p * 100) + '%' }
-      if (m.stage === 'done') { S.base0 = m.base; S.prog = 1; renderFindIfOpen() }
+      if (m.stage === 'done') { S.base0 = m.base; S.prog = 1; buildAtlas(); renderFindIfOpen(); if (S.pk && !S.card) {} }
       if (m.stage === 'error') toast('Ошибка расчёта: ' + m.error)
     }
     try {
       if (!worker) { worker = new Worker('worker.js'); worker.onmessage = e => onMsg(e.data) }
-      worker.postMessage({ id, pts, opts, runs: 10 })
+      worker.postMessage({ id, pts, opts, runs: 8 })
     } catch {
-      setTimeout(() => { const found = G.findPatterns(pts, opts); onMsg({ id, stage: 'found', found }); setTimeout(() => onMsg({ id, stage: 'done', base: G.baseline(pts, opts, 4) }), 30) }, 30)
+      setTimeout(() => { G.clusterize(pts); const found = G.findPatterns(pts, opts), pk = G.packStats(pts, found); onMsg({ id, stage: 'found', found, pk }); setTimeout(() => onMsg({ id, stage: 'done', found, pk, base: G.packBaseline(pts, opts, 4) }), 30) }, 30)
     }
   }
   const nm = id => (BY.get(id) || {}).n || id
@@ -308,7 +316,7 @@
   function renderSky() {
     const o = rayOrigin || (S.sel && BY.get(S.sel) && BY.get(S.sel).ll)
     setSrc('k-sky', FC(S.lay.rays && o ? skyRays(o, { moon: true, len: rayLen() }) : []))
-    if (S.lay.night) { const t = G.terminator(S.date); setSrc('k-night', FC([Poly(t.ring)])) } else setSrc('k-night', FC())
+    if (S.lay.night) setSrc('k-night', FC([Poly(G.nightPoly(S.date))])); else setSrc('k-night', FC())
     if (S.lay.light) {
       const c = map.getCenter(), sp = G.sunPos(S.date, c.lat, c.lng)
       try { map.setLight({ anchor: 'map', position: [1.4, sp.az, Math.min(88, Math.max(8, 90 - Math.max(sp.alt, 3)))], intensity: sp.alt > 0 ? 0.55 : 0.18, color: sp.alt > 0 ? (sp.alt < 12 ? '#ffc98a' : '#ffffff') : '#9fb0ff' }) } catch {}
@@ -317,19 +325,50 @@
   const rayLen = () => Math.max(0.6, 25000 / 2 ** map.getZoom())
 
   // ───────────── скан OpenStreetMap ─────────────
-  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
-  async function overpass(q) {
+  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
+  let opGood = 0 // последний сервер, который ответил — пробуем его первым
+  async function overpass(q, onTry) {
     let last
-    for (const url of OVERPASS) {
+    for (let k = 0; k < OVERPASS.length; k++) {
+      const url = OVERPASS[(opGood + k) % OVERPASS.length]
       try {
-        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 40000)
+        if (onTry) onTry(k + 1, OVERPASS.length)
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 22000)
         const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
         clearTimeout(to)
-        if (!r.ok) throw new Error('HTTP ' + r.status)
-        return await r.json()
+        if (!r.ok) throw new Error('сервер ответил ' + r.status)
+        const js = await r.json()
+        if (js.remark && /timed out|runtime error/i.test(js.remark) && !(js.elements || []).length) throw new Error('сервер не успел')
+        opGood = (opGood + k) % OVERPASS.length
+        return js
       } catch (e) { last = e }
     }
-    throw last || new Error('Overpass недоступен')
+    throw last || new Error('серверы OpenStreetMap недоступны')
+  }
+  // запасной скан без сервера: контуры из уже загруженных векторных тайлов карты
+  function tileScan(kind) {
+    if (!map.getSource('openmaptiles')) return null
+    let feats = []
+    try { feats = map.querySourceFeatures('openmaptiles', { sourceLayer: 'building' }) } catch { return null }
+    let pois = []
+    try { pois = map.querySourceFeatures('openmaptiles', { sourceLayer: 'poi' }).filter(f => /place_of_worship|monument|castle|museum|attraction|religion|historic/.test(String(f.properties.class) + String(f.properties.subclass))) } catch {}
+    const b = map.getBounds(), inV = ll => ll[0] >= b.getWest() && ll[0] <= b.getEast() && ll[1] >= b.getSouth() && ll[1] <= b.getNorth()
+    const pip = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c } return c }
+    const seen = new Set(), items = []
+    for (const f of feats) {
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : []
+      for (const pg of polys) {
+        const r = pg[0]; if (!r || r.length < 4) continue
+        const a = G.analyzeRing(r); if (!a || !inV(a.c)) continue
+        const key = a.c[0].toFixed(5) + ',' + a.c[1].toFixed(5); if (seen.has(key)) continue; seen.add(key)
+        const poi = pois.find(p => p.geometry.type === 'Point' && pip(p.geometry.coordinates, r))
+        if (kind !== 'all' && !poi && a.area < 2500) continue
+        if (a.area < 40) continue
+        const nm = poi ? (poi.properties['name:ru'] || poi.properties.name || poi.properties.name_en || '') : ''
+        items.push({ id: 't' + items.length, osm: null, ring: r, a, name: nm, kind: poi ? (poi.properties.subclass || poi.properties.class) : 'здание', h: f.properties.render_height || null })
+      }
+    }
+    return items
   }
   function rings(el) {
     if (el.type === 'way' && el.geometry) return [el.geometry.map(g => [g.lon, g.lat])]
@@ -342,9 +381,10 @@
     const b = map.getBounds(), bb = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`
     S.scan = { busy: true, kind, items: [], found: [] }; S.card = null; S.tab = 'scan'; renderPanel(); openSheet('half')
     const sacred = `way["building"~"^(church|cathedral|chapel|mosque|temple|synagogue|monastery|shrine|palace|castle|religious|government|civic|public|museum|tower|pyramid)$"](${bb});way["amenity"="place_of_worship"](${bb});way["historic"~"^(monument|memorial|castle|church|monastery|palace|tower|fort|city_gate|tomb|temple|archaeological_site|building)$"](${bb});way["man_made"~"^(obelisk|tower|observatory)$"](${bb});way["building"]["heritage"](${bb});way["building"]["wikidata"](${bb});relation["building"]["wikidata"](${bb});relation["amenity"="place_of_worship"](${bb});relation["historic"](${bb});`
-    const q = `[out:json][timeout:30];(${kind === 'all' ? `way["building"](${bb});relation["building"](${bb});` : sacred});out geom tags 1500;`
+    const q = `[out:json][timeout:20];(${kind === 'all' ? `way["building"](${bb});relation["building"](${bb});` : sacred});out geom tags 1500;`
+    let items = [], src = 'osm'
     try {
-      const js = await overpass(q), items = []
+      const js = await overpass(q, (k, n) => { const el = $('#scanst'); if (el) el.textContent = `Сервер OpenStreetMap ${k} из ${n}…` })
       for (const el of js.elements || []) for (const r of rings(el)) {
         if (r.length < 4) continue
         const a = G.analyzeRing(r)
@@ -352,14 +392,21 @@
         const t = el.tags || {}
         items.push({ id: el.type[0] + el.id + '-' + items.length, osm: el.type + '/' + el.id, ring: r, a, name: t['name:ru'] || t.name || t['name:en'] || '', kind: t.building && t.building !== 'yes' ? t.building : t.amenity || t.historic || t.man_made || 'здание', h: Number(t.height) || (Number(t['building:levels']) * 3.2) || null, wd: t.wikidata })
       }
-      items.sort((x, y) => y.a.score - x.a.score)
-      S.scan = { busy: false, kind, items, found: [] }
-      // закономерности между зданиями: линии и треугольники в метрах
-      const pts = items.slice(0, 220).map((it, i) => ({ id: it.id, ll: it.a.c, cl: i }))
-      if (pts.length >= 3) S.scan.found = G.findPatterns(pts, { merTol: 0, parTol: 0, minSpan: 1e9, minLine: 0.25, lineTol: 0.002, minTolKm: 0.003, minSide: 0.08, maxSide: 6 }).filter(f => f.type !== 'mer' && f.type !== 'par').slice(0, 40)
-      renderScan(); renderPanel()
-      toast(items.length ? `Найдено ${items.length} контуров, с геометрией: ${items.filter(i => i.a.score >= 3).length}` : 'Здесь в OpenStreetMap нет подходящих контуров — сдвинь карту')
-    } catch (e) { S.scan = { busy: false, kind, items: [], found: [], err: String(e.message || e) }; renderPanel(); toast('Скан не удался: ' + (e.message || e)) }
+    } catch (e) {
+      const t = tileScan(kind)
+      if (!t) { S.scan = { busy: false, kind, items: [], found: [], err: String(e.message || e) }; renderPanel(); toast('Скан не удался: ' + (e.message || e)); return }
+      items = t; src = 'tiles'
+      toast('Серверы OpenStreetMap перегружены — сканирую по контурам самой карты')
+    }
+    items.sort((x, y) => y.a.score - x.a.score)
+    S.scan = { busy: false, kind, items, found: [], src }
+    // закономерности между зданиями: линии и треугольники в метрах
+    const pts = items.slice(0, 220).map((it, i) => ({ id: it.id, ll: it.a.c, cl: i }))
+    if (pts.length >= 3) S.scan.found = G.findPatterns(pts, { merTol: 0, parTol: 0, minSpan: 1e9, minLine: 0.25, lineTol: 0.002, minTolKm: 0.003, minSide: 0.08, maxSide: 6 }).filter(f => f.type !== 'mer' && f.type !== 'par').slice(0, 40)
+    renderScan()
+    const added = addLocalPackages(S.scan)
+    renderPanel()
+    toast(items.length ? `Контуров: ${items.length}, с геометрией: ${items.filter(i => i.a.score >= 3).length}${added ? ` · в Атлас добавлено пакетов: ${added}` : ''}` : 'Здесь нет подходящих контуров — сдвинь карту')
   }
   function renderScan() {
     const it = S.scan ? S.scan.items : []
@@ -524,6 +571,341 @@
     return `<button class="it" data-p="${i}"><b>${esc(patTitle(f))}</b><small>${esc(patSub(f))}</small>${tags}${rarity(f)}</button>`
   }
 
+  // ───────────── АТЛАС: готовые пакеты закономерностей ─────────────
+  // Пакет = набор точек + геометрия + что их связывает + инсайты + что проверить дальше.
+  const KIND = {
+    anomaly: ['Аномалия', '#ef7a6b'], line: ['Линия', '#e2b552'], star: ['Звезда', '#ffd27a'], cross: ['Крест', '#ffd27a'], tri: ['Треугольник', '#5fd0bf'],
+    rect: ['Прямоугольник', '#5fd0bf'], square: ['Квадрат', '#5fd0bf'], circle: ['Круг', '#b49cf5'], mer: ['Меридиан', '#b49cf5'], torus: ['Тор', '#b49cf5'],
+    sky: ['Небо', '#ffb020'], stone: ['Камень', '#d39b6a'], local: ['Город', '#86aef0']
+  }
+  const PKF = [['all', 'Все'], ['hot', 'Аномалии'], ['line', 'Линии и звёзды'], ['shape', 'Фигуры'], ['rhythm', 'Ритм'], ['sky', 'Небо и камень'], ['local', 'Мои сканы']]
+  S.atlas = []; S.localPk = ls.get('localPk', []); S.pk = null; S.pkI = 0; S.pkF = 'all'; S.pkSeen = ls.get('pkSeen', [])
+  const D_ = id => BY.get(id)
+  const ptOf = id => { const d = D_(id); return { id, ll: d.ll, n: d.n, c: d.c } }
+  const uniq = a => [...new Set(a)]
+  const arcDeg = kmv => kmv / G.R / Math.PI * 180
+  // obs — сколько таких находок в реальных данных, exp — сколько в среднем даёт случайный мир
+  const rareOf = (obs, exp) => {
+    if (exp == null) return { t: '', cls: 'lo', k: 0 }
+    const e = exp < 0.05 ? '≈ 0' : '≈ ' + fmt(exp, exp < 10 ? 1 : 0)
+    if (exp < 0.15) return { t: obs ? `таких в данных ${obs}, в случайном мире почти не бывает` : '', cls: 'hot', k: 9 }
+    const k = obs / exp
+    if (k >= 2 && obs >= 2) return { t: `таких ${obs}, случайно ${e} — в ${fmt(k, 1)} раза чаще`, cls: 'hot', k }
+    if (k >= 1.3) return { t: `таких ${obs}, случайно ${e} — чаще (×${fmt(k, 1)})`, cls: '', k }
+    return { t: `таких ${obs}, случайно ${e} — уровень случайности`, cls: 'lo', k }
+  }
+  const shortN = id => { const d = D_(id); return d ? (d.n.length <= 22 ? d.n : d.c.split(',')[0]) : id }
+  // что связывает набор объектов базы
+  function bonds(ids) {
+    const ds = ids.map(D_).filter(Boolean), out = []
+    if (!ds.length) return out
+    const types = uniq(ds.map(d => d.t)); if (types.length === 1) out.push(`Все ${ds.length} — ${TYPE[types[0]][0].toLowerCase()}`)
+    else { const cnt = {}; ds.forEach(d => cnt[d.t] = (cnt[d.t] || 0) + 1); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; if (top[1] >= 2) out.push(`${TYPE[top[0]][0]}: ${top[1]} из ${ds.length}`) }
+    const mats = {}; ds.forEach(d => matOf(d).forEach(m => mats[m] = (mats[m] || 0) + 1))
+    const mtop = Object.entries(mats).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    if (mtop.length) out.push('Общий камень: ' + mtop.map(([m, n]) => `${m} (${n} из ${ds.length})`).join(', '))
+    const ys = ds.filter(d => d.y != null).map(d => d.y)
+    if (ys.length >= 2) { const a = Math.min(...ys), b = Math.max(...ys); out.push(`Возраст: от ${yearTxt(a)} до ${yearTxt(b)} — разброс ${fmt(b - a)} лет`) }
+    const sky = ds.filter(d => SKYRE.test((d.f || []).join(' ') + (d.hh || []).join(' ')))
+    if (sky.length) out.push(`Связаны с солнцем или луной: ${sky.map(d => d.n).join(', ')}`)
+    const countries = uniq(ds.map(d => d.c.split(',').pop().trim())); if (countries.length > 1) out.push(`Разные страны и культуры: ${countries.length}`)
+    return out
+  }
+  function lineFacts(a, b) { // азимут, небо, дуга, узлы сетки
+    const out = [], L = G.dist(a, b), az = G.bearing(a, b), arc = arcDeg(L)
+    out.push(`Азимут ${fmt(az, 1)}° · дуга ${fmt(arc, 2)}° (${km(L)}) · корень длины ${G.droot(L)}`)
+    const ev = G.skyEvents(a[1]).filter(e => G.axisDiff(e.az, az) < 1.5)
+    if (ev.length) out.push('Направление совпадает с небом в начале линии: ' + ev.map(e => `${e.t.toLowerCase()} (±${fmt(G.axisDiff(e.az, az), 1)}°)`).join(', '))
+    const am = G.matchAngle(arc, 0.6); if (am) out.push(`Длина дуги ≈ ${am.a}° — ${am.t}`)
+    if (GRID) { const nodes = [...GRID.ico, ...GRID.dod].filter(v => G.xtrack(v.ll, a, b).x < 150); if (nodes.length) out.push(`Большой круг проходит у узлов ИДСЗ: ${nodes.map(v => v.id).join(', ')}`) }
+    return out
+  }
+  function ageInsight(ids) {
+    const ys = ids.map(D_).filter(d => d && d.y != null).map(d => d.y)
+    if (ys.length < 2) return null
+    const span = Math.max(...ys) - Math.min(...ys)
+    return span > 1500 ? `Между постройками ${fmt(span)} лет: один народ это не планировал. Либо совпадение, либо общий принцип — рельеф, реки, звёзды или ремесло, которое передавали.` : span < 400 ? `Построены в пределах ${fmt(span)} лет — могла быть одна эпоха и одна школа строителей.` : null
+  }
+  function mkPkg(o) { o.id = o.id || (o.kind + ':' + o.pts.map(p => p.id || p.ll.map(v => v.toFixed(3)).join(',')).join('|')).slice(0, 180); o.isNew = !S.pkSeen.includes(o.id); return o }
+  function buildAtlas() {
+    if (!S.found) return
+    const A = [], base = S.base0, st = S.pkStats || { rects: [], circles: [], stars: [] }
+    if (!GRID) { try { renderIdsz() } catch {} }
+    const REAL = {}
+    for (const f of S.found) { const b = G.bucket(f); REAL[b] = (REAL[b] || 0) + 1 }
+    for (const x of [...st.rects, ...st.circles, ...st.stars]) REAL[x.kind] = (REAL[x.kind] || 0) + 1
+    const ex = k => base ? base[k] || 0 : null
+    // 1. аномалия: линии через 4+ места
+    const strong = S.found.filter(f => f.type === 'line' && f.k >= 4)
+    if (strong.length) {
+      const ids = uniq(strong.flatMap(f => f.ids)), ew = strong.filter(f => { const az = G.bearing(D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll) % 180; return az > 55 && az < 125 }).length
+      const caucasus = strong.filter(f => f.ids.filter(id => { const d = D_(id); return d.ll[0] > 40 && d.ll[0] < 50 && d.ll[1] > 38 && d.ll[1] < 44 }).length >= 2).length
+      const egypt = strong.filter(f => f.ids.filter(id => { const d = D_(id); return d.ll[0] > 29 && d.ll[0] < 34 && d.ll[1] > 22 && d.ll[1] < 31 }).length >= 2).length
+      const exp = base ? base.line4 : null, r = rareOf(strong.length, exp)
+      A.push(mkPkg({
+        kind: 'anomaly', title: `Линии через 4+ места: ${strong.length}`, sub: exp != null ? `случайно ≈ ${fmt(exp, 1)} — ${r.t}` : 'проверяю на случайность…', obs: strong.length, exp, score: 100 + (r.k || 0),
+        pts: ids.map(ptOf),
+        feats: strong.map(f => ML(G.gcPath(D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll), { col: '#ef7a6b', w: 1.8 })),
+        bonds: [`${strong.length} больших кругов, каждый проходит через 4–5 разных мест в пределах ~0,05% своей длины`, `Задействовано ${ids.length} объектов из ${DATA.length}`],
+        insights: [
+          `Широтный пояс: ${ew} из ${strong.length} линий идут с запада на восток (азимут 55–125°). Древние центры лежат в узкой полосе 25–45° с.ш., и линии вдоль пояса возникают сами.`,
+          `Грозди: ${caucasus} линий цепляют сразу 2+ места Кавказа, ${egypt} — 2+ места Египта. Гроздь соседних храмов работает как «толстая точка» и легко добирает линии до четырёх.`,
+          `Проверка уже двигает каждое место в его же регионе (на 150–600 км), поэтому одна плотность всё не объясняет. Остаток — кандидаты в замысел.`
+        ],
+        hypos: [['Сузь допуск линии до 0,02% во вкладке «Находки» — если аномалия держится, это сильный сигнал', 'tol'], ['Открой самые длинные линии ниже по списку Атласа и смотри, кто стоит на концах', null], ['Добавь новые объекты в полосу 25–45° с.ш. — растёт ли аномалия', null]]
+      }))
+      strong.slice(0, 18).forEach(f => {
+        const P = f.ids.map(ptOf), a = P[0].ll, b = P[P.length - 1].ll
+        A.push(mkPkg({ kind: 'line', title: f.ids.map(shortN).join(' → '), sub: `${f.k} места на одном большом круге · ${km(f.len)} · отклонение до ${km(f.maxX)}`, obs: REAL[G.bucket(f)], exp: ex(G.bucket(f)), score: 60 + f.k * 4 - f.maxX,
+          pts: P, feats: [ML(G.circlePath(a, G.bearing(a, b)), { col: '#e2b552', w: 1, o: 0.35, dash: true }), ML(G.gcPath(a, b), { col: '#ffd27a', w: 3 })],
+          bonds: [...lineFacts(a, b), ...bonds(f.ids)], insights: [ageInsight(f.ids), f.gold && f.gold.length ? 'Отрезки между точками делятся в золотом сечении.' : null].filter(Boolean),
+          hypos: [['Продли линию вокруг планеты: что ещё лежит на ней', 'extend'], ['Отсканируй здания в первой точке — смотрит ли ось храма вдоль линии', 'scan0']], line: [a, b] }))
+      })
+    }
+    // 2. звёзды и кресты
+    st.stars.slice(0, 10).forEach(x => {
+      const hub = ptOf(x.hub), others = uniq(x.lines.flatMap(l => l.ids)).filter(id => id !== x.hub)
+      const sacred = x.angs.filter(a => a.m)
+      A.push(mkPkg({ kind: x.kind, title: `${x.kind === 'cross' ? 'Крест' : 'Звезда'} ${hub.n}`, sub: `${x.lines.length} сильные линии сходятся в одной точке${sacred.length ? ` · углы: ${uniq(sacred.map(a => a.m.a + '°')).join(', ')}` : ''}`, obs: REAL[x.kind], exp: ex(x.kind), score: 70 + x.score,
+        pts: [hub, ...others.map(ptOf)], feats: x.lines.map(l => ML(G.gcPath(D_(l.ids[0]).ll, D_(l.ids[l.ids.length - 1]).ll), { col: '#ffd27a', w: 2.2 })),
+        bonds: [`Лучи из центра: ${x.rays.map(r => fmt(r, 1) + '°').join(', ')}`, ...x.angs.filter(a => a.m).slice(0, 6).map(a => `Угол между лучами ${fmt(a.a, 1)}° ≈ ${a.m.a}° (${a.m.t})`), ...bonds([x.hub, ...others])],
+        insights: [`${hub.n} — перекрёсток: через это место проходит больше сильных линий, чем через другие. Звёзд в данных ${REAL[x.kind] || 0}, в случайном мире ≈ ${base ? fmt(base[x.kind] || 0, 1) : '…'}.`, ageInsight([x.hub, ...others])].filter(Boolean),
+        hypos: [['Отсканируй здания в центре звезды — совпадают ли оси с лучами', 'scan0'], ['Включи лучи неба в центре: какой луч совпадает с восходом', 'rays0']] }))
+    })
+    // 3. треугольники
+    S.found.filter(f => f.type === 'tri').slice(0, 12).forEach(f => {
+      const P = f.ids.map(ptOf), L = P.map(p => p.ll)
+      const ring = [...G.gcPath(L[0], L[1])[0], ...G.gcPath(L[1], L[2])[0], ...G.gcPath(L[2], L[0])[0]]
+      A.push(mkPkg({ kind: 'tri', title: f.found[0].k[0].toUpperCase() + f.found[0].k.slice(1) + ': ' + f.ids.map(shortN).join(' · '), sub: `углы ${f.angs.map(a => fmt(a, 1) + '°').join(' · ')} · стороны ${f.sides.map(km).join(' / ')}`, obs: REAL[G.bucket(f)], exp: ex(G.bucket(f)), score: 40 + f.score,
+        pts: P, feats: [Poly(ring, { col: '#5fd0bf' }), ML([...G.gcPath(L[0], L[1]), ...G.gcPath(L[1], L[2]), ...G.gcPath(L[2], L[0])], { col: '#5fd0bf', w: 2.6 })],
+        bonds: [...f.found.map(x => x.k), ...bonds(f.ids)], insights: [ageInsight(f.ids)].filter(Boolean), hypos: [['Сравни с пропорциями самих зданий: тот же угол внутри храма?', 'scan0']] }))
+    })
+    // 4. фигуры: прямоугольники, квадраты, круги
+    st.rects.slice(0, 8).forEach(x => {
+      const P = x.ids.map(ptOf), L = P.map(p => p.ll)
+      A.push(mkPkg({ kind: x.kind, title: `${x.kind === 'square' ? 'Квадрат' : 'Прямоугольник'}: ${x.ids.map(shortN).join(' · ')}`, sub: `диагонали ${km(x.L)}, равны и делят друг друга пополам · угол между ними ${fmt(x.cross, 1)}°${x.rm ? ' · стороны ≈ ' + x.rm : ''}`, obs: REAL[x.kind], exp: ex(x.kind), score: 55 + x.score,
+        pts: P, feats: [Poly([...L, L[0]], { col: '#5fd0bf' }), ML([[...L, L[0]]], { col: '#5fd0bf', w: 2.6 }), ML([[L[0], L[2]], [L[1], L[3]]], { col: '#ffffff', w: 1.2, dash: true })],
+        bonds: [`Стороны: ${x.sides.map(km).join(' / ')}`, ...bonds(x.ids)], insights: [`Четыре места в разных странах образуют фигуру с ошибкой ${fmt(x.err * 100, 2)}% — на ${km(x.L)} это ${km(x.err * x.L)}.`, ageInsight(x.ids)].filter(Boolean), hypos: [] }))
+    })
+    st.circles.slice(0, 8).forEach(x => {
+      const c = ptOf(x.center), P = x.ids.map(ptOf), ring = []
+      for (let b = 0; b <= 360; b += 3) ring.push(G.dest(c.ll, b, x.R))
+      A.push(mkPkg({ kind: 'circle', title: `Круг вокруг: ${c.n}`, sub: `${P.length} места на расстоянии ${km(x.R)} ± ${km(x.spread / 2)} · охват ${fmt(x.cover)}°`, obs: REAL.circle, exp: ex('circle'), score: 50 + x.score,
+        pts: [c, ...P], feats: [ML(G.splitDateline(ring), { col: '#b49cf5', w: 2.2 }), ...P.map(p => ML(G.gcPath(c.ll, p.ll), { col: '#b49cf5', w: 1, o: 0.5, dash: true }))],
+        bonds: [`Радиус ${km(x.R)} = дуга ${fmt(arcDeg(x.R), 2)}°`, ...bonds([x.center, ...x.ids])], insights: [ageInsight([x.center, ...x.ids])].filter(Boolean), hypos: [] }))
+    })
+    // 5. меридианы и тор
+    S.found.filter(f => f.type === 'mer').forEach(f => {
+      A.push(mkPkg({ kind: 'mer', title: `Меридиан ${fmt(f.value, 2)}°: ${f.ids.map(shortN).join(' · ')}`, sub: `разброс ±${fmt(f.spread / 2, 3)}° · места в ${km(f.span)} друг от друга`, obs: REAL[G.bucket(f)], exp: ex(G.bucket(f)), score: 35 + f.score,
+        pts: f.ids.map(ptOf), feats: [ML([[[f.value, -82], [f.value, 0], [f.value, 82]]], { col: '#b49cf5', w: 2 })], bonds: bonds(f.ids), insights: [ageInsight(f.ids)].filter(Boolean), hypos: [['Открой «Ритм» с этим центром и шагом 5°', 'rhy']], mer: f.value }))
+    })
+    try {
+      const rp = patternPts().map(p => ({ ...p })), lines = G.rhythmLines(rp, { key: 0, tol: 0.6 }), tori = G.rhythmFind(lines, { tol: 0.6 }).filter(x => x.type === 'torus').slice(0, 4)
+      const mk = (title, sub, C, half, members, score) => mkPkg({ kind: 'torus', title, sub, obs: 1, exp: null, score, pts: members.map(ptOf), feats: [-half, 0, half].map(o => ML([[[C + o, -82], [C + o, 0], [C + o, 82]]], { col: o ? '#5fd0bf' : '#ffd27a', w: o ? 1.8 : 2.6 })), bonds: bonds(members), insights: ['Тор на карте: центральный меридиан и два края на равном расстоянии. Полосы шириной ±0,6°.'], hypos: [['Открой во вкладке «Ритм» и меняй ширину полосы', 'rhy']], rc: C, roffs: [half] })
+      const bm = G.bandMembers(DATA.filter(d => d.t !== 'nature'), 0, 37.5, [5], 0.6)
+      A.push(mk('Тор Макса: 32,5 · 37,5 · 42,5', `центр ${bm[0].mem.length} · запад ${bm[1].mem.length} · восток ${bm[2].mem.length} мест`, 37.5, 5, bm.flatMap(b => b.mem.map(m => m.d.id)), 45))
+      tori.forEach(t => A.push(mk(`Тор ${t.lines.map(l => fmt(l.c, 1)).join(' · ')}`, `радиус ${fmt(t.half, 2)}° · асимметрия ${fmt(t.err, 2)}° · мест ${t.n}`, t.lines[1].c, +t.half.toFixed(2), t.lines.flatMap(l => l.ids), 30 + t.score)))
+    } catch {}
+    // 6. небо: сеть солнцестояний
+    const sol = DATA.filter(d => /солнцестоян/i.test((d.f || []).join(' ')))
+    if (sol.length) A.push(mkPkg({ kind: 'sky', title: `Сеть солнцестояния: ${sol.length} мест`, sub: 'камни и храмы, которые ловят восход или закат солнцестояния (подтверждено)', obs: sol.length, exp: null, score: 48,
+      pts: sol.map(d => ptOf(d.id)), feats: sol.flatMap(d => G.skyEvents(d.ll[1]).filter(e => e.k.startsWith('ws') || e.k.startsWith('ss')).map(e => ML(G.gcPath(d.ll, G.dest(d.ll, e.az, 350), 20), { col: e.col, w: 1.6 }))),
+      bonds: [...bonds(sol.map(d => d.id)), `Широты от ${fmt(Math.min(...sol.map(d => d.ll[1])), 1)}° до ${fmt(Math.max(...sol.map(d => d.ll[1])), 1)}° — азимут восхода меняется с широтой, поэтому у каждого свой угол`],
+      insights: [`Сегодня ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}: лучи показывают, куда смотрят восход и закат солнцестояний у каждого места. Строители на разных широтах получали разные углы, а смысл один — поймать поворот года.`],
+      hypos: [['Сканируй улицы Петербурга и Минска на солнечные оси', 'spb'], ['Поставь дату на зимнее солнцестояние во вкладке «Небо» и пусти время', 'ws']] }))
+    // 7. камень: путь асуанского гранита
+    const asw = [32.8994, 24.0889], gr = DATA.filter(d => /асуанск/i.test((d.m || []).join(' ')))
+    if (gr.length) A.push(mkPkg({ kind: 'stone', title: `Путь асуанского гранита: ${gr.length} мест`, sub: 'от каменоломни Асуана — до Гизы, Рима, Парижа и Петербурга', obs: gr.length, exp: null, score: 44,
+      pts: [{ id: null, ll: asw, n: 'Каменоломни Асуана', c: 'Египет' }, ...gr.map(d => ptOf(d.id))], feats: gr.map(d => ML(G.gcPath(asw, d.ll), { col: '#d39b6a', w: 2 })),
+      bonds: gr.map(d => `${d.n}: ${km(G.dist(asw, d.ll))} от каменоломни`), insights: ['Розовый асуанский гранит — кварц, полевой шпат и слюда. Его тянули тысячи километров, хотя рядом был свой камень. Значит, выбирали именно его свойства или символ.'], hypos: [['Сравни: у кого ещё в базе гранит с кварцем — вкладка «Объекты» → гранит', 'granite']] }))
+    // 8. локальные из сканов
+    for (const p of S.localPk) A.push({ ...p, isNew: !S.pkSeen.includes(p.id) })
+    S.atlas = A.sort((a, b) => b.score - a.score)
+    if (S.pk) { const again = S.atlas.find(x => x.id === S.pk.id); if (again) S.pk = again }
+  }
+  // локальные пакеты из скана города
+  function addLocalPackages(sc) {
+    if (!sc || !sc.items.length) return 0
+    const it = sc.items, byId = new Map(it.map(x => [x.id, x])), c = map.getCenter(), place = (it.find(x => x.name) || {}).name || `${fmt(c.lat, 3)}°, ${fmt(c.lng, 3)}°`
+    const P = x => ({ id: null, ll: x.a.c, n: x.name || x.kind, c: `${fmt(x.a.area)} м²` })
+    const out = [], stamp = Date.now()
+    const add = o => { o.scope = 'local'; o.kind = 'local'; o.t = stamp; o.id = 'loc:' + o.sub2 + ':' + o.pts.map(p => p.ll.map(v => v.toFixed(5)).join(',')).join('|').slice(0, 140); out.push(o) }
+    sc.found.slice(0, 8).forEach(f => {
+      const pts = f.ids.map(id => byId.get(id)).filter(Boolean)
+      if (f.type === 'line') add({ sub2: 'line', title: `Линия зданий: ${pts.map(x => x.name || x.kind).slice(0, 3).join(' → ')}`, sub: `${pts.length} здания на одной прямой · ${place}`, score: 30 + pts.length * 3, pts: pts.map(P), feats: [ML([pts.map(x => x.a.c)], { col: '#86aef0', w: 3 })], bonds: [`Отклонение до ${km(f.maxX)}`, ...lineFacts(pts[0].a.c, pts[pts.length - 1].a.c)], insights: [], hypos: [] })
+      if (f.type === 'tri') add({ sub2: 'tri', title: `${f.found[0].k}: ${pts.map(x => x.name || x.kind).join(' · ')}`, sub: `углы ${f.angs.map(a => fmt(a, 1) + '°').join(' · ')} · ${place}`, score: 28 + f.score, pts: pts.map(P), feats: [Poly([...pts.map(x => x.a.c), pts[0].a.c], { col: '#86aef0' }), ML([[...pts.map(x => x.a.c), pts[0].a.c]], { col: '#86aef0', w: 2.6 })], bonds: f.found.map(x => x.k), insights: [], hypos: [] })
+    })
+    const shapes = it.filter(x => (x.a.regular && x.a.regular !== 4) || x.a.circle || (x.a.ratio && x.a.ratio.k !== '1:1'))
+    if (shapes.length) add({ sub2: 'shape', title: `Священные формы: ${shapes.length} зданий`, sub: `правильные многоугольники, круги и пропорции φ, √2, √3 · ${place}`, score: 26 + shapes.length, pts: shapes.slice(0, 20).map(P), feats: shapes.slice(0, 20).map(x => ML([[...x.ring, x.ring[0]]], { col: '#86aef0', w: 2.4 })), bonds: shapes.slice(0, 12).map(x => `${x.name || x.kind}: ${x.a.regular && x.a.regular !== 4 ? 'правильный ' + x.a.regular + '-угольник' : x.a.circle ? 'круглый план' : 'пропорция ' + x.a.ratio.k}`), insights: [], hypos: [] })
+    const bySky = {}
+    it.forEach(x => x.a.sky.forEach(e => { const k = e.t.split(' · ')[0]; (bySky[k] = bySky[k] || []).push(x) }))
+    Object.entries(bySky).forEach(([k, xs]) => { const u = uniq(xs); if (u.length >= 2) add({ sub2: 'sun' + k, title: `${k}: ${u.length} зданий смотрят осью`, sub: `оси зданий совпадают с этим небесным событием · ${place}`, score: 32 + u.length * 2, pts: u.slice(0, 20).map(P), feats: u.slice(0, 20).map(x => ML(G.gcPath(G.dest(x.a.c, x.a.rect.az + 180, 0.4), G.dest(x.a.c, x.a.rect.az, 0.4), 0.05), { col: '#ffb020', w: 2.4 })), bonds: u.slice(0, 12).map(x => `${x.name || x.kind}: ось ${fmt(x.a.rect.az, 1)}°`), insights: ['Несколько зданий одного района развёрнуты на одно небесное событие — это либо общий план улиц, либо намеренная ориентация храмов.'], hypos: [] }) })
+    const cpts = it.slice(0, 160).map((x, i) => ({ id: x.id, ll: x.a.c, cl: i }))
+    try {
+      G.rects(cpts, { raw: true, minL: 0.06, maxL: 4, rel: 0.012, minTol: 0.004, grid: 0.003 }).slice(0, 3).forEach(r => { const pts = r.ids.map(id => byId.get(id)); add({ sub2: 'rect', title: `${r.kind === 'square' ? 'Квадрат' : 'Прямоугольник'} из зданий`, sub: `${pts.map(x => x.name || x.kind).join(' · ')} · ${place}`, score: 34, pts: pts.map(P), feats: [ML([[...pts.map(x => x.a.c), pts[0].a.c]], { col: '#86aef0', w: 2.6 })], bonds: [`Диагонали ${km(r.L)}, угол ${fmt(r.cross, 1)}°`], insights: [], hypos: [] }) })
+      G.circles(cpts, { raw: true, minR: 0.08, maxR: 3, rel: 0.01, minTol: 0.003 }).slice(0, 3).forEach(r => { const cc = byId.get(r.center), pts = r.ids.map(id => byId.get(id)), ring = []; for (let b = 0; b <= 360; b += 6) ring.push(G.dest(cc.a.c, b, r.R)); add({ sub2: 'circle', title: `Круг зданий вокруг: ${cc.name || cc.kind}`, sub: `${pts.length} зданий на радиусе ${km(r.R)} · ${place}`, score: 33, pts: [P(cc), ...pts.map(P)], feats: [ML([ring], { col: '#86aef0', w: 2.2 })], bonds: pts.map(x => x.name || x.kind), insights: [], hypos: [] }) })
+    } catch {}
+    const ids = new Set(S.localPk.map(p => p.id)), fresh = out.filter(o => !ids.has(o.id))
+    S.localPk = [...fresh, ...S.localPk].slice(0, 40)
+    try { ls.set('localPk', S.localPk) } catch {}
+    buildAtlas()
+    return fresh.length
+  }
+  function pkMatch(p) {
+    const f = S.pkF
+    if (f === 'all') return true
+    if (f === 'hot') return p.kind === 'anomaly' || rareOf(p.obs, p.exp).cls === 'hot'
+    if (f === 'line') return ['line', 'star', 'cross'].includes(p.kind)
+    if (f === 'shape') return ['tri', 'rect', 'square', 'circle'].includes(p.kind)
+    if (f === 'rhythm') return ['mer', 'torus'].includes(p.kind)
+    if (f === 'sky') return ['sky', 'stone'].includes(p.kind)
+    if (f === 'local') return p.kind === 'local'
+    return true
+  }
+  function pkCard(p) {
+    const K = KIND[p.kind] || KIND.line, r = rareOf(p.obs, p.exp)
+    return `<button class="pk" data-pk="${esc(p.id)}" style="--k:${K[1]}"><span class="pk-k">${K[0]}${p.isNew ? ' · <em>новое</em>' : ''}</span><b>${esc(p.title)}</b><small>${esc(p.sub)}</small>${r.t && p.kind !== 'local' ? `<span class="rare ${r.cls}">${esc(r.t)}</span>` : ''}<span class="pk-n">${p.pts.length} точек</span></button>`
+  }
+  function tabAtlas() {
+    const L = S.atlas.filter(pkMatch), hot = S.atlas.filter(p => p.kind === 'anomaly' || rareOf(p.obs, p.exp).cls === 'hot').length
+    return `<p class="lead">Атлас собирает находки в готовые пакеты: линии, звёзды, кресты, фигуры, торы, небо и камень. Нажми пакет — карта оставит только его, а здесь откроется разбор: что связывает точки, инсайты и что проверить дальше.</p>
+      <div class="stat"><div><b>${S.atlas.length}</b><small>пакетов</small></div><div><b>${hot}</b><small>аномалий и редкостей</small></div><div><b>${S.localPk.length}</b><small>из твоих сканов</small></div></div>
+      ${!S.base0 ? `<div class="meter"><i style="width:${S.prog * 100}%"></i></div><p class="note">Сравниваю пакеты со случайным миром…</p>` : ''}
+      <div class="chips">${PKF.map(([k, n]) => `<button data-pkf="${k}" class="${S.pkF === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      ${L.length ? L.map(pkCard).join('') : `<p class="note">${S.pkF === 'local' ? 'Отсканируй город во вкладке «Скан» — найденные фигуры, линии и солнечные оси появятся здесь сами.' : 'Пакетов этого вида пока нет.'}</p>`}`
+  }
+  // страница пакета: на карте только он
+  function openPkg(id, step = 0) {
+    const p = S.atlas.find(x => x.id === id); if (!p) return
+    S.pk = p; S.pkI = step; S.card = { pk: id }
+    if (!S.pkSeen.includes(id)) { S.pkSeen.push(id); ls.set('pkSeen', S.pkSeen.slice(-400)); p.isNew = false }
+    focusOn(true); drawPkg(); renderPanel(); openSheet('half')
+    fitTo(p.pts.map(x => x.ll), p.kind === 'local' ? 18 : p.kind === 'mer' || p.kind === 'torus' ? 4 : 7)
+    writeHash()
+  }
+  const FOCUS_HIDE = ['k-pat', 'k-idsz-l', 'k-idsz-p', 'k-idsz-t', 'k-arc', 'k-arc-t', 'k-focus-f', 'k-focus-l', 'k-focus-t', 'k-user-l', 'k-user-p', 'k-user-t', 'k-sky-l', 'k-sky-t', 'k-scan-f', 'k-scan-o', 'k-scan-v', 'k-scan-vt', 'k-scan-a', 'k-street', 'k-street-t', 'k-band-f', 'k-band-l', 'k-band-t', 'k-sel', 'k-obj', 'k-obj-t']
+  function focusOn(on) {
+    S.focus = on
+    if (on) FOCUS_HIDE.forEach(id => vis(id, false))
+    else {
+      ;['k-focus-f', 'k-focus-l', 'k-focus-t', 'k-user-l', 'k-user-p', 'k-user-t', 'k-scan-f', 'k-scan-o', 'k-scan-v', 'k-scan-vt', 'k-scan-a', 'k-street', 'k-street-t', 'k-band-f', 'k-band-l', 'k-band-t', 'k-sel'].forEach(id => vis(id, true))
+      layerVis(); setSrc('k-pk', FC()); setSrc('k-pkp', FC())
+    }
+    document.body.classList.toggle('focus', on)
+  }
+  function drawPkg() {
+    const p = S.pk; if (!p) return
+    const col = (KIND[p.kind] || KIND.line)[1]
+    setSrc('k-pk', FC(p.feats || []))
+    setSrc('k-pkp', FC(p.pts.map((x, i) => Pt(x.ll, { i: i + 1, label: x.n, cur: i === S.pkI, col }))))
+  }
+  function pkStep(d) {
+    const p = S.pk; if (!p) return
+    S.pkI = (S.pkI + d + p.pts.length) % p.pts.length
+    drawPkg()
+    const x = p.pts[S.pkI]
+    map.flyTo({ center: x.ll, zoom: Math.max(map.getZoom(), p.kind === 'local' ? 17 : 6), padding: pad(), duration: 1500, essential: true })
+    const el = $('#pkpt'); if (el) el.innerHTML = pkPointHtml(p, S.pkI)
+    $$('#body [data-pki]').forEach(b => b.classList.toggle('sel', +b.dataset.pki === S.pkI))
+  }
+  function pkPointHtml(p, i) {
+    const x = p.pts[i], d = x.id && D_(x.id)
+    return `<b>${i + 1}. ${esc(x.n)}</b><small>${esc(x.c || '')}${d && d.y != null ? ' · ' + yearTxt(d.y) : ''} · ${fmt(x.ll[1], 4)}°, ${fmt(x.ll[0], 4)}°</small>${d ? (d.f || []).slice(0, 2).map(t => `<p class="fact">${esc(t)}</p>`).join('') : ''}${d ? `<button class="x2" data-o="${d.id}">Открыть объект</button>` : ''}`
+  }
+  let tourT = null
+  function pkTour(on) {
+    clearInterval(tourT); S.pkTour = on
+    const b = $('[data-pkact="tour"]'); if (b) b.textContent = on ? '■ Стоп' : '▶ Облёт'
+    if (on) { pkStep(0); tourT = setInterval(() => pkStep(1), 4200) }
+  }
+  function pkPage(p) {
+    const K = KIND[p.kind] || KIND.line, r = rareOf(p.obs, p.exp)
+    const span = p.pts.length > 1 ? Math.max(...p.pts.flatMap((a, i) => p.pts.slice(i + 1).map(b => G.dist(a.ll, b.ll)))) : 0
+    return `<div class="card-h"><div style="flex:1"><span class="pk-k" style="color:${K[1]}">${K[0]}${p.kind === 'local' ? ' · из скана' : ''}</span><h2 style="margin-top:4px">${esc(p.title)}</h2></div><button class="x" data-pkx aria-label="Выйти из пакета">✕</button></div>
+      <p class="lead" style="margin-top:4px">${esc(p.sub)}</p>
+      <div class="stat"><div><b>${p.pts.length}</b><small>точек</small></div><div><b>${span ? km(span).replace(' км', '') : '—'}</b><small>${span >= 1 ? 'км размах' : 'размах'}</small></div><div><b>${p.exp != null ? (p.exp < 0.15 ? '≈0' : fmt(p.exp, p.exp < 10 ? 1 : 0)) : '—'}</b><small>случайно</small></div></div>
+      ${r.t && p.exp != null ? `<p class="rare ${r.cls}" style="font-size:13px">${esc(r.t)}</p>` : ''}
+      <div class="row" style="gap:6px;margin:10px 0"><button data-pkact="prev" aria-label="Предыдущая точка">◀</button><button data-pkact="tour" style="flex:1">${S.pkTour ? '■ Стоп' : '▶ Облёт'}</button><button data-pkact="next" aria-label="Следующая точка">▶</button></div>
+      <div class="chips"><button data-pkv="2d">План</button><button data-pkv="3d">3D</button><button data-pkv="globe">Глобус</button><button data-pkv="fit">Вся фигура</button></div>
+      <div class="it sel" id="pkpt">${pkPointHtml(p, S.pkI)}</div>
+      ${(p.bonds || []).length ? `<div class="sec">Что связывает</div>${p.bonds.map(t => `<p class="fact">${esc(t)}</p>`).join('')}` : ''}
+      ${(p.insights || []).length ? `<div class="sec">Инсайты</div>${p.insights.map(t => `<p class="fact ins">${esc(t)}</p>`).join('')}` : ''}
+      ${(p.hypos || []).length ? `<div class="sec">Что проверить дальше</div>${p.hypos.map(([t, a], i) => `<button class="it" data-pkh="${i}"><b>${esc(t)}</b>${a ? '<small>нажми — сделаю</small>' : ''}</button>`).join('')}` : ''}
+      <div class="sec">Все точки пакета</div>${p.pts.map((x, i) => `<button class="it ${i === S.pkI ? 'sel' : ''}" data-pki="${i}"><b>${i + 1}. ${esc(x.n)}</b><small>${esc(x.c || '')}</small></button>`).join('')}
+      <button class="big" data-pkact="share" style="margin-top:10px">Скопировать ссылку на пакет</button>`
+  }
+  function pkHypo(i) {
+    const p = S.pk, h = p.hypos[i]; if (!h || !h[1]) return
+    const a = h[1], first = p.pts[0]
+    if (a === 'tol') { exitPkg(); S.lineTol = 0.02; S.tab = 'find'; runPatterns(); toast('Допуск линии 0,02% — пересчитываю') }
+    if (a === 'extend' && p.line) { const [x, y] = p.line; const on = DATA.filter(d => G.xtrack(d.ll, x, y).x < 30 && !p.pts.some(q => q.id === d.id)); p.feats = [...p.feats, ML(G.circlePath(x, G.bearing(x, y)), { col: '#ffffff', w: 1.4, o: 0.7, dash: true })]; p.pts = [...p.pts, ...on.map(d => ptOf(d.id))]; drawPkg(); renderPanel(); map.easeTo({ zoom: 1.6, padding: pad(), duration: 1200 }); toast(on.length ? `Ещё на линии (до 30 км): ${on.map(d => d.n).join(', ')}` : 'Других объектов базы в 30 км от этой линии нет') }
+    if (a === 'scan0') { exitPkg(); map.flyTo({ center: first.ll, zoom: 16.3, padding: pad(), duration: 1400 }); map.once('moveend', () => scanArea('sacred')) }
+    if (a === 'rays0') { exitPkg(); rayOrigin = first.ll; S.lay.rays = true; layerVis(); renderSky(); map.flyTo({ center: first.ll, zoom: 6, padding: pad() }) }
+    if (a === 'rhy') { exitPkg(); S.tab = 'rhy'; S.rk = 0; if (p.rc != null) { S.rc = +p.rc.toFixed(3); S.roffs = p.roffs || [5] } else if (p.mer != null) { S.rc = +p.mer.toFixed(3); S.roffs = [5] } renderBands(true); renderPanel() }
+    if (a === 'spb') { exitPkg(); map.flyTo({ center: [30.32, 59.935], zoom: 14.2, padding: pad(), duration: 1600 }); map.once('moveend', () => scanStreets()) }
+    if (a === 'ws') { exitPkg(); S.date = G.solsticeOf(S.date.getFullYear(), 'w'); S.tab = 'sky'; S.lay.night = true; layerVis(); renderSky(); renderPanel() }
+    if (a === 'granite') { exitPkg(); S.tab = 'obj'; S.matF = 'гранит'; renderObjects(); renderPanel(); fitTo(DATA.filter(objPass).map(d => d.ll), 5) }
+  }
+  function exitPkg() { pkTour(false); S.pk = null; S.card = null; focusOn(false); renderPanel(); writeHash() }
+
+  // ───────────── пульт 5D и обучение ─────────────
+  let spin = false, spinRaf = null, userBusy = false
+  ;['mousedown', 'touchstart', 'wheel'].forEach(ev => map.getCanvasContainer().addEventListener(ev, () => { userBusy = true; clearTimeout(spin._t); spin._t = setTimeout(() => userBusy = false, 2500) }, { passive: true }))
+  function spinLoop() { if (!spin) return; if (!userBusy && !map.isMoving()) { const c = map.getCenter(); map.jumpTo({ center: [c.lng + 0.12, c.lat] }) } spinRaf = requestAnimationFrame(spinLoop) }
+  const SPEEDS = [['1 мин', 1], ['15 мин', 15], ['6 ч', 360], ['2 сут', 2880]]
+  S.spd = 1
+  function bar5() {
+    const b = $('#bar5'); if (!b) return
+    const show = S.view === '5d' || S.view === 'globe'
+    b.hidden = !show; if (!show) return
+    const d = S.date
+    b.innerHTML = `<button data-b5="play" class="${S.play ? 'on' : ''}" aria-label="${S.play ? 'Пауза' : 'Пустить время'}">${S.play ? '❚❚' : '▶'}</button>
+      <div class="b5t"><b>${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · шаг ${SPEEDS[S.spd][0]}</small></div>
+      <button data-b5="spd" title="Скорость времени">×${S.spd + 1}</button>
+      <button data-b5="spin" class="${spin ? 'on' : ''}" title="Вращать планету">⟳</button>
+      <button data-b5="idsz" class="${S.lay.idsz ? 'on' : ''}" title="Сетка ИДСЗ">ИДСЗ</button>
+      <button data-b5="lines" class="${S.lay.patlines ? 'on' : ''}" title="Все линии находок">Линии</button>
+      <button data-b5="night" class="${S.lay.night ? 'on' : ''}" title="Ночь на планете">Ночь</button>
+      <button data-b5="ws" title="Перейти к зимнему солнцестоянию">☀ 21.12</button>
+      <button data-b5="help" title="Обучение">?</button>`
+    $$('[data-b5]', b).forEach(x => x.onclick = () => {
+      const k = x.dataset.b5
+      if (k === 'play') startPlay(!S.play)
+      if (k === 'spd') S.spd = (S.spd + 1) % SPEEDS.length
+      if (k === 'spin') { spin = !spin; cancelAnimationFrame(spinRaf); if (spin) spinLoop() }
+      if (k === 'idsz') { S.lay.idsz = !S.lay.idsz; renderIdsz(); layerVis() }
+      if (k === 'lines') { S.lay.patlines = !S.lay.patlines; renderPatLines(); layerVis() }
+      if (k === 'night') { S.lay.night = !S.lay.night; layerVis(); renderSky() }
+      if (k === 'ws') { S.date = G.solsticeOf(S.date.getFullYear(), 'w'); renderSky() }
+      if (k === 'help') coach(0)
+      bar5()
+    })
+  }
+  const COACH = [
+    ['#views', 'Виды карты', '2D — плоский план. 3D — наклон, здания и рельеф. Глобус — вся планета. 5D — глобус плюс время, ночь, сетка ИДСЗ и все линии находок сразу.'],
+    ['#tabs [data-tab="atlas"]', 'Атлас — главное', 'Готовые пакеты закономерностей. Нажми пакет: на карте останется только он, а в панели — что связывает точки, инсайты и что проверить дальше. Кнопки ◀ ▶ и «Облёт» водят по точкам.'],
+    ['#tabs [data-tab="find"]', 'Находки', 'Все сырые совпадения: меридианы, линии, треугольники. Рядом с каждой — сколько таких дал бы случайный мир. Ползунки допуска меняют строгость.'],
+    ['#tabs [data-tab="rhy"]', 'Ритм', 'Широкие полосы до ±1° и «тор»: центральный меридиан и два края, например 32 · 37,5 · 42. Автопоиск сам находит торы и ровные шаги.'],
+    ['#tools', 'Инструменты', 'Линия через весь шар по двум точкам, меридиан через точку, треугольник с углами, скан зданий, небо, «где я» и ссылка на текущий вид.'],
+    ['[data-t="scan"]', 'Скан города', 'Приблизь город и нажми: движок меряет углы и оси настоящих зданий. Всё найденное само попадает в Атлас в раздел «Мои сканы».'],
+    ['#bar5', 'Пульт 5D', '▶ пускает время: видно, как ночь идёт по планете. ×1…×4 — скорость. ⟳ вращает глобус. ИДСЗ, Линии, Ночь — слои. ☀ 21.12 — прыжок к зимнему солнцестоянию.'],
+    ['[data-t="share"]', 'Поделиться', 'Ссылка запоминает вид, объект и открытый пакет — отправь её, и человек увидит то же самое.']
+  ]
+  function coach(i) {
+    let o = $('#coach'); if (!o) { o = document.createElement('div'); o.id = 'coach'; document.body.appendChild(o) }
+    if (i >= COACH.length || i < 0) { o.remove(); ls.set('coached', 1); return }
+    const [sel, h, t] = COACH[i]
+    if (sel === '#bar5' && $('#bar5').hidden) { S.view = '5d'; applyView(); setTimeout(() => coach(i), 900); return }
+    if (sel.startsWith('#tabs') && innerWidth <= 860) openSheet('half')
+    const el = $(sel), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2 - 50, top: innerHeight / 2 - 20, width: 100, height: 40 }
+    if (el && el.scrollIntoView && sel.startsWith('#tabs')) el.scrollIntoView({ inline: 'center', block: 'nearest' })
+    const r2 = el ? el.getBoundingClientRect() : r, below = r2.top < innerHeight / 2
+    o.innerHTML = `<div class="hole" style="left:${r2.left - 6}px;top:${r2.top - 6}px;width:${r2.width + 12}px;height:${r2.height + 12}px"></div>
+      <div class="cbox glass" style="${below ? `top:${Math.min(innerHeight - 220, r2.bottom + 14)}px` : `bottom:${innerHeight - r2.top + 14}px`};left:${Math.max(10, Math.min(innerWidth - 330, r2.left))}px">
+      <small>${i + 1} из ${COACH.length}</small><h3>${h}</h3><p>${t}</p><div class="row"><button data-c="-1">Назад</button><button data-c="x">Закрыть</button><button class="on" data-c="1">${i === COACH.length - 1 ? 'Готово' : 'Дальше'}</button></div></div>`
+    $$('[data-c]', o).forEach(b => b.onclick = () => b.dataset.c === 'x' ? coach(99) : coach(i + +b.dataset.c))
+  }
+
   // ───────────── ритм меридианов и параллелей ─────────────
   const RPRE = [
     { n: 'Тор 32 · 37,5 · 42', k: 0, c: 37.5, o: [5], t: 0.6 },
@@ -608,12 +990,12 @@
   }
 
   // ───────────── панель ─────────────
-  function renderFindIfOpen() { if (!S.card && S.tab === 'find') renderPanel() }
+  function renderFindIfOpen() { if (!S.card && (S.tab === 'find' || S.tab === 'atlas')) renderPanel() }
   function renderPanel() {
     $$('#tabs button').forEach(b => b.classList.toggle('on', !S.card && b.dataset.tab === S.tab))
     const B = $('#body')
-    if (S.card) { B.innerHTML = S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
-    B.innerHTML = ({ find: tabFind, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
+    if (S.card) { B.innerHTML = S.card.pk && S.pk ? pkPage(S.pk) : S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
+    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
     bindBody()
   }
   function tabFind() {
@@ -658,10 +1040,11 @@
         ${a.sky.map(e => `<p class="fact"><b style="color:${e.col}">●</b> Ось смотрит на: ${esc(e.t.toLowerCase())} (±${fmt(e.err, 2)}°)</p>`).join('')}
         <div class="sec">Углы контура</div><div>${a.verts.map(v => `<span class="tag ${v.m && v.m.g !== 4 ? 'g' : ''}">${fmt(v.ang, 1)}°${v.m && v.m.g !== 4 ? ' ≈ ' + v.m.a + '° ' + esc(v.m.t) : ''}</span>`).join('')}</div>`
     }
-    if (sc && sc.busy) h += '<p class="note">Сканирую контуры OpenStreetMap…</p><div class="meter"><i style="width:60%"></i></div>'
+    if (sc && sc.busy) h += '<p class="note" id="scanst">Сканирую контуры OpenStreetMap…</p><div class="meter"><i style="width:60%"></i></div>'
     else if (sc && sc.err) h += `<p class="note">Скан не удался: ${esc(sc.err)}. Попробуй ещё раз через минуту.</p>`
     else if (sc) {
       const good = sc.items.filter(i => i.a.score >= 2)
+      if (sc.src === 'tiles') h += '<p class="note">Серверы OSM не ответили — контуры взяты из самой карты: без названий и с возможными разрезами по краям тайлов. Повтори скан позже для точных данных.</p>'
       h += `<div class="stat"><div><b>${sc.items.length}</b><small>контуров</small></div><div><b>${good.length}</b><small>с геометрией</small></div><div><b>${sc.items.filter(i => i.a.sky.length).length}</b><small>оси на небо</small></div></div>`
       if (sc.found.length) h += `<div class="sec">Между зданиями · ${sc.found.length}</div>` + sc.found.slice(0, 14).map((f, i) => `<button class="it" data-sp="${i}"><b>${f.type === 'line' ? `Линия через ${f.ids.length} здания` : 'Треугольник: ' + f.found.map(x => x.k).join(', ')}</b><small>${f.ids.map(id => esc((sc.items.find(x => x.id === id) || {}).name || 'здание')).join(' · ')}${f.type === 'line' ? ' · отклонение до ' + km(f.maxX) : ' · ' + f.angs.map(a => fmt(a, 1) + '°').join(' / ')}</small></button>`).join('')
       h += `<div class="sec">Здания по силе геометрии</div>` + sc.items.slice(0, 80).map(it => `<button class="it ${it.id === S.bsel ? 'sel' : ''}" data-b="${it.id}"><b>${esc(it.name || it.kind)}</b><small>${it.a.n} углов · ${fmt(it.a.area)} м²${it.a.rect ? ' · ' + fmt(it.a.rect.ratio, 3) : ''}</small>${it.a.regular && it.a.regular !== 4 ? `<span class="tag g">правильный ${it.a.regular}-угольник</span>` : ''}${it.a.circle ? '<span class="tag g">круг</span>' : ''}${it.a.ratio && it.a.ratio.k !== '1:1' ? `<span class="tag t">${it.a.ratio.k}</span>` : ''}${[...new Set(it.a.sky.map(e => e.t.split(' · ')[0].toLowerCase()))].map(t => `<span class="tag s">${esc(t)}</span>`).join('')}${it.a.verts.filter(v => v.m && v.m.g !== 4).length ? `<span class="tag">${it.a.verts.filter(v => v.m && v.m.g !== 4).length} свящ. углов</span>` : ''}</button>`).join('')
@@ -719,6 +1102,8 @@
       <p class="fact">Небо: азимуты восхода и заката для солнцестояний, равноденствий и лунных стояний с учётом рефракции; свет 3D-зданий — по реальному положению солнца.</p>
       <p class="fact">Числа: у каждого угла и расстояния считается цифровой корень — ось 3-6-9 и кольцо 1-2-4-8-7-5. Углы пентаграммы 36, 72, 108, 144 все сворачиваются в 9.</p>
       <p class="fact">Ритм: широкие полосы до ±1°. Ищутся линии, где сходятся 3+ разных места, и между ними торы (центр ровно посередине краёв), ровный шаг и деление в φ.</p>
+      <p class="fact">Атлас: из находок собираются пакеты — звёзды и кресты (несколько сильных линий через одно место), прямоугольники и квадраты (равные диагонали с общей серединой), круги (4+ мест на одном расстоянии от центра), торы, сеть солнцестояний, путь камня и фигуры из твоих сканов.</p>
+      <button class="big" data-act="coach">Пройти обучение</button>
       <div class="sec">Проверка на случайность</div>
       <p class="note">Каждое место целиком сдвигается в случайную сторону на 150–600 км — плотность регионов сохраняется, точные совпадения рушатся. Так 10 раз. «В случайном мире ≈ N» — сколько таких находок получилось бы без замысла. Если находок заметно больше — стоит копать.</p>
       <div class="sec">Данные</div>
@@ -756,6 +1141,7 @@
       if (a === 'scanhere') scanArea('sacred')
       if (a === 'scanall') scanArea('all')
       if (a === 'streets') scanStreets()
+      if (a === 'coach') coach(0)
       if (a === 'bshow') renderBands(true)
       if (a === 'bclear') clearBands()
       if (a === 'rrun') runRhythm()
@@ -763,6 +1149,13 @@
       if (a === 'raysc') { const c = map.getCenter(); rayOrigin = [c.lng, c.lat]; S.lay.rays = true; layerVis(); renderSky() }
     })
     $$('[data-b]', B).forEach(b => b.onclick = () => selBuilding(b.dataset.b, true))
+    $$('[data-pk]', B).forEach(b => b.onclick = () => openPkg(b.dataset.pk))
+    $$('[data-pkf]', B).forEach(b => b.onclick = () => { S.pkF = b.dataset.pkf; renderPanel() })
+    $$('[data-pkx]', B).forEach(b => b.onclick = () => exitPkg())
+    $$('[data-pki]', B).forEach(b => b.onclick = () => { S.pkI = +b.dataset.pki; pkStep(0) })
+    $$('[data-pkh]', B).forEach(b => b.onclick = () => pkHypo(+b.dataset.pkh))
+    $$('[data-pkv]', B).forEach(b => b.onclick = () => { const v = b.dataset.pkv; if (v === 'fit') { fitTo(S.pk.pts.map(x => x.ll), S.pk.kind === 'local' ? 18 : 7); return } S.view = v; applyView(true); if (v === '2d') map.easeTo({ pitch: 0, bearing: 0, padding: pad() }); if (v === '3d') map.easeTo({ pitch: 60, zoom: Math.max(map.getZoom(), 14), padding: pad() }); if (v === 'globe') map.easeTo({ pitch: 0, zoom: Math.min(map.getZoom(), 2.4), padding: pad() }) })
+    $$('[data-pkact]', B).forEach(b => b.onclick = () => { const a = b.dataset.pkact; if (a === 'prev') pkStep(-1); if (a === 'next') pkStep(1); if (a === 'tour') pkTour(!S.pkTour); if (a === 'share') share() })
     $$('[data-rk]', B).forEach(b => b.onclick = () => { S.rk = +b.dataset.rk; S.rc = S.rk === 0 ? 37.5 : 41.5; S.roffs = S.rk === 0 ? [5] : [1.5]; renderBands(true); renderPanel() })
     $$('[data-rp]', B).forEach(b => b.onclick = () => { const p = RPRE[+b.dataset.rp]; S.rk = p.k; S.rc = p.c; S.roffs = p.o.slice(); S.rtol = p.t; renderBands(true); renderPanel() })
     $$('[data-rl]', B).forEach(b => b.onclick = () => { const l = S.rhy.lines[+b.dataset.rl]; S.rc = +l.c.toFixed(3); renderBands(false); fitTo(l.ids.map(id => BY.get(id).ll), 5); setSrc('k-focusp', FC(l.ids.map(id => Pt(BY.get(id).ll, { label: nm(id) })))); renderPanel() })
@@ -824,8 +1217,8 @@
   // ───────────── время ─────────────
   let playT = null
   function startPlay(on) {
-    S.play = on; clearInterval(playT)
-    if (on) playT = setInterval(() => { S.date = new Date(S.date.getTime() + 6 * 60000); renderSky(); if (!S.card && S.tab === 'sky') { const r = $('#tod'); if (r) r.value = S.date.getHours() * 60 + S.date.getMinutes() } }, 80)
+    S.play = on; clearInterval(playT); setTimeout(bar5, 0)
+    if (on) playT = setInterval(() => { S.date = new Date(S.date.getTime() + SPEEDS[S.spd][1] * 60000); renderSky(); const bt = $('#bar5 .b5t'); if (bt) bt.innerHTML = `<b>${S.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${S.date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · шаг ${SPEEDS[S.spd][0]}</small>`; if (!S.card && S.tab === 'sky') { const r = $('#tod'); if (r) r.value = S.date.getHours() * 60 + S.date.getMinutes() } }, 80)
   }
 
   // ───────────── нижняя шторка на телефоне ─────────────
@@ -850,14 +1243,15 @@
   function writeHash() {
     clearTimeout(hashT)
     hashT = setTimeout(() => {
-      const c = map.getCenter(), h = `#@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(2)}z,${Math.round(map.getPitch())}p,${Math.round(map.getBearing())}b,${S.view}${S.sel ? ',o=' + S.sel : ''}`
+      const c = map.getCenter(), h = `#@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(2)}z,${Math.round(map.getPitch())}p,${Math.round(map.getBearing())}b,${S.view}${S.sel ? ',o=' + S.sel : ''}${S.pk && S.pk.kind !== 'local' ? ',pk=' + encodeURIComponent(S.pk.id) : ''}`
       history.replaceState(null, '', h)
     }, 250)
   }
   function readHash() {
     const m = location.hash.match(/^#@(-?[\d.]+),(-?[\d.]+),([\d.]+)z,(\d+)p,(-?\d+)b,(\w+)(?:,o=([\w-]+))?/)
     if (!m) return null
-    return { center: [+m[2], +m[1]], zoom: +m[3], pitch: +m[4], bearing: +m[5], view: m[6], o: m[7] }
+    const pk = (location.hash.match(/,pk=([^,]+)/) || [])[1]
+    return { center: [+m[2], +m[1]], zoom: +m[3], pitch: +m[4], bearing: +m[5], view: m[6], o: m[7], pk: pk ? decodeURIComponent(pk) : null }
   }
   let hintT = null
   function hint(t, ms = 4000) { const h = $('#hint'); clearTimeout(hintT); if (!t) { h.classList.remove('on'); return } h.textContent = t; h.classList.add('on'); if (ms) hintT = setTimeout(() => h.classList.remove('on'), ms) }
@@ -867,9 +1261,10 @@
   // ───────────── события ─────────────
   $$('#views button').forEach(b => b.onclick = () => { S.view = b.dataset.v; applyView() })
   $$('#tools button').forEach(b => b.onclick = () => setTool(b.dataset.t))
-  $$('#tabs button').forEach(b => b.onclick = () => { S.card = null; S.tab = b.dataset.tab; renderPanel(); openSheet('half') })
+  $$('#tabs button').forEach(b => b.onclick = () => { if (S.pk) { pkTour(false); S.pk = null; focusOn(false) } S.card = null; S.tab = b.dataset.tab; renderPanel(); openSheet('half') })
   map.on('click', e => {
     if (S.tool) { toolClick(e); return }
+    if (S.pk && map.getLayer('k-pkp')) { const q = map.queryRenderedFeatures([[e.point.x - 12, e.point.y - 12], [e.point.x + 12, e.point.y + 12]], { layers: ['k-pkp'] })[0]; if (q) { S.pkI = q.properties.i - 1; pkStep(0) } return }
     const f = map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['k-obj', 'k-scan-f'].filter(l => map.getLayer(l)) })
     const o = f.find(x => x.layer.id === 'k-obj'), b = f.find(x => x.layer.id === 'k-scan-f')
     if (o) selectObj(o.properties.id, map.getZoom() < 12)
@@ -877,8 +1272,10 @@
   })
   map.on('mousemove', e => { if (S.tool) return; const f = map.getLayer('k-obj') ? map.queryRenderedFeatures(e.point, { layers: ['k-obj', 'k-scan-f'] }) : []; map.getCanvas().style.cursor = f.length ? 'pointer' : '' })
   map.on('moveend', () => { writeHash(); if (rayOrigin || S.sel) renderSky(); if (!S.card && S.tab === 'sky') renderPanel() })
+  map.on('styleimagemissing', e => { try { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }) } catch {} })
+  addEventListener('unhandledrejection', e => { const m = String(e.reason && e.reason.message || e.reason || ''); if (m && !/abort/i.test(m)) toast('Сбой: ' + m.slice(0, 120)) })
   map.on('error', e => { const m = String(e && e.error && e.error.message || ''); if (/style/i.test(m)) toast('Подложка не загрузилась: ' + m) })
-  addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.tool) setTool(S.tool); else if (S.card) { S.card = null; renderPanel() } } })
+  addEventListener('keydown', e => { if ($('#coach') && e.key === 'Escape') { coach(99); return } if (S.pk && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { pkStep(e.key === 'ArrowRight' ? 1 : -1); return } if (e.key === 'Escape') { if (S.tool) setTool(S.tool); else if (S.pk) exitPkg(); else if (S.card) { S.card = null; renderPanel() } } })
 
   function refreshAll() { renderObjects(); renderIdsz(); renderPatLines(); renderSky(); renderScan(); if (S.streets && S.streets.list) setSrc('k-street', GJ['k-street'] || FC()) }
 
@@ -892,7 +1289,8 @@
     renderPanel()
     runPatterns()
     setTimeout(() => $('#boot').classList.add('off'), 600)
-    if (h && h.o) setTimeout(() => selectObj(h.o, false), 900)
+    if (h && h.pk) { const tryOpen = (n = 0) => { if (S.atlas.find(x => x.id === h.pk)) { S.tab = 'atlas'; openPkg(h.pk) } else if (n < 30) setTimeout(() => tryOpen(n + 1), 500) }; tryOpen() }
+    else if (h && h.o) setTimeout(() => selectObj(h.o, false), 900)
     else if (!h) setTimeout(() => {
       const now = new Date(), ws = G.solsticeOf(now.getFullYear(), 'w'), ss = G.solsticeOf(now.getFullYear(), 's'), near = d => Math.abs(d - now) < 2.5 * 864e5
       hint(near(ws) ? 'Сейчас зимнее солнцестояние. Открой подборку «Зимнее солнцестояние» — или любой объект на глобусе.' : near(ss) ? 'Сейчас летнее солнцестояние — включи лучи неба у любого объекта.' : 'Нажми на любой объект или открой подборку в «Находках».', 7000)
