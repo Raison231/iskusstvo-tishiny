@@ -222,7 +222,7 @@ ME.startCam = async (facing) => {
   ME.stop();
   try {
     let st;
-    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: X.FACING, width: { ideal: 960 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: false } }); }
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: X.FACING, width: { ideal: 960 }, height: { ideal: 720 } }, audio: X.NOAUDIO ? false : { echoCancellation: true, noiseSuppression: false } }); }
     catch (e) { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: X.FACING } }); }
     X.STREAM = st; X.SRC = 'cam'; X.MIRROR = X.FACING === 'user';
     vid.srcObject = st; vid.muted = true; await vid.play();

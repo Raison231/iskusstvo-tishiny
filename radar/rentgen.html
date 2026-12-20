@@ -163,6 +163,40 @@ a.ib{color:inherit;text-decoration:none}
 .mchk{display:flex;flex-direction:column;gap:8px;align-items:center;margin:0 auto 18px;max-width:460px}
 .lvl{display:flex;align-items:flex-end;gap:3px;height:36px}.lvl i{width:6px;height:4px;border-radius:3px;background:var(--ln);transition:height .06s}
 .mres{font-size:15px;min-height:1.4em}
+/* v3 */
+.indesc{max-width:520px;margin:0 auto 18px;color:var(--mu);font-size:15px}.indesc p{margin:6px 0}
+.vfeat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin-bottom:8px}.vfeat div{border:1px solid var(--ln);border-radius:14px;padding:10px 12px}.vfeat b{display:block;color:var(--fg);font-size:15px}.vfeat span{font-size:13px}
+.scr{position:relative;border-radius:28px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:46vh;width:100%;margin:0 0 12px;border:1px solid var(--ln);box-shadow:0 20px 60px -30px color-mix(in srgb,var(--ac) 60%,transparent)}
+@media(max-width:620px){.scr{aspect-ratio:3/4;max-height:44vh}}.scr.cal{max-height:56vh}
+.scrv,.scrv video,.scrv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scrv canvas{object-fit:cover}
+.scr .mir{transform:scaleX(-1)}
+.sc-tl{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center}.sc-tl .rec{position:static}.sc-tl .num{font:700 12px var(--num);color:#fff;background:rgba(7,8,10,.6);padding:4px 8px;border-radius:8px}
+.scr .rec{font:700 11px var(--num);background:rgba(7,8,10,.7);color:#fff;padding:4px 8px;border-radius:8px;display:flex;gap:5px;align-items:center}.scr .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF4B3E;animation:pul 1s infinite}
+.sc-emo{position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:8px;background:rgba(7,8,10,.72);backdrop-filter:blur(8px);color:#fff;padding:7px 12px;border-radius:999px;font-size:14px}.sc-emo i{width:10px;height:10px;border-radius:50%}.sc-emo .num{font-size:12px;opacity:.75}
+.sc-bars{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:rgba(7,8,10,.6);backdrop-filter:blur(8px);padding:7px 9px;border-radius:14px}
+.sc-bars div{display:grid;grid-template-columns:1fr;gap:2px}.sc-bars span{font-size:10px;color:rgba(255,255,255,.75);font-weight:700}.sc-bars em{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.sc-bars em i{display:block;height:100%;transform-origin:left;transform:scaleX(.02);transition:transform .15s}
+@media(max-width:420px){.sc-bars span{font-size:9px;letter-spacing:-.02em}}.sc-bars span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-feed{position:absolute;left:12px;right:12px;bottom:62px;display:flex;flex-direction:column-reverse;gap:6px;pointer-events:none}
+.sc-feed .ev,.logq .ev{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.sc-feed .ev{align-self:flex-start;background:rgba(7,8,10,.72);backdrop-filter:blur(8px);color:#fff;padding:6px 10px;border-radius:12px;animation:wd .4s}
+.ev i{width:8px;height:8px;border-radius:50%;flex:none}.ev .num{font-size:11px;opacity:.7}
+.sc-cnt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:radial-gradient(circle,rgba(7,8,10,.1),rgba(7,8,10,.55))}.sc-cnt b{font-size:84px;color:#FFB21A;line-height:1}.sc-cnt span{font-weight:700}
+button.vbox{width:100%;border:1px solid var(--ln);border-radius:20px;background:var(--cd);padding:10px;text-align:left;cursor:pointer}
+button.vbox.idle .micb{animation:pul 1.6s infinite}
+button.vbox .micb{width:60px;height:60px}button.vbox.on .micb{background:var(--bad);color:#fff}button.vbox.on .micb .rg{border-color:var(--bad);animation:rg 1.4s ease-out infinite}button.vbox.on{border-color:var(--bad)}
+.vtools{display:flex;gap:10px;align-items:flex-start;margin-top:8px;flex-wrap:wrap}.vtools details{flex:1;min-width:160px}.vtools summary{cursor:pointer;padding:10px 0}
+.qsum{display:flex;gap:10px;align-items:center;margin-bottom:14px;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--ac) 9%,transparent)}.qsum div{flex:1}.qsum b{display:block;font-size:22px}.qsum span{font-size:12px;color:var(--mu)}.qsum img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:700px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(44px,8vw,84px)}.big em{font-style:normal;color:var(--acT)}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.stats4 b{display:block;font-size:clamp(24px,4vw,36px);color:var(--acT)}.stats4 span{font-size:12px;color:var(--mu)}
+.archx{padding:16px;border-radius:20px;background:var(--ac);color:var(--on)}.archx .k{color:rgba(7,8,10,.65)}.archx b{display:block;font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;line-height:1.05;margin:2px 0}.archx em{font-style:normal;font-weight:600}
+.arg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.arg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.arg,.arg3{grid-template-columns:minmax(0,1fr)}}
+.trs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}@media(max-width:620px){.trs{grid-template-columns:minmax(0,1fr)}}
+.tr .trh{display:flex;justify-content:space-between;font-size:15px}.tr .t{height:10px;border-radius:5px;background:color-mix(in srgb,var(--fg) 9%,transparent);overflow:hidden;margin:6px 0 4px}.tr .t i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ac),#FF6A55);transform-origin:left;transform:scaleX(0);transition:transform 1.3s cubic-bezier(.2,.8,.2,1)}.rb.on .tr .t i{transform:scaleX(1)}.tr small{color:var(--mu);font-size:13px}
+.ins{display:grid;gap:10px}.ins div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:1px solid var(--ln)}.ins i{font-style:normal;font-size:22px;line-height:1.2}.ins p{margin:0;font-size:15px}
+.lgd{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mu);margin-top:6px}.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:10px;height:10px;border-radius:3px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:620px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}.shots figure{margin:0;border:1px solid var(--ln);border-radius:18px;overflow:hidden}.shots img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.shots figcaption{padding:8px 10px;font-size:13px}.shots b,.shots span,.shots em{display:block}.shots span{color:var(--mu)}.shots em{font-style:normal;margin-top:4px}
+.logq{display:grid;gap:12px}.lq{border:1px solid var(--ln);border-radius:16px;padding:10px 12px}.lqh{display:flex;gap:8px;font-weight:700;font-size:14px;margin-bottom:4px}.lqh b{color:var(--acT)}.logq .ev{padding:3px 0}
+.conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
 /* эфир */
 body.air{font-size:19px}body.air .nav .lnk{display:none}
 body.air .qt{font-size:clamp(34px,5.4vw,60px)}
@@ -188,7 +222,7 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
    <p class="l">Вопросы кажутся случайными. На деле каждый бьёт в несколько точек сразу: страхи, самосаботаж, где ты скинул ответственность, а где тащишь чужую, деньги, границы, прошлое. Отвечай вслух, на видео или текстом.</p>
    <div class="modes">
     <button class="mode pri" data-m="simple"><b>Пройти рентген →</b><span>Голос, видео или текст. 7–10 минут.</span></button>
-    <button class="mode" data-m="face"><b>Со считыванием лица</b><span>Камера видит напряжение и искренность на каждом вопросе.</span></button>
+    <button class="mode" data-m="face"><b>🎥 Видео + считывание лица</b><span>Видишь себя, камера ведёт журнал эмоций и добавляет их в отчёт.</span></button>
    </div>
    <div class="opts" role="group" aria-label="Кто отвечает">
     <button class="tg" id="rSelf" aria-pressed="true">Отвечаю сам</button>
@@ -346,12 +380,12 @@ const STT = { ok: !!SRC, on: false, committed: '', sess: '', interim: '', speaki
 STT.full = () => jn(STT.committed, STT.sess, STT.interim);
 STT.emit = () => STT.cb && STT.cb();
 STT.run = () => {
-  const r = new SRC(); r.lang = 'ru-RU'; r.continuous = !IOS ? true : true; r.interimResults = true; r.maxAlternatives = 1;
+  const r = new SRC(); r.lang = 'ru-RU'; r.continuous = !IOS; r.interimResults = true; r.maxAlternatives = 1;
   r.onstart = () => { STT.started = true; STT.emit(); };
   r.onresult = e => { if (r._dead) return; const arr = []; for (let i = 0; i < e.results.length; i++) { const t = (e.results[i][0].transcript || '').trim(); if (!t) continue; const L = arr[arr.length - 1]; if (L && t.toLowerCase().startsWith(L.t.toLowerCase())) arr[arr.length - 1] = { t, f: e.results[i].isFinal }; else if (L && L.t.toLowerCase().startsWith(t.toLowerCase())) continue; else arr.push({ t, f: e.results[i].isFinal }); }
     STT.sess = arr.filter(x => x.f).map(x => x.t).join(' '); STT.interim = arr.filter(x => !x.f).map(x => x.t).join(' '); STT.speaking = true; clearTimeout(STT.spT); STT.spT = setTimeout(() => { STT.speaking = false; STT.emit(); }, 1200); STT.emit(); };
   r.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) { STT.err = 'denied'; STT.on = false; } else if (e.error === 'audio-capture') { STT.err = 'nomic'; STT.on = false; } else if (e.error === 'network') { STT.err = 'network'; } STT.emit(); };
-  r.onend = () => { if (r._dead) return; STT.committed = STT.full(); STT.sess = ''; STT.interim = ''; STT.started = false; if (STT.on) setTimeout(() => { if (STT.on && STT.r === r) { try { STT.run(); } catch (e) {} } }, 250); STT.emit(); };
+  r.onend = () => { if (r._dead) return; STT.committed = STT.full(); STT.sess = ''; STT.interim = ''; STT.started = false; if (STT.on) setTimeout(() => { if (STT.on && STT.r === r) { try { STT.run(); } catch (e) {} } }, IOS ? 60 : 250); STT.emit(); };
   STT.r = r; try { r.start(); } catch (e) { STT.err = String(e.message || e); STT.on = false; STT.emit(); }
 };
 STT.start = cb => { if (cb) STT.cb = cb; if (!SRC) return false; if (STT.on) return true; STT.on = true; STT.err = ''; STT.run(); return true; };
@@ -419,104 +453,163 @@ $('#facetList').innerHTML = F.map((f, i) => `<div><i>${String(i + 1).padStart(2,
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => begin(b.dataset.m));
 
 /* ============ ДВИЖОК (лицо, речь) ============ */
-function loadEngine() { if (window.ME) return Promise.resolve(true); return new Promise(ok => { const s = document.createElement('script'); s.src = SB + 'core.js'; s.onload = () => { ME.hooks.toast = toast; ME.hooks.note = () => {}; ok(true); }; s.onerror = () => { toast('Не удалось загрузить движок считывания'); ok(false); }; document.head.appendChild(s); }); }
+function loadEngine() { if (window.ME) return Promise.resolve(true); return new Promise(ok => { const s = document.createElement('script'); s.src = SB + 'core.js'; s.onload = () => { ME.hooks.toast = toast; ME.hooks.note = () => {}; ME.hooks.frame = onFrame; ME.LON = Object.assign({}, ME.LON, { emo: 0, heat: 0, body: 0 }); ok(true); }; s.onerror = () => { toast('Не удалось загрузить движок считывания'); ok(false); }; document.head.appendChild(s); }); }
 const nowT = () => window.ME ? ME.now() : performance.now();
+const MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
+const INS = [['text', '⌨ Текст'], ['voice', '🎙 Голос'], ['video', '🎥 Видео · лицо']];
+const EM7 = [['joy', 'Радость', '#F5C451'], ['surprise', 'Удивление', '#5CC8FF'], ['fear', 'Страх', '#A98BFF'], ['anger', 'Гнев', '#FF5C5C'], ['sad', 'Грусть', '#5C7CFF'], ['disgust', 'Отвращение', '#7BD389'], ['contempt', 'Презрение', '#FF8AD8']];
+const EMD = { joy: 'улыбка', surprise: 'брови вверх, глаза шире', fear: 'брови сведены вверх, взгляд шире', anger: 'брови сведены, губы сжаты', sad: 'уголки губ вниз, брови «домиком»', disgust: 'морщит нос и верхнюю губу', contempt: 'асимметричная усмешка' };
 
 async function begin(mode) {
-  ST.mode = mode; ST.i = 0; ST.ans = []; ST.blob = null;
+  ST.i = 0; ST.ans = []; ST.blob = null; if (mode === 'face') ST.input = 'video';
   await loadEngine();
   $('#start').classList.add('hide'); $('#app').classList.remove('hide'); scrollTo(0, 0);
-  if (mode === 'face') return calib();
   intro();
 }
 function intro() {
-  $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${ST.role === 'host' ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${ST.role === 'host' ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
-   <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${ST.role === 'host' ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами — голосом, на видео или текстом. Потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
-   <div class="tabs" role="tablist" style="max-width:460px;margin:0 auto 18px">${[['voice', '🎙 Голос'], ['video', '🎥 Видео'], ['text', '⌨ Текст']].map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
-   <div id="introMic"></div>
+  const host = ST.role === 'host';
+  $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${host ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${host ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
+   <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${host ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами, потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
+   <div class="tabs" role="tablist" style="max-width:520px;margin:0 auto 12px">${INS.map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
+   <div id="inDesc" class="indesc"></div>
    <button class="btn pri" id="go" style="min-width:240px">Начать — вопрос 1 →</button></div>`;
-  const im = () => { const el = $('#introMic'); if (ST.input === 'voice') micCheck(el); else { micStop(); el.innerHTML = ''; } }; im();
-  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); im(); });
-  $('#go').onclick = async () => { micStop(); if (ST.input === 'video') { const ok = await camSimple(); if (!ok) { ST.input = 'voice'; toast('Камера недоступна — продолжаем голосом'); } } show(0); };
-}
-async function camSimple() {
-  try { ST.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: true }); startRec(ST.stream); return true; } catch (e) { return false; }
+  const desc = () => {
+    const el = $('#inDesc'); micStop();
+    if (ST.input === 'text') el.innerHTML = `<p>Пишешь ответ в поле. <b>Совет:</b> на iPhone нажми 🎙 на клавиатуре — диктовка Apple распознаёт речь точнее всего.</p>`;
+    else if (ST.input === 'voice') { el.innerHTML = `<p>Говоришь — слова сразу появляются на экране. В каждом вопросе есть кнопка «Очистить».</p><div id="introMic"></div>`; micCheck($('#introMic')); }
+    else el.innerHTML = `<div class="vfeat"><div><b>👁 Лицо</b><span>478 точек, глаза, брови, губы</span></div><div><b>😮 Эмоции</b><span>радость, удивление, страх, напряжение</span></div><div><b>📝 Журнал</b><span>каждая реакция с секундой и кадром</span></div><div><b>🎙 Голос</b><span>твои слова в текст</span></div></div><p>Сначала 6 секунд калибровки: камера запоминает твоё спокойное лицо. Всё считается на телефоне, видео никуда не уходит.</p>`;
+  };
+  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); desc(); });
+  desc();
+  $('#go').onclick = () => { micStop(); ST.mode = ST.input === 'video' ? 'face' : 'simple'; if (ST.mode === 'face') calib(); else show(0); };
 }
 function startRec(stream) {
   try { const mt = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; ST.rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}); ST.chunks = []; ST.rec.ondataavailable = e => e.data.size && ST.chunks.push(e.data); ST.rec.onstop = () => { ST.blob = new Blob(ST.chunks, { type: ST.rec.mimeType || 'video/webm' }); }; ST.rec.start(1000); ST.recT0 = nowT(); } catch (e) { ST.rec = null; }
 }
-async function stopAll() { if (ST.rec && ST.rec.state !== 'inactive') { await new Promise(r => { const old = ST.rec.onstop; ST.rec.onstop = e => { old && old(e); r(); }; try { ST.rec.stop(); } catch (e) { r(); } setTimeout(r, 2500); }); } if (ST.stream) ST.stream.getTracks().forEach(t => t.stop()); ST.stream = null; STT.cb = null; STT.stop(); if (window.ME) { if (ST.mode === 'face') try { ME.stop(); } catch (e) {} } }
+async function stopAll() { ST.live = false; if (ST.rec && ST.rec.state !== 'inactive') { await new Promise(r => { const old = ST.rec.onstop; ST.rec.onstop = e => { old && old(e); r(); }; try { ST.rec.stop(); } catch (e) { r(); } setTimeout(r, 2500); }); } STT.cb = null; STT.stop(); if (window.ME && ST.mode === 'face') try { ME.stop(); } catch (e) {} }
 
-/* калибровка в режиме лица */
+/* ---- экран с лицом ---- */
+function screenHTML(cal) {
+  return `<div class="scr${cal ? ' cal' : ''}" id="scr"><div class="scrv" id="scrv"></div>
+   <div class="sc-tl"><span class="rec">REC</span><span class="num" id="lvT">0:00</span></div>
+   <div class="sc-emo" id="emoC"><i style="background:#9A9A92"></i><b>Спокойствие</b><span class="num">—</span></div>
+   <div class="sc-bars" id="eBars">${[...EM7.slice(0, 5), ['st', 'Напряжение', BAD]].map(([k, n, c]) => `<div><span>${n}</span><em><i data-b="${k}" style="background:${c}"></i></em></div>`).join('')}</div>
+   <div class="sc-feed" id="feed"></div>${cal ? '<div class="sc-cnt"><b class="num" id="cnt">6</b><span>смотри в камеру спокойно</span></div>' : ''}</div>`;
+}
+function mountCam() { const v = $('#scrv'); if (!v) return; v.append(ME.vid, ME.ov); ME.vid.play().catch(() => {}); }
 async function calib() {
-  $('#app').innerHTML = `<div class="qcard cal"><div class="k">Шаг 1 из 2 · калибровка</div><h2 style="margin-top:10px">${ST.role === 'host' ? 'Наведи камеру на гостя' : 'Посмотри в камеру спокойно'}</h2><p style="color:var(--mu)">8 секунд система запоминает норму лица: как ${ST.role === 'host' ? 'он моргает, смотрит и держит' : 'ты моргаешь, смотришь и держишь'} лицо. С ней будем сравнивать каждый ответ.</p><div class="cam" id="calCam"></div><div class="cnt num" id="cnt">—</div><div class="tabs" style="max-width:380px;margin:10px auto"><button data-f="user" aria-selected="${ST.role !== 'host'}">Фронтальная</button><button data-f="environment" aria-selected="${ST.role === 'host'}">Основная</button></div><button class="btn pri" id="calGo">Включить камеру</button></div>`;
-  const hold = $('#stageHold'); $('#calCam').append(ME.vid, ME.ov); ME.vid.play().catch(() => {});
-  let facing = ST.role === 'host' ? 'environment' : 'user';
+  const host = ST.role === 'host';
+  $('#app').innerHTML = `${screenHTML(true)}<div class="qcard cal"><div class="k">Калибровка</div><h2 style="margin-top:8px">${host ? 'Наведи камеру на гостя' : 'Посмотри в камеру спокойно'}</h2><p style="color:var(--mu)">6 секунд камера запоминает норму лица: как ${host ? 'он моргает, смотрит и держит' : 'ты моргаешь, смотришь и держишь'} лицо. Каждый ответ потом сравнивается с ней.</p>
+   <div class="tabs" style="max-width:380px;margin:10px auto"><button data-f="user" aria-selected="${!host}">Фронтальная</button><button data-f="environment" aria-selected="${host}">Основная</button></div><button class="btn pri" id="calGo">Включить камеру</button></div>`;
+  mountCam();
+  let facing = host ? 'environment' : 'user';
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { facing = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); });
   $('#calGo').onclick = async () => {
-    $('#calGo').disabled = true;
-    const ok = await ME.startCam(facing); if (!ok) { $('#calGo').disabled = false; return; }
-    ST.engine = true;
-    startRec(ME.X.STREAM);
-    say('Замри и смотри в камеру восемь секунд.');
-    const t0 = ME.now(); let k = 8; $('#cnt').textContent = k;
-    const iv = setInterval(() => { k--; $('#cnt').textContent = Math.max(0, k); if (k <= 0) { clearInterval(iv); const S = ME.X.S; S.cal = { t0, t1: ME.now(), done: true }; const okF = S.frames.filter(f => f.ok).length / Math.max(1, S.frames.length); if (okF < .4) toast('Лицо видно плохо — добавь света'); ST.input = 'voice'; show(0); } }, 1000);
+    $('#calGo').disabled = true; $('#calGo').textContent = 'Включаю…';
+    ME.X.NOAUDIO = IOS; // на iPhone микрофон оставляем распознаванию речи
+    const ok = await ME.startCam(facing); if (!ok) { $('#calGo').disabled = false; $('#calGo').textContent = 'Включить камеру'; return; }
+    mountCam(); startRec(ME.X.STREAM); ST.live = true; ST.liveA = null; ST.T0 = nowT();
+    say('Замри и спокойно смотри в камеру.');
+    const t0 = ME.now(); let k = 6; $('#cnt').textContent = k; $('#calGo').textContent = 'Калибрую…';
+    const iv = setInterval(() => {
+      k--; const c = $('#cnt'); if (c) c.textContent = Math.max(0, k);
+      if (k <= 0) { clearInterval(iv); const S = ME.X.S; S.cal = { t0, t1: ME.now(), done: true }; const fr = ME.inWin(t0, S.cal.t1).filter(f => f.ok);
+        ST.base = { st: mean(fr.map(f => f.st || 0)), em: EM7.map((_, j) => mean(fr.map(f => f.e ? f.e[j] : 0))), blink: S.blinks.filter(b => b.t >= t0).length / ((S.cal.t1 - t0) / 60000) || 17, okF: fr.length / Math.max(1, ME.inWin(t0, S.cal.t1).length) };
+        if (ST.base.okF < .4) toast('Лицо видно плохо — добавь света и держи телефон ближе'); show(0); }
+    }, 1000);
   };
+}
+
+/* ---- журнал реакций в реальном времени ---- */
+const fmtS = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function snap() { try { const v = ME.vid, w = 220, h = Math.round(w * (v.videoHeight || 3) / (v.videoWidth || 4)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); if (ME.X.MIRROR) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, w, h); return c.toDataURL('image/jpeg', .72); } catch (e) { return null; } }
+function logEv(A, t, k, txt, col) {
+  A.log.push({ t: t - A.t0, k, txt, col, q: ST.i });
+  const f = $('#feed'); if (!f) return; const d = document.createElement('div'); d.className = 'ev'; d.innerHTML = `<i style="background:${col || AC}"></i><span class="num">${fmtS(t - A.t0)}</span>${esc(txt)}`; f.prepend(d); while (f.children.length > 3) f.lastChild.remove();
+}
+function onFrame(t, rec) {
+  if (!ST.live || ST.mode !== 'face') return;
+  const S = ME.X.S, now = performance.now();
+  if (now - (ST.uiT || 0) > 140) { ST.uiT = now; liveUI(t, rec); }
+  const A = ST.ans[ST.i]; if (!A || A.t1 || !A.log || !rec.ok || !rec.e) return;
+  if (!A.ser.length || t - A.ser[A.ser.length - 1][0] > 180) A.ser.push([t, ...EM7.map((_, j) => +(rec.e[j] || 0).toFixed(3)), +(rec.st || 0).toFixed(3), rec.av ? 1 : 0]);
+  const E = ST.es || (ST.es = {});
+  EM7.forEach(([k, n, c], j) => { const v = rec.e[j] || 0, s = E[k] || (E[k] = { on: false, at: 0, last: 0 });
+    if (!s.on && v > .5) { s.on = true; s.at = t; } else if (s.on && v < .3) s.on = false;
+    if (s.on && !s.done && t - s.at > 250 && t - s.last > 1800) { s.last = t; let txt = n + ' — ' + EMD[k]; if (k === 'joy') txt = rec.du ? 'Настоящая улыбка — глаза и губы' : rec.fs ? 'Вежливая улыбка — только губы' : 'Улыбка'; logEv(A, t, k, txt, c); if (k === 'joy') rec.du ? A.du++ : rec.fs ? A.fs++ : 0; }
+  });
+  const pk = Math.max(...rec.e.slice(0, 7)); if (pk > .45 && pk > (A.peak || 0) + .04 && t - (A.peakT || 0) > 350) { A.peak = pk; A.peakT = t; A.shot = { img: snap(), k: EM7[rec.e.slice(0, 7).indexOf(pk)][0], v: pk, t: t - A.t0 }; }
+  if (S.micro.length > (ST.nMicro || 0)) { for (const m of S.micro.slice(ST.nMicro || 0)) { const e = EM7.find(x => x[0] === m.k); if (e && m.t >= A.t0) { A.micro++; logEv(A, m.t, 'micro', `Микровыражение: ${e[1].toLowerCase()} · ${m.d} мс`, e[2]); } } ST.nMicro = S.micro.length; }
+  if (S.heads.length > (ST.nHead || 0)) { for (const h of S.heads.slice(ST.nHead || 0)) if (h.t >= A.t0) { logEv(A, h.t, h.k, h.k === 'nod' ? 'Кивок головой' : 'Покачивание головой — «нет»', '#9A9A92'); A[h.k === 'nod' ? 'nods' : 'shakes']++; } ST.nHead = S.heads.length; }
+  if (rec.av) { if (!ST.avAt) ST.avAt = t; else if (t - ST.avAt > 1300 && !ST.avLogged) { ST.avLogged = true; A.aver++; const d = Math.abs(rec.gx) > Math.abs(rec.gy) ? (rec.gx > 0 ? 'влево' : 'вправо') : rec.gy < 0 ? 'вверх' : 'вниз'; logEv(A, t, 'gaze', `Взгляд ушёл ${d}`, '#5CC8FF'); } } else { ST.avAt = 0; ST.avLogged = false; }
+  const bl = S.blinks.filter(b => b.t > t - 10000 && b.t >= A.t0).length * 6; if (t - A.t0 > 8000 && bl > Math.max(26, (ST.base ? ST.base.blink : 17) * 1.6) && t - (A.blT || 0) > 8000) { A.blT = t; logEv(A, t, 'blink', `Моргание участилось — ${bl} в минуту`, '#F5C451'); }
+  if (ST.base && rec.st > ST.base.st + .18) { if (!ST.stAt) ST.stAt = t; else if (t - ST.stAt > 900 && t - (A.stT || 0) > 6000) { A.stT = t; logEv(A, t, 'st', 'Напряжение лица выросло', BAD); } } else ST.stAt = 0;
+}
+function liveUI(t, rec) {
+  const T = $('#lvT'); if (T) T.textContent = fmtS(t - (ST.T0 || 0));
+  const C = $('#emoC'); if (!C || !rec.ok || !rec.e) { if (C) C.querySelector('b').textContent = rec.ok ? '…' : 'Лицо не видно'; return; }
+  let bi = 7, bv = rec.e[7] || 0; for (let j = 0; j < 7; j++) if ((rec.e[j] || 0) > .3 && rec.e[j] > bv * .7 && rec.e[j] > (bi < 7 ? rec.e[bi] : 0)) { bi = j; bv = rec.e[j]; }
+  const nm = bi === 7 ? ['neutral', 'Спокойствие', '#9A9A92'] : EM7[bi]; C.innerHTML = `<i style="background:${nm[2]}"></i><b>${nm[1]}</b><span class="num">${pct(bi === 7 ? rec.e[7] : rec.e[bi])}%</span>`;
+  document.querySelectorAll('#eBars [data-b]').forEach(i => { const k = i.dataset.b, v = k === 'st' ? clamp(((rec.st || 0) - (ST.base ? ST.base.st : 0)) * 3 + .2, 0, 1) : rec.e[EM7.findIndex(x => x[0] === k)] || 0; i.style.transform = `scaleX(${clamp(v, .02, 1)})`; });
 }
 
 /* ============ ЭКРАН ВОПРОСА ============ */
 function show(i) {
-  ST.i = i; const q = Q[i], A = ST.ans[i] = ST.ans[i] || { pick: null, hon: null, text: '', words: [] }; A.t1 = null;
+  ST.i = i; const q = Q[i], A = ST.ans[i] = ST.ans[i] || { pick: null, hon: null, text: '', voice: '' };
+  Object.assign(A, { t1: null, log: [], ser: [], du: 0, fs: 0, micro: 0, nods: 0, shakes: 0, aver: 0, peak: 0, shot: A.shot || null }); ST.es = {};
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  const face = ST.mode === 'face', vid = face || (ST.input === 'video' && ST.stream);
+  const face = ST.mode === 'face';
   const tags = [...new Set(q.o.flatMap(o => Object.entries(o[1]).filter(([, w]) => w > 0).map(([k]) => k)))].slice(0, 4);
   $('#app').innerHTML = `<div class="prog">${Q.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>
+  ${face ? screenHTML(false) : ''}
   <div class="qcard"><div class="qtop"><div class="qn">${String(i + 1).padStart(2, '0')}<small>/10</small></div><div class="glyph">${glyph(q.g)}</div></div>
    <div class="qtag">${tags.map(k => `<span>${F[FI[k]].n}</span>`).join('')}</div>
    <div class="qt" id="qt">${q.t.split(' ').map((w, j) => `<span class="wd" style="animation-delay:${.25 + j * .07}s">${esc(w)}</span> `).join('')}</div>
    ${ST.role === 'host' || document.body.classList.contains('air') ? `<div class="host"><b>Ведущему:</b> ${esc(q.host)}<br><b>Уточни:</b> «${esc(q.fu)}»</div>` : ''}
    <div class="ans"><div>
-     ${ST.mode === 'face' ? '' : `<div class="tabs" role="tablist">${[['voice', '🎙 Голос'], ['video', '🎥 Видео'], ['text', '⌨ Текст']].map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>`}
+     ${face ? '' : `<div class="tabs" role="tablist">${INS.slice(0, 2).map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>`}
      <div id="ansBox"></div></div>
-    <div class="side">${ST.timer ? `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="8"/><circle id="tmr" cx="50" cy="50" r="44" fill="none" stroke="${AC}" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/><text x="50" y="50" transform="rotate(90 50 50)" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="800" font-family="JetBrains Mono" fill="currentColor" id="tmrT">60</text></svg></div>` : ''}
-     ${vid ? `<div class="cam" id="qCam"><span class="rec">REC</span>${face ? '<div class="chip" id="faceChip">считываю…</div>' : ''}</div>` : ''}</div></div>
+    ${ST.timer ? `<div class="side"><div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="8"/><circle id="tmr" cx="50" cy="50" r="44" fill="none" stroke="${AC}" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/><text x="50" y="50" transform="rotate(90 50 50)" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="800" font-family="JetBrains Mono" fill="currentColor" id="tmrT">60</text></svg></div></div>` : ''}</div>
    <div class="picks" id="picks"></div>
    <div class="nextrow"><button class="btn sm" id="back" ${i === 0 ? 'disabled' : ''}>← Назад</button><button class="btn pri" id="done">Ответил →</button></div>
   </div>`;
-  if (vid) { const cam = $('#qCam'); if (face) { cam.prepend(ME.vid, ME.ov); ME.vid.play().catch(() => {}); } else { const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.autoplay = true; v.className = 'mir'; v.srcObject = ST.stream; cam.prepend(v); } }
-  document.querySelectorAll('#app [data-in]').forEach(b => b.onclick = async () => { const k = b.dataset.in; STT.stop(); ST.ans[ST.i].voice = STT.full(); STT.cb = null; if (k === 'video' && !ST.stream) { if (!await camSimple()) { toast('Камера недоступна'); return; } } ST.input = k; saveText(); show(i); });
-  $('#back').onclick = () => { STT.stop(); ST.ans[ST.i].voice = STT.full(); STT.cb = null; saveText(); finishSeg(); show(i - 1); };
+  if (face) { mountCam(); }
+  document.querySelectorAll('#app [data-in]').forEach(b => b.onclick = () => { STT.stop(); A.voice = STT.full(); STT.cb = null; saveText(); ST.input = b.dataset.in; document.querySelectorAll('#app [data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); renderAnsBox(); });
+  $('#back').onclick = () => { STT.stop(); A.voice = STT.full(); STT.cb = null; saveText(); finishSeg(); show(i - 1); };
   $('#done').onclick = () => toPicks();
   renderAnsBox();
   A.t0 = nowT(); A.seg = face ? { kind: 'q', t0: A.t0, text: q.t } : null;
-  if (face && ME.X.S) ME.X.S.segs.push(A.seg);
-  say(q.t, () => { A.tq = nowT(); if (ST.i === i && !A.t1 && ST.listen) ST.listen(); });
+  if (face && ME.X.S) { ME.X.S.segs.push(A.seg); ST.nMicro = ME.X.S.micro.length; ST.nHead = ME.X.S.heads.length; }
+  if (!face) scrollTo({ top: 0, behavior: 'smooth' }); else $('#scr').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  say(q.t, () => { A.tq = nowT(); if (ST.i === i && !A.t1 && ST.listen) setTimeout(() => ST.i === i && !A.t1 && ST.listen && ST.listen(), 450); });
   startTimer();
 }
 function renderAnsBox() {
   const A = ST.ans[ST.i], box = $('#ansBox');
-  if (ST.input === 'text' && ST.mode !== 'face') { box.innerHTML = `<textarea id="ta" placeholder="Напиши первое, что пришло в голову…">${esc(A.text)}</textarea>`; setTimeout(() => $('#ta') && $('#ta').focus(), 400); STT.cb = null; STT.stop(); return; }
-  const MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
-  box.innerHTML = `<div class="vbox"><button class="micb" id="micb" aria-label="Микрофон"><span class="rg"></span>${MICI}</button><div class="vst" id="vst"></div><div class="wave" id="wave">${'<i></i>'.repeat(9)}</div></div>
+  if (ST.input === 'text' && ST.mode !== 'face') { box.innerHTML = `<textarea id="ta" placeholder="Напиши первое, что пришло в голову…  На iPhone можно нажать 🎙 на клавиатуре и надиктовать.">${esc(A.text)}</textarea><div class="vtools"><button class="btn sm" id="clr">✕ Очистить</button></div>`; $('#clr').onclick = () => { A.text = ''; $('#ta').value = ''; $('#ta').focus(); }; setTimeout(() => $('#ta') && $('#ta').focus({ preventScroll: true }), 400); STT.cb = null; STT.stop(); ST.listen = null; return; }
+  box.innerHTML = `<button class="vbox" id="micb" aria-label="Микрофон"><span class="micb"><span class="rg"></span>${MICI}</span><span class="vst" id="vst"></span><span class="wave" id="wave">${'<i></i>'.repeat(9)}</span></button>
    <div class="live" id="live" aria-live="polite"></div>
-   <details style="margin-top:8px"><summary class="k" style="cursor:pointer">или допиши текстом</summary><textarea id="ta" style="margin-top:8px;min-height:70px" placeholder="Дополнение к ответу">${esc(A.extra || '')}</textarea></details>`;
+   <div class="vtools"><button class="btn sm" id="clr">✕ Очистить</button><details><summary class="k">дописать текстом</summary><textarea id="ta" style="margin-top:8px;min-height:70px" placeholder="Дополнение к ответу">${esc(A.extra || '')}</textarea></details></div>`;
   STT.cb = null; STT.stop(); STT.reset(A.voice || '');
+  let tries = 0;
   const upd = () => {
     const L = $('#live'), V = $('#vst'), M = $('#micb'), W = $('#wave'); if (!L) return;
-    const fin = jn(STT.committed, STT.sess), im = STT.interim; A.voice = STT.full();
+    const fin = jn(STT.committed, STT.sess), im = STT.interim; A.voice = STT.full(); if (fin && !A.firstWord) A.firstWord = nowT();
     L.innerHTML = (fin ? markAns(fin) : '') + (im ? ` <span class="im">${esc(im)}</span>` : '') || `<span class="im">${STT.on ? 'Говори — слова появляются здесь…' : 'Здесь появится твой ответ'}</span>`;
-    M.classList.toggle('on', STT.on); W.classList.toggle('sp', STT.on && STT.speaking);
+    M.classList.toggle('on', STT.on); M.classList.toggle('idle', !STT.on && STT.ok && !STT.err); W.classList.toggle('sp', STT.on && STT.speaking);
     V.innerHTML = !STT.ok ? '<b>Голосовой ввод недоступен</b><small>В этом браузере нет распознавания речи. Отвечай вслух и выбери вариант, или допиши текстом.</small>'
-      : STT.err === 'denied' ? '<b>Нет доступа к микрофону</b><small>На iPhone: «аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить. Потом нажми на микрофон.</small>'
-      : STT.err === 'nomic' ? '<b>Микрофон не найден</b><small>Проверь, что он не занят другим приложением.</small>'
-      : STT.on ? (STT.started ? '<b>Слушаю</b><small>Говори свободно. Нажми ещё раз, чтобы остановить.</small>' : '<b>Включаю микрофон…</b><small>Секунду</small>')
-      : '<b>Нажми на микрофон и говори</b><small>Слова сразу появятся ниже.</small>';
+      : STT.err === 'denied' ? '<b>Нет доступа к микрофону</b><small>«аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить. Потом нажми сюда.</small>'
+      : STT.err === 'nomic' ? '<b>Микрофон занят</b><small>Закрой другие приложения с микрофоном и нажми сюда.</small>'
+      : STT.on ? (STT.started ? '<b>Слушаю</b><small>Говори свободно. Нажми, чтобы остановить.</small>' : '<b>Включаю микрофон…</b><small>Секунду</small>')
+      : '<b>Нажми и говори</b><small>Слова сразу появятся ниже.</small>';
     L.scrollTop = L.scrollHeight;
   };
   STT.cb = upd; upd();
-  $('#micb').onclick = () => { if (!STT.ok) { const d = box.querySelector('details'); if (d) d.open = true; return; } if (STT.on) STT.stop(); else { try { speechSynthesis.cancel(); } catch (e) {} STT.err = ''; STT.start(upd); } upd(); };
+  const go = () => { try { speechSynthesis.cancel(); } catch (e) {} STT.err = ''; STT.start(upd); upd(); clearTimeout(ST.wd); ST.wd = setTimeout(() => { if (STT.on && !STT.started && !STT.full()) { STT.stop(); if (++tries < 3) go(); else upd(); } }, 1700); };
+  $('#micb').onclick = () => { if (!STT.ok) { const d = box.querySelector('details'); if (d) d.open = true; return; } tries = 0; if (STT.on) STT.stop(); else go(); upd(); };
+  $('#clr').onclick = () => { const was = STT.on; STT.stop(); STT.reset(''); A.voice = ''; A.extra = ''; const ta = $('#ta'); if (ta) ta.value = ''; upd(); if (was) { tries = 0; go(); } };
   if (!STT.ok) { const d = box.querySelector('details'); if (d) d.open = true; }
-  ST.listen = () => { if (STT.ok && ST.input !== 'text' && $('#micb') && !STT.on) { STT.start(upd); upd(); setTimeout(() => { if (STT.on && !STT.started && !STT.full()) { STT.stop(); upd(); } }, 2500); } };
+  ST.listen = () => { if (STT.ok && $('#micb') && !STT.on && !STT.err) { tries = 0; go(); } };
 }
 const markAns = txt => { let h = esc(txt); for (const k in MK) h = h.replace(new RegExp('(' + MK[k].source + ')', 'gi'), '<mark>$1</mark>'); return h; };
 function saveText() { const A = ST.ans[ST.i]; if (!A) return; const ta = $('#ta'); if (ta) { if (ST.input === 'text' && ST.mode !== 'face') A.text = ta.value; else A.extra = ta.value; } }
@@ -525,28 +618,137 @@ function startTimer() {
   ST.tmr = setInterval(() => { const left = Math.max(0, T - (Date.now() - t0) / 1000), c = $('#tmr'), tt = $('#tmrT'); if (!c) { clearInterval(ST.tmr); return; } c.style.strokeDashoffset = 276.5 * (1 - left / T); c.style.stroke = left < 10 ? BAD : AC; tt.textContent = Math.ceil(left); if (left <= 0) { clearInterval(ST.tmr); if (!$('#picks').innerHTML) toPicks(); } }, 250);
 }
 function finishSeg() {
-  const A = ST.ans[ST.i]; if (!A || A.t1) return; A.t1 = nowT();
-  if (ST.mode === 'face' && A.seg) { A.seg.ta = A.t1; try { ME.scoreSeg(A.seg); } catch (e) {} const fr = ME.inWin(A.t0, A.t1).filter(f => f.ok), cal = ME.X.S.cal, base = cal ? ME.inWin(cal.t0, cal.t1).filter(f => f.ok) : [];
-    A.tension = clamp((mean(fr.map(f => f.st || 0)) - mean(base.map(f => f.st || 0))) * 4 + .3, 0, 1); A.sinc = A.seg.p != null ? 1 - A.seg.p : null; A.avert = mean(fr.map(f => f.av || 0)); A.lat = A.seg.lat; A.joy = mean(fr.map(f => f.e ? f.e[0] : 0)); }
+  const A = ST.ans[ST.i]; if (!A || A.t1) return; A.t1 = nowT(); A.dur = A.t1 - A.t0;
+  if (ST.mode === 'face' && A.seg) {
+    A.seg.ta = A.t1; try { ME.scoreSeg(A.seg); } catch (e) {}
+    const fr = ME.inWin(A.t0, A.t1).filter(f => f.ok && f.e), b = ST.base || { st: 0, em: EM7.map(() => 0), blink: 17 };
+    A.em = EM7.map((_, j) => mean(fr.map(f => f.e[j] || 0)));
+    A.emPk = EM7.map((_, j) => fr.length ? Math.max(...fr.map(f => f.e[j] || 0)) : 0);
+    A.tension = clamp((mean(fr.map(f => f.st || 0)) - b.st) * 4 + .3, 0, 1);
+    A.sinc = A.seg.p != null ? 1 - A.seg.p : null; A.avert = mean(fr.map(f => f.av ? 1 : 0)); A.joy = A.em[0];
+    A.blink = ME.X.S.blinks.filter(x => x.t >= A.t0 && x.t <= A.t1).length / Math.max(.1, A.dur / 60000);
+    A.lat = A.firstWord ? A.firstWord - (A.tq || A.t0) : A.seg.lat; A.okF = fr.length / Math.max(1, ME.inWin(A.t0, A.t1).length);
+  }
 }
 function toPicks() {
-  if (STT.on || STT.full()) { STT.stop(); ST.ans[ST.i].voice = STT.full(); } STT.cb = null; saveText(); finishSeg(); clearInterval(ST.tmr);
+  if (STT.on || STT.full()) { STT.stop(); ST.ans[ST.i].voice = STT.full(); } STT.cb = null; ST.listen = null; clearTimeout(ST.wd); saveText(); finishSeg(); clearInterval(ST.tmr);
   const q = Q[ST.i], A = ST.ans[ST.i], P = $('#picks');
-  P.innerHTML = `<h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3><div class="pk">${q.o.map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
+  P.innerHTML = `${ST.mode === 'face' && A.log ? `<div class="qsum"><div><b class="num">${pct(A.tension)}%</b><span>напряжение</span></div><div><b class="num">${A.sinc != null ? pct(A.sinc) + '%' : '—'}</b><span>искренность</span></div><div><b class="num">${A.log.length}</b><span>реакций</span></div>${A.shot && A.shot.img ? `<img src="${A.shot.img}" alt="Самый яркий кадр">` : ''}</div>` : ''}
+   <h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3><div class="pk">${q.o.map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
    ${ST.mode !== 'face' ? `<div class="hon"><span>${ST.role === 'host' ? 'Насколько вопрос задел гостя?' : 'Насколько трудно было ответить честно?'}</span>${[1, 2, 3, 4, 5].map(v => `<button data-h="${v}" aria-pressed="${A.hon === v}">${v}</button>`).join('')}</div>` : ''}`;
-  P.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  P.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const nb = $('#done'); nb.textContent = ST.i === 9 ? 'Получить рентген →' : 'Следующий вопрос →'; nb.disabled = A.pick == null; nb.onclick = next;
   const tryAuto = () => { nb.disabled = A.pick == null; if (A.pick != null && (ST.mode === 'face' || A.hon != null)) { clearTimeout(ST.auto); ST.auto = setTimeout(next, 900); } };
   P.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { A.pick = +b.dataset.p; P.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
   P.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { A.hon = +b.dataset.h; P.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
-  if (ST.mode === 'face') { const ch = $('#faceChip'); if (ch && A.sinc != null) ch.textContent = `напряжение ${pct(A.tension)}% · искренность ${pct(A.sinc)}%`; }
 }
 function next() { clearTimeout(ST.auto); const A = ST.ans[ST.i]; if (A.pick == null) return; if (ST.i < 9) show(ST.i + 1); else result(); }
 document.addEventListener('keydown', e => {
-  if ($('#app').classList.contains('hide') || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+  if ($('#app').classList.contains('hide') || /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
   if (/^[1-5]$/.test(e.key)) { const b = $(`#picks [data-p="${+e.key - 1}"]`); if (b) b.click(); }
   if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); const d = $('#done'); if (d && !d.disabled) d.click(); }
 });
+
+/* ============ АРХЕТИПЫ, ЧЕРТЫ, ИНСАЙТЫ ============ */
+const ARCH = [
+ { k: 'atlas', n: 'Атлант', tag: 'держит небо на своих плечах', w: { over: 1, ctrl: .7, bound: .5 }, d: 'Ты тот, на ком всё держится. Надёжный, собранный, решаешь за всех. Но ты так привык нести, что забыл, каково это — когда несут тебя.', s: ['надёжность — на тебя можно опереться', 'умеешь доводить до конца', 'видишь, что нужно сделать, раньше других'], sh: ['выгорание и скрытая усталость', 'окружение перестаёт расти рядом с тобой', 'злость на тех, кто «не помогает»'], love: 'Заботишься делами, а не словами. Партнёру сложно до тебя дотянуться: ты всё решил сам ещё до разговора.', money: 'Зарабатываешь много труда — и мало делегируешь. Потолок дохода — твоё личное время.', key: 'Отдать часть ноши и позволить другим ошибаться.' },
+ { k: 'perfect', n: 'Перфекционист', tag: 'сделает идеально — или не сделает вовсе', w: { fail: 1, ctrl: .8, judge: .4 }, d: 'У тебя высокая планка, и ты меряешь ею себя строже всех. Ошибка ощущается как приговор, поэтому многое так и остаётся в черновиках.', s: ['качество и внимание к деталям', 'глубокая проработка', 'тебе доверяют сложное'], sh: ['паралич перед стартом', 'вечная доработка', 'внутренний критик без выходных'], love: 'Ждёшь идеального момента и идеальных слов. Близким не хватает твоей спонтанности.', money: 'Недооцениваешь готовое и переоцениваешь недоделки. Продаёшь позже, чем мог бы.', key: '«Сделано» лучше, чем «идеально». Выпускай версию 0.7.' },
+ { k: 'start', n: 'Вечный старт', tag: 'всегда на низком старте', w: { delay: 1, fail: .6, aim: .4 }, d: 'В голове десятки идей и планов, и ты точно знаешь, что можешь. Но между «знаю» и «делаю» стоит невидимая стена, и каждый понедельник начинается заново.', s: ['идеи и видение', 'умеешь вдохновлять', 'быстро схватываешь новое'], sh: ['откладывание как защита от провала', 'вина и самокритика по вечерам', 'много начатого, мало законченного'], love: 'Обещаешь красиво, а выполнять тяжело. Важно, чтобы слова совпадали с делом.', money: 'Деньги в будущем — «когда запущу». Нужен один проект, доведённый до первой оплаты.', key: 'Маленький шаг каждый день важнее большого плана.' },
+ { k: 'king', n: 'Скрытый король', tag: 'больше, чем позволяет себе показать', w: { worth: 1, shine: .9, money: .6 }, d: 'Внутри у тебя масштаб, который снаружи почти не видно. Ты прячешь силу, принижаешь результаты и просишь меньше, чем стоишь, будто кто-то должен разрешить тебе быть большим.', s: ['настоящая глубина и потенциал', 'скромность, к которой тянутся люди', 'умеешь видеть ценность в других'], sh: ['чужие получают признание за твою работу', 'обесценивание своих побед', 'потолок дохода из-за «я столько не стою»'], love: 'Отдаёшь больше, чем просишь. Рискуешь быть «удобным», а не любимым.', money: 'Главный денежный рычаг — поднять цену. Ты уже стоишь больше.', key: 'Разрешить себе быть видимым и называть свою цену вслух.' },
+ { k: 'mirror', n: 'Зеркало', tag: 'видит себя глазами других', w: { judge: 1, bound: .8, shine: .4 }, d: 'Ты тонко чувствуешь людей и подстраиваешься под их ожидания. Это делает тебя приятным и гибким, но твой собственный голос часто тише чужих.', s: ['эмпатия и чуткость', 'умение договариваться', 'тебя легко любить'], sh: ['«да», когда хочется сказать «нет»', 'страх разочаровать', 'чужая жизнь вместо своей'], love: 'Растворяешься в партнёре. Хорошие отношения начнутся, когда ты начнёшь говорить о своих желаниях.', money: 'Стесняешься просить и обсуждать цену. Деньги любят твёрдое «вот моя цена».', key: 'Одно честное «нет» в день.' },
+ { k: 'wander', n: 'Странник', tag: 'идёт, но ищет — куда', w: { aim: 1, past: .5, delay: .3 }, d: 'Ты много пробуешь, видишь разные пути и легко меняешь направление. Но без ясной точки на карте энергия распыляется, и появляется вопрос «а зачем всё это».', s: ['широта взгляда', 'адаптивность', 'смелость пробовать новое'], sh: ['распыление сил', 'чувство бега по кругу', 'чужие цели вместо своих'], love: 'Ищешь человека, который поможет понять себя. Сначала стоит найти это в себе.', money: 'Доход скачет вместе с интересом. Нужна одна линия, в которой ты станешь лучшим.', key: 'Выбрать одно направление на 90 дней и не сворачивать.' },
+ { k: 'keeper', n: 'Хранитель прошлого', tag: 'несёт то, что уже закончилось', w: { past: 1, judge: .4, worth: .4 }, d: 'Часть тебя всё ещё там: в старой истории, обиде или желании кому-то что-то доказать. Это делает тебя глубоким, но и тянет назад.', s: ['глубина и память', 'верность', 'умение делать выводы'], sh: ['реакции на сегодняшних людей как на вчерашних', 'вечное доказывание', 'энергия, застрявшая в прошлом'], love: 'Новые отношения проверяются старыми ранами. Отпусти — и станет легко.', money: 'Деньги как доказательство кому-то. Когда перестанешь доказывать, начнёшь зарабатывать для себя.', key: 'Закрыть одну старую историю — письмом, разговором, решением.' },
+ { k: 'judge', n: 'Судья обстоятельств', tag: 'знает, кто виноват', w: { blame: 1, ctrl: .4, past: .4 }, d: 'Ты хорошо видишь, что мешает: люди, система, обстоятельства. Это правда, но в этой картине нет главного героя — тебя.', s: ['трезвый анализ', 'видишь системные проблемы', 'умеешь защищаться'], sh: ['отданный руль', 'жалобы вместо действий', 'ощущение, что от тебя ничего не зависит'], love: 'Ищешь виноватого в ссоре. Сильнее спросить: «Какая здесь моя часть?»', money: 'Деньги «не дают». Как только заберёшь ответственность, найдутся и пути.', key: 'Искать в каждой ситуации свои 10% и действовать с ними.' },
+ { k: 'pilot', n: 'Пилот', tag: 'сам ведёт свой курс', w: {}, d: 'Тебя мало что держит. Ты признаёшь страхи, но не отдаёшь им руль, различаешь своё и чужое и умеешь просить и отказывать. Это редкая внутренняя свобода.', s: ['ясность и опора на себя', 'спокойствие под давлением', 'ты вдохновляешь своим примером'], sh: ['риск недооценить чужие страхи', 'скука без вызова', 'другие могут считать тебя «слишком уверенным»'], love: 'Ты выбираешь, а не цепляешься. Партнёру с тобой спокойно.', money: 'Лучшее время масштабироваться: внутренних тормозов почти нет.', key: 'Брать вызовы больше, чем кажется возможным.' }
+];
+function pickArch(v) {
+  const free = 1 - mean(v); if (free > .74) return ARCH.find(a => a.k === 'pilot');
+  return ARCH.filter(a => a.k !== 'pilot').map(a => [Object.entries(a.w).reduce((s, [k, w]) => s + w * v[FI[k]], 0) / Object.values(a.w).reduce((s, w) => s + w, 0), a]).sort((x, y) => y[0] - x[0])[0][1];
+}
+function traits(v, face) {
+  const g = k => v[FI[k]], F2 = face && face.n ? face : null;
+  return [
+    ['Эмоциональная открытость', clamp(F2 ? F2.expr * .7 + (1 - g('judge')) * .3 : 1 - g('judge') * .5 - g('shine') * .4, 0, 1), 'насколько твои чувства видны другим'],
+    ['Самоконтроль', clamp(g('ctrl') * .5 + g('over') * .3 + (F2 ? (1 - F2.expr) * .4 : .15), 0, 1), 'насколько ты держишь себя в руках'],
+    ['Тревожность', clamp(g('fail') * .45 + g('judge') * .3 + (F2 ? F2.ten * .4 : g('aim') * .2), 0, 1), 'фоновое беспокойство и ожидание худшего'],
+    ['Решительность', clamp(1 - g('delay') * .6 - g('fail') * .35, 0, 1), 'скорость перехода от решения к делу'],
+    ['Самоценность', clamp(1 - g('worth') * .75 - g('money') * .2, 0, 1), 'право хотеть и брать своё'],
+    ['Гибкость', clamp(1 - g('ctrl') * .55 - g('past') * .35, 0, 1), 'лёгкость перемен и доверия'],
+    ['Зрелая ответственность', clamp(1 - Math.abs(g('over') - g('blame')) - (g('over') + g('blame')) * .25, 0, 1), 'баланс между «тащу всё» и «виноваты другие»'],
+    ['Искренность', clamp(F2 && F2.sinc != null ? F2.sinc : .5 + (1 - g('judge')) * .3, 0, 1), F2 ? 'по лицу: насколько ответы совпадали с реакциями' : 'по ответам']
+  ];
+}
+function faceStats() {
+  if (ST.mode !== 'face') return null; const A = ST.ans.filter(a => a.em); if (!A.length) return null;
+  const allSer = A.flatMap(a => a.ser || []);
+  return { n: A.length, expr: clamp(mean(EM7.map((_, j) => { const s = allSer.map(r => r[1 + j]); const m = mean(s); return Math.sqrt(mean(s.map(x => (x - m) ** 2))); })) * 7, 0, 1),
+    ten: mean(A.map(a => a.tension || 0)), sinc: A.some(a => a.sinc != null) ? mean(A.filter(a => a.sinc != null).map(a => a.sinc)) : null,
+    du: A.reduce((s, a) => s + (a.du || 0), 0), fs: A.reduce((s, a) => s + (a.fs || 0), 0), micro: A.reduce((s, a) => s + (a.micro || 0), 0), ev: A.reduce((s, a) => s + (a.log || []).length, 0),
+    blink: mean(A.map(a => a.blink || 0)), aver: mean(A.map(a => a.avert || 0)), shakes: A.reduce((s, a) => s + (a.shakes || 0), 0), nods: A.reduce((s, a) => s + (a.nods || 0), 0) };
+}
+function insights(v, R, fs) {
+  const I = [], g = k => v[FI[k]], A = ST.ans, qn = i => `вопросе ${i + 1}`;
+  const hi = R.charge.indexOf(Math.max(...R.charge)), lo = R.charge.indexOf(Math.min(...R.charge));
+  I.push(['🎯', `Сильнее всего зацепил вопрос ${hi + 1}: «${Q[hi].t}» Это точка, где сейчас больше всего энергии и сопротивления.`]);
+  if (fs) {
+    A.forEach((a, i) => { const o = Q[i].o[a.pick][1]; const calm = Object.values(o).some(w => w < 0); if (calm && (a.tension || 0) > .62 && !I.some(x => x[2] === 'cong')) I.push(['🎭', `В ${qn(i)} ты выбрал спокойный вариант «${Q[i].o[a.pick][0]}», но лицо напряглось. Слова и тело говорили разное — эту тему стоит проверить честнее.`, 'cong']); });
+    const sj = A.map(a => a.emPk ? a.emPk[1] : 0), si = sj.indexOf(Math.max(...sj)); if (sj[si] > .5) I.push(['😮', `Самое сильное удивление — на ${qn(si)}. Похоже, ты впервые посмотрел на это под таким углом.`]);
+    const bl = A.map(a => a.blink || 0), bi = bl.indexOf(Math.max(...bl)); if (ST.base && bl[bi] > ST.base.blink * 1.5 && bl[bi] > 20) I.push(['👁', `На ${qn(bi)} моргание выросло до ${Math.round(bl[bi])} в минуту при твоей норме ${Math.round(ST.base.blink)}. Тема требует от тебя усилия.`]);
+    if (fs.du + fs.fs > 1) I.push(fs.du >= fs.fs ? ['😊', `Из ${fs.du + fs.fs} улыбок ${fs.du} настоящих — с глазами. Когда тебе хорошо, ты не играешь.`] : ['🙂', `Вежливых улыбок (${fs.fs}) больше, чем настоящих (${fs.du}). Ты улыбаешься, чтобы сгладить неловкость, — люди это чувствуют.`]);
+    if (fs.shakes) { const sh = A.findIndex(a => a.shakes); I.push(['↔', `Голова качнулась «нет» на ${qn(sh)} — даже если вслух ты говорил другое.`]); }
+    const av = A.map(a => a.avert || 0), ai = av.indexOf(Math.max(...av)); if (av[ai] > .35) I.push(['↗', `На ${qn(ai)} ты отводил взгляд ${pct(av[ai])}% времени. Так мозг ищет ответ — или прячется от него.`]);
+    if (fs.micro) I.push(['⚡', `Камера поймала ${fs.micro} микровыражений — вспышек эмоций короче полсекунды, которые человек не успевает проконтролировать.`]);
+  }
+  if (g('over') > .5 && g('blame') > .45) I.push(['⚖', 'Ты качаешься между «всё на мне» и «виноваты другие». Обе крайности защищают от одного и того же — от честного «вот моя часть».']);
+  if (g('money') > .5 && g('worth') > .45) I.push(['💰', 'Деньги и самоценность у тебя связаны: потолок дохода сейчас определяется не рынком, а тем, сколько ты разрешаешь себе стоить.']);
+  if (g('delay') > .5 && g('fail') > .45) I.push(['⏳', 'Откладывание у тебя работает как страховка от провала: пока не начал — нельзя проиграть.']);
+  if (g('judge') > .5 && g('shine') > .45) I.push(['🔦', 'Ты боишься не только осуждения, но и успеха. Внутри сидит вопрос: «Что подумают, если у меня получится?»']);
+  const ws = A.map(a => (a.voice || a.text || '').trim().split(/\s+/).filter(Boolean).length); const wl = ws.indexOf(Math.max(...ws));
+  if (ws[wl] > 12) I.push(['💬', `Больше всего слов — на ${qn(wl)} (${ws[wl]}). Человек говорит дольше там, где тема живая.`]);
+  I.push(['🌿', `Спокойнее всего тебе было на ${qn(lo)} — это твоя зона опоры.`]);
+  return I.slice(0, 9);
+}
+function confetti() {
+  const c = document.createElement('canvas'); c.className = 'conf'; document.body.append(c); const x = c.getContext('2d'); c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; x.scale(devicePixelRatio, devicePixelRatio);
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 3, c: ['#FFB21A', '#F1EEE6', '#FF6A55', '#7BE0A6', '#5CC8FF'][Math.random() * 5 | 0], a: Math.random() * 6 }));
+  let f = 0; (function step() { x.clearRect(0, 0, innerWidth, innerHeight); P.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }); if (++f < 150) requestAnimationFrame(step); else c.remove(); })();
+}
+function countUp(root) { root.querySelectorAll('[data-cu]').forEach(el => { const to = +el.dataset.cu, suf = el.dataset.suf || '', t0 = performance.now(); (function s(n) { const k = clamp((n - t0) / 1300, 0, 1), e = 1 - (1 - k) ** 3; el.textContent = Math.round(to * e) + suf; if (k < 1) requestAnimationFrame(s); })(t0); }); }
+
+/* ---- блоки лица ---- */
+function cardioSVG() {
+  const A = ST.ans, W = 640, H = 220, bw = W / 10, y = v => H - 26 - clamp(v, 0, 1) * (H - 50);
+  const lines = [[1, 'Радость', '#F5C451'], [2, 'Удивление', '#5CC8FF'], ['neg', 'Негатив', '#A98BFF'], [8, 'Напряжение', BAD]];
+  let g = A.map((a, i) => `<rect x="${i * bw}" y="10" width="${bw}" height="${H - 36}" fill="currentColor" fill-opacity="${i % 2 ? .035 : 0}"/><text x="${i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="800" font-family="JetBrains Mono" fill="currentColor" fill-opacity=".6">${i + 1}</text>`).join('');
+  const bst = ST.base ? ST.base.st : 0;
+  lines.forEach(([j, n, c]) => { let d = ''; A.forEach((a, i) => { const s = a.ser || []; if (!s.length) return; const t0 = s[0][0], t1 = s[s.length - 1][0] || t0 + 1; const k = Math.max(1, Math.floor(s.length / 40)); for (let q = 0; q < s.length; q += k) { const r = s[q], val = j === 'neg' ? Math.min(1, r[3] + r[4] + r[5] + r[6] * .6) : j === 8 ? clamp((r[8] - bst) * 3 + .2, 0, 1) : r[j]; d += (q === 0 ? 'M' : 'L') + (i * bw + 4 + (r[0] - t0) / Math.max(1, t1 - t0) * (bw - 8)).toFixed(1) + ' ' + y(val).toFixed(1) + ' '; } }); g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="viz">${g}</svg><div class="lgd">${lines.map(l => `<span><i style="background:${l[2]}"></i>${l[1]}</span>`).join('')}</div>`;
+}
+function heatSVG() {
+  const A = ST.ans, W = 640, rh = 26, lw = 110, H = EM7.length * rh + 30, cw = (W - lw) / 10;
+  const mx = EM7.map((_, j) => Math.max(.08, ...A.map(a => a.em ? a.em[j] : 0)));
+  let g = EM7.map(([k, n, c], j) => `<text x="${lw - 8}" y="${j * rh + rh / 2 + 4}" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="currentColor" fill-opacity=".75">${n}</text>` + A.map((a, i) => { const v = a.em ? a.em[j] / mx[j] : 0; return `<rect x="${lw + i * cw + 2}" y="${j * rh + 3}" width="${cw - 4}" height="${rh - 6}" rx="6" fill="${c}" fill-opacity="${(.06 + v * .9).toFixed(2)}"/>`; }).join('')).join('');
+  g += A.map((_, i) => `<text x="${lw + i * cw + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="800" font-family="JetBrains Mono" fill="currentColor" fill-opacity=".6">${i + 1}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="viz">${g}</svg>`;
+}
+function eyesSVG() {
+  const A = ST.ans, W = 640, H = 190, bw = W / 10, mx = Math.max(30, ...A.map(a => a.blink || 0)), y = v => H - 26 - v / mx * (H - 50), b = ST.base ? ST.base.blink : 17;
+  return `<svg viewBox="0 0 ${W} ${H}" class="viz"><line x1="0" x2="${W}" y1="${y(b)}" y2="${y(b)}" stroke="currentColor" stroke-dasharray="4 5" stroke-opacity=".5"/><text x="${W - 4}" y="${y(b) - 8}" text-anchor="end" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".6">твоя норма ${Math.round(b)}/мин</text>${A.map((a, i) => { const v = a.blink || 0, hot = v > b * 1.5; return `<rect x="${i * bw + 10}" y="${y(v)}" width="${bw - 20}" height="${H - 26 - y(v)}" rx="8" fill="${hot ? BAD : '#5CC8FF'}" fill-opacity=".85"/><rect x="${i * bw + 10}" y="${H - 26 - (a.avert || 0) * 30}" width="${bw - 20}" height="${(a.avert || 0) * 30}" rx="4" fill="#F5C451" fill-opacity=".9"/><text x="${i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="800" font-family="JetBrains Mono" fill="currentColor" fill-opacity=".6">${i + 1}</text>`; }).join('')}</svg><div class="lgd"><span><i style="background:#5CC8FF"></i>моргание в минуту</span><span><i style="background:${BAD}"></i>выше нормы в 1,5 раза</span><span><i style="background:#F5C451"></i>взгляд в сторону</span></div>`;
+}
+function faceBlocks(fs) {
+  const B = [], A = ST.ans;
+  B.push({ k: 'кардиограмма эмоций', t: 'Как лицо проживало каждый вопрос', say: 'Кардиограмма эмоций. Так твоё лицо проживало каждый вопрос.', h: cardioSVG(), m: 'По горизонтали — 10 вопросов, внутри каждого — время ответа. Всплески красной линии показывают, где лицо напряглось сильнее твоей нормы из калибровки.' });
+  B.push({ k: 'карта эмоций', t: 'Какая эмоция где жила', say: 'Тепловая карта эмоций по вопросам.', h: heatSVG(), m: 'Чем ярче клетка, тем сильнее эмоция на этом вопросе. Смотри на колонки, где загорается сразу несколько строк: там внутри больше всего движения.' });
+  const shots = A.map((a, i) => [a, i]).filter(([a]) => a.shot && a.shot.img).sort((x, y) => y[0].shot.v - x[0].shot.v).slice(0, 6);
+  if (shots.length) B.push({ k: 'кадры', t: 'Твои самые яркие реакции', say: 'Вот твои самые яркие реакции, пойманные камерой.', h: `<div class="shots">${shots.map(([a, i]) => { const e = EM7.find(x => x[0] === a.shot.k); return `<figure><img src="${a.shot.img}" alt=""><figcaption><b style="color:${e[2]}">${e[1]} ${pct(a.shot.v)}%</b><span>вопрос ${i + 1} · ${fmtS(a.shot.t)}</span><em>${esc(Q[i].t)}</em></figcaption></figure>`; }).join('')}</div>`, m: 'Камера сохраняет кадр в момент самой сильной эмоции на каждом вопросе. Кадры остаются только на этом устройстве.' });
+  const logs = A.flatMap((a, i) => (a.log || []).map(e => ({ ...e, q: i })));
+  if (logs.length) B.push({ k: 'журнал реакций', t: `${logs.length} реакций за тест`, say: `Журнал реакций. Камера записала ${logs.length} реакций.`, h: `<div class="logq">${A.map((a, i) => (a.log && a.log.length) ? `<div class="lq"><div class="lqh"><b class="num">${String(i + 1).padStart(2, '0')}</b><span>${esc(Q[i].t)}</span></div>${a.log.slice(0, 6).map(e => `<div class="ev"><i style="background:${e.col || AC}"></i><span class="num">${fmtS(e.t)}</span>${esc(e.txt)}</div>`).join('')}${a.log.length > 6 ? `<div class="k" style="padding:4px 0 0 18px">ещё ${a.log.length - 6}</div>` : ''}</div>` : '').join('')}</div>` });
+  B.push({ k: 'глаза', t: `Моргание ${Math.round(fs.blink)} в минуту`, say: 'Глаза. Моргание и взгляд по каждому вопросу.', h: eyesSVG(), m: 'Когда вопрос требует усилия, моргание сначала подавляется, а после ответа учащается. Отведённый взгляд часто значит, что человек ищет ответ внутри себя.' });
+  const tot = fs.du + fs.fs, R = 54, C = 2 * Math.PI * R;
+  B.push({ k: 'лицо в целом', t: fs.expr > .55 ? 'Живое, открытое лицо' : fs.expr < .3 ? 'Сдержанное лицо' : 'Умеренная выразительность', say: 'Лицо в целом.', h: `<div class="two"><svg viewBox="0 0 320 170" class="viz"><circle cx="85" cy="85" r="${R}" fill="none" stroke="#F5C451" stroke-opacity="${tot ? .85 : .15}" stroke-width="18"/>${tot ? `<circle cx="85" cy="85" r="${R}" fill="none" stroke="${OK}" stroke-width="18" stroke-dasharray="${fs.du / tot * C} ${C}" transform="rotate(-90 85 85)"/>` : ''}<text x="85" y="80" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${tot}</text><text x="85" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" fill-opacity=".6">улыбок</text><text x="170" y="62" font-size="14" font-weight="700" fill="${OK}">● настоящих: ${fs.du}</text><text x="170" y="90" font-size="14" font-weight="700" fill="#F5C451">● вежливых: ${fs.fs}</text><text x="170" y="118" font-size="13" font-weight="600" fill="currentColor" fill-opacity=".7">кивков ${fs.nods} · «нет» ${fs.shakes}</text></svg>
+   <div class="bars">${[['Выразительность', fs.expr], ['Напряжение', fs.ten], ['Искренность', fs.sinc ?? .5], ['Взгляд в сторону', fs.aver]].map(([n, x]) => `<div class="r"><span>${n}</span><div class="t"><i style="width:${pct(x)}%;background:${n === 'Напряжение' ? BAD : AC}"></i></div><b>${pct(x)}</b></div>`).join('')}</div></div>`, m: `Микровыражений: ${fs.micro}. Это вспышки эмоций короче полсекунды — их почти невозможно проконтролировать.` });
+  return B;
+}
 
 /* ============ РАСЧЁТ ============ */
 function compute() {
@@ -572,9 +774,21 @@ async function result() {
   const H = LS.get('rg-hist', []), prev = H[H.length - 1]; H.push({ at: Date.now(), v: v.map(x => +x.toFixed(2)), free }); LS.set('rg-hist', H.slice(-20));
   const blk = [];
   const f0 = F[top[0]], who = ST.role === 'host' ? 'гостя' : 'тебя';
+  const fs = faceStats(), arch = pickArch(v), TR = traits(v, fs), mins = Math.max(1, Math.round(ST.ans.reduce((s2, a) => s2 + (a.dur || 0), 0) / 60000)), words = ST.ans.reduce((s2, a) => s2 + ((a.voice || '') + ' ' + (a.text || '') + ' ' + (a.extra || '')).trim().split(/\s+/).filter(Boolean).length, 0);
+  ST.arch = arch;
+  blk.push({ k: 'событие', t: 'Рентген пройден', say: `Поздравляю. Рентген пройден. ${ST.role === 'host' ? 'Архетип гостя' : 'Твой архетип'} — ${arch.n}.`,
+    h: `<div class="hero2"><div class="h2l"><div class="k">РаДар · Рентген Ра · ${new Date().toLocaleDateString('ru-RU')}</div><h2 class="big">${ST.role === 'host' ? 'Гость прошёл' : 'Ты прошёл'}<br><em>рентген.</em></h2>
+      <div class="stats4"><div><b class="num" data-cu="10">0</b><span>вопросов</span></div><div><b class="num" data-cu="12">0</b><span>граней</span></div><div><b class="num" data-cu="${mins}" data-suf=" мин">0</b><span>честности</span></div>${fs ? `<div><b class="num" data-cu="${fs.ev}">0</b><span>реакций лица</span></div>` : `<div><b class="num" data-cu="${words}">0</b><span>слов</span></div>`}</div>
+      <div class="archx"><span class="k">архетип</span><b>${arch.n}</b><em>${arch.tag}</em></div></div><div class="h2r">${radar12(v)}</div></div>` });
+  blk.push({ k: 'архетип', t: arch.n, say: `${arch.n}. ${arch.d.split('.')[0]}.`,
+    h: `<p class="lead">${esc(arch.d)}</p><div class="arg"><div class="box a"><small>сильные стороны</small><ul>${arch.s.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><small>тень архетипа</small><ul>${arch.sh.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      <div class="arg3"><div class="box"><small>в отношениях</small>${esc(arch.love)}</div><div class="box"><small>в деньгах</small>${esc(arch.money)}</div><div class="box a"><small>ключ роста</small><b>${esc(arch.key)}</b></div></div>` });
   // 1
   blk.push({ k: 'рентген', t: `Свобода ${pct(free)}%`, say: `Рентген готов. Индекс свободы — ${pct(free)} процентов. Главный тормоз — ${f0.n}.`,
     h: `<div class="two"><div>${radar12(v)}</div><div><p class="lead">Главный тормоз у ${who} — <b style="color:var(--bad)">${f0.n.toLowerCase()}</b>. Следом идут «${F[top[1]].n.toLowerCase()}» и «${F[top[2]].n.toLowerCase()}».</p><p>Чем дальше точка от центра, тем сильнее эта грань сейчас держит. Красные точки — выше 60%.</p><div class="bars">${ord.slice(0, 5).map(([x, i]) => `<div class="r"><span>${F[i].n}</span><div class="t"><i style="width:${pct(x)}%;background:${x > .6 ? BAD : AC}"></i></div><b>${pct(x)}</b></div>`).join('')}</div></div></div>` });
+  blk.push({ k: 'портрет характера', t: '8 черт', say: 'Портрет характера. Восемь черт.',
+    h: `<div class="trs">${TR.map(([n, x, d]) => `<div class="tr"><div class="trh"><b>${n}</b><span class="num">${pct(x)}</span></div><div class="t"><i style="width:${pct(x)}%"></i></div><small>${d}</small></div>`).join('')}</div>`, m: fs ? 'Черты собраны из ответов и лица: выразительность, напряжение и искренность взяты из камеры.' : 'Черты собраны из выбранных ответов, слов и того, насколько трудно было отвечать. В режиме «Видео · лицо» добавятся данные камеры.' });
+  { const I = insights(v, R, fs); blk.push({ k: 'инсайты', t: `${I.length} инсайтов`, say: 'Главные инсайты. ' + I[0][1], h: `<div class="ins">${I.map(([ic, tx]) => `<div><i>${ic}</i><p>${esc(tx)}</p></div>`).join('')}</div>` }); }
   // 2 главный тормоз
   top.slice(0, 2).forEach((j, n) => { const f = F[j]; blk.push({ k: n ? 'второй тормоз' : 'главный тормоз', t: f.n, say: `${n ? 'Второй тормоз' : 'Главный тормоз'} — ${f.n}. ${f.hi.split('.')[0]}.`,
     h: `<p class="lead">${esc(f.hi)}</p><div class="box"><small>во что это обходится</small>${esc(f.cost)}</div><div class="box"><small>как это прозвучало в ответах</small>${esc(evid(j))}</div><div class="box a"><small>что делать</small><ul>${f.pr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><small>вопрос, который стоит задать себе</small>«${esc(f.ask)}»</div>` }); });
@@ -589,6 +803,7 @@ async function result() {
     blk.push({ k: 'треугольник страхов', t: `Сильнее всего — ${F[FI[mx[0]]].n.toLowerCase()}`, say: `Треугольник страхов. Сильнее всего — ${F[FI[mx[0]]].n}.`,
       h: `<div class="two"><svg viewBox="0 0 320 250" class="viz"><polygon points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${BAD}" fill-opacity=".28" stroke="${BAD}" stroke-width="2.5"/>${tr.map(([k, x], i) => `<text x="${P[i][0]}" y="${P[i][1] + (i ? 26 : -14)}" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${F[FI[k]].n} · ${pct(x)}%</text>`).join('')}</svg>
       <div><p>Три страха, которые чаще всего останавливают: <b>не получится</b> (провал), <b>что скажут</b> (осуждение) и <b>станешь заметным</b> (проявленность). Их форма — твоя личная схема тормоза.</p><p class="lead">${mx[1] < .3 ? 'Страхи сейчас не главное, что тебя держит. Смотри на другие грани.' : mx[0] === 'fail' ? 'Ты боишься не попробовать и проиграть, а самого проигрыша. Нужна безопасная среда для маленьких ошибок.' : mx[0] === 'judge' ? 'Твой главный зритель — чужое мнение. Ты сам себе цензор.' : 'Самый хитрый страх: ты боишься успеха и того, что он изменит отношения.'}</p></div></div>` }); }
+  if (fs) faceBlocks(fs).forEach(b => blk.push(b));
   // 5 карта вопросов
   blk.push({ k: 'карта вопросов', t: `Сильнее всего задел вопрос ${R.charge.indexOf(Math.max(...R.charge)) + 1}`, say: `Сильнее всего задел вопрос номер ${R.charge.indexOf(Math.max(...R.charge)) + 1}.`,
     h: `${chargeChart(R.charge)}<div class="qa" style="margin-top:12px">${ST.ans.map((A, i) => `<div class="it"><div class="hd"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(Q[i].t)}</span></div><div class="pick">→ ${esc(Q[i].o[A.pick][0])}</div>${A.full ? `<div class="tx">«${esc(A.full.slice(0, 220))}${A.full.length > 220 ? '…' : ''}»</div>` : ''}<div class="meter">заряд<div class="t"><i style="width:${pct(R.charge[i])}%;background:${R.charge[i] > .6 ? BAD : AC}"></i></div>${pct(R.charge[i])}%${A.sinc != null ? ` · искренность ${pct(A.sinc)}%` : ''}${ST.blob && A.t1 ? ` · <button class="btn sm" data-play="${i}" style="min-height:30px;padding:0 10px">▶ ответ</button>` : ''}</div></div>`).join('')}</div>`,
@@ -614,7 +829,7 @@ async function result() {
 
   $('#app').innerHTML = `<div class="filmbar"><button class="btn pri sm" id="fm">▶ Смотреть как фильм</button><button class="btn sm" id="fmAll">Показать всё</button><span class="k" style="margin-left:auto">${blk.length} глав</span></div>` + blk.map((b, i) => `<section class="rb" id="rb${i}"><div class="rbh"><span class="rbn">${String(i + 1).padStart(2, '0')}</span><div><div class="k">${esc(b.k)}</div><h3>${b.t}</h3></div></div>${b.h}${b.m ? `<div class="box"><small>как читать</small>${b.m}</div>` : ''}</section>`).join('');
   const els = [...document.querySelectorAll('.rb')]; els.forEach((e, i) => setTimeout(() => e.classList.add('on'), 200 + i * 500));
-  scrollTo(0, 0); drawCard(v, free, top);
+  scrollTo(0, 0); drawCard(v, free, top); confetti(); countUp(document.querySelector('#rb0'));
   $('#dlCard').onclick = () => { const c = $('#card'); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rentgen-ra.png'; a.click(); }); };
   if ($('#dlVid')) $('#dlVid').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(ST.blob); a.download = 'rentgen-otvety.' + (/mp4/.test(ST.blob.type) ? 'mp4' : 'webm'); a.click(); };
   $('#again').onclick = () => location.reload();
@@ -649,10 +864,11 @@ function drawCard(v, free, top) {
   const g = x.createRadialGradient(W, 0, 100, W, 0, 1400); g.addColorStop(0, '#3a2706'); g.addColorStop(1, '#07080A'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = '#FFB21A'; x.font = '800 44px Manrope, sans-serif'; x.fillText('РАДАР · РЕНТГЕН РА', 80, 140);
   x.fillStyle = '#F1EEE6'; x.font = '800 120px Manrope, sans-serif'; x.fillText('Свобода', 80, 300); x.fillStyle = '#FFB21A'; x.font = '800 220px JetBrains Mono, monospace'; x.fillText(pct(free) + '%', 70, 520);
-  const cx = W / 2, cy = 1020, R = 330, pt = (i, r) => [cx + Math.sin(i / 12 * 2 * Math.PI) * r, cy - Math.cos(i / 12 * 2 * Math.PI) * r];
+  const cx = W / 2, cy = 1060, R = 300, pt = (i, r) => [cx + Math.sin(i / 12 * 2 * Math.PI) * r, cy - Math.cos(i / 12 * 2 * Math.PI) * r];
   x.strokeStyle = 'rgba(241,238,230,.18)'; x.lineWidth = 2; for (const lv of [.33, .66, 1]) { x.beginPath(); for (let i = 0; i <= 12; i++) { const p = pt(i % 12, R * lv); i ? x.lineTo(...p) : x.moveTo(...p); } x.stroke(); }
   x.beginPath(); v.forEach((val, i) => { const p = pt(i, R * (.08 + .92 * val)); i ? x.lineTo(...p) : x.moveTo(...p); }); x.closePath(); x.fillStyle = 'rgba(255,178,26,.28)'; x.fill(); x.strokeStyle = '#FFB21A'; x.lineWidth = 6; x.stroke();
   x.font = '700 26px Manrope, sans-serif'; x.fillStyle = 'rgba(241,238,230,.8)'; F.forEach((f, i) => { const p = pt(i, R + 60); x.textAlign = p[0] < cx - 10 ? 'right' : p[0] > cx + 10 ? 'left' : 'center'; x.fillText(f.n, p[0], p[1] + 8); }); x.textAlign = 'left';
+  if (ST.arch) { x.fillStyle = 'rgba(241,238,230,.6)'; x.font = '700 34px Manrope, sans-serif'; x.fillText('архетип', 80, 600); x.fillStyle = '#F1EEE6'; x.font = '800 76px Manrope, sans-serif'; x.fillText(ST.arch.n, 80, 680); }
   x.fillStyle = '#F1EEE6'; x.font = '800 54px Manrope, sans-serif'; x.fillText('Тормоза:', 80, 1500);
   top.forEach((j, n) => { x.fillStyle = n ? '#F1EEE6' : '#FF6A55'; x.font = '700 50px Manrope, sans-serif'; x.fillText(`${n + 1}. ${F[j].n} · ${pct(v[j])}%`, 80, 1580 + n * 72); });
   x.fillStyle = 'rgba(241,238,230,.55)'; x.font = '600 34px Manrope, sans-serif'; x.fillText('ra-dar.club · 10 вопросов, 12 граней', 80, 1850);
