@@ -114,6 +114,12 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 .sig{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}.sig i{width:5px;height:10px;border-radius:2px;background:rgba(255,255,255,.18)}.sig i.on{background:currentColor}
 .sum{background:rgba(226,181,82,.07);border:1px solid rgba(226,181,82,.3);border-radius:16px;padding:12px 14px;margin:10px 0}.sum b{color:var(--gold);font:600 14px var(--sans)}.sum p{font:14.5px/1.55 var(--serif);margin:6px 0 0}
 .fact.use::before{content:"→";color:var(--teal)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:8px 0}.hm{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}.hm svg{flex:none}.hm b{font:600 15px var(--sans);display:block}.hm small{display:block;color:var(--mute);font-size:12.5px;line-height:1.45}
+.adv{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:9px 12px;margin:7px 0}.adv b{font:600 13.5px var(--sans);color:var(--gold)}.adv p{margin:4px 0 0;font:14px/1.5 var(--serif)}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}.cw{text-align:center;font-size:11px;color:var(--mute);padding:2px 0}.cd{min-height:58px;padding:3px 1px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.03);border:1px solid transparent}.cd.e{background:none}.cd b{font:600 12px var(--sans)}.cd i{font-style:normal;font-size:10px;color:var(--sun);min-height:12px;line-height:12px}.cd small{font-size:9px;color:var(--mute)}.cd.t{border-color:var(--gold)}.cd.s{background:rgba(226,181,82,.16)}.cd.p2{box-shadow:inset 0 0 0 1px #f2ecd8}.cd.p0{box-shadow:inset 0 0 0 1px #5c6688}
+.lunes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}.lunes div{background:var(--card);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px}.lunes div.on{border-color:var(--gold);background:rgba(226,181,82,.14)}.lunes b{display:block;font:600 14px var(--head);color:var(--gold)}.lunes small{font-size:10px;color:var(--mute)}
+.cyc{margin:8px 0}.cyc small{color:var(--mute);font-size:11.5px}
+.b5m{flex:none;display:grid;place-items:center;width:36px}
 .x2{margin-top:8px;min-height:34px;font-size:12.5px}
 #bar5{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));display:flex;gap:5px;align-items:center;padding:6px;border-radius:999px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 #bar5::-webkit-scrollbar{display:none}#bar5 button{flex:none;min-height:40px;padding:0 12px;font-weight:600;border-color:transparent;background:rgba(255,255,255,.06)}#bar5 button.on{background:var(--gold);color:#17120a}
@@ -128,7 +134,7 @@ body.focus #views{box-shadow:0 0 0 1px rgba(226,181,82,.4)}
 <aside id="panel" class="glass" aria-label="Панель исследования">
   <div id="grab"><i></i></div>
   <nav id="tabs">
-    <button data-tab="find" class="on">Находки</button><button data-tab="atlas">Атлас</button><button data-tab="mech">Механизм</button><button data-tab="facets">Грани</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
+    <button data-tab="find" class="on">Находки</button><button data-tab="cal">Календарь</button><button data-tab="atlas">Атлас</button><button data-tab="mech">Механизм</button><button data-tab="facets">Грани</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
   </nav>
   <div id="body"></div>
 </aside>

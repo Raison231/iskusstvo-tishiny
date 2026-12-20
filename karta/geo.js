@@ -627,3 +627,112 @@
   }
   Object.assign(G, { rects, circles, stars, packStats, packBaseline, nightPoly })
 })(typeof self !== 'undefined' ? self.GEO : globalThis.GEO)
+
+// ---------- Луна: фазы, положение, затмения, циклы (Меёс, гл. 47 и 49) ----------
+;(function (G) {
+  'use strict'
+  const r = G.rad, d = G.deg, n360 = G.norm360
+  const JD = dt => dt.getTime() / 86400000 + 2440587.5, fromJD = j => new Date((j - 2440587.5) * 86400000)
+  const SYN = 29.530588861, SID = 27.321661, DRA = 27.212221, ANO = 27.554550, TROP = 365.24219
+  // момент фазы: q = 0 новолуние, 0.25 первая четверть, 0.5 полнолуние, 0.75 последняя
+  function phaseJDE(k) {
+    const T = k / 1236.85, E = 1 - 0.002516 * T - 0.0000074 * T * T
+    let J = 2451550.09766 + SYN * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4
+    const M = r(2.5534 + 29.1053567 * k - 0.0000014 * T * T), Mp = r(201.5643 + 385.81693528 * k + 0.0107582 * T * T + 0.00001238 * T ** 3), F = r(160.7108 + 390.67050284 * k - 0.0016118 * T * T), Om = r(124.7746 - 1.56375588 * k + 0.0020672 * T * T)
+    const q = ((k % 1) + 1) % 1, s = Math.sin, c = Math.cos
+    if (q < 0.01 || q > 0.99) J += -0.4072 * s(Mp) + 0.17241 * E * s(M) + 0.01608 * s(2 * Mp) + 0.01039 * s(2 * F) + 0.00739 * E * s(Mp - M) - 0.00514 * E * s(Mp + M) + 0.00208 * E * E * s(2 * M) - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M) - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om)
+    else if (Math.abs(q - 0.5) < 0.01) J += -0.40614 * s(Mp) + 0.17302 * E * s(M) + 0.01614 * s(2 * Mp) + 0.01043 * s(2 * F) + 0.00734 * E * s(Mp - M) - 0.00515 * E * s(Mp + M) + 0.00209 * E * E * s(2 * M) - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M) - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om)
+    else {
+      J += -0.62801 * s(Mp) + 0.17172 * E * s(M) - 0.01183 * E * s(Mp + M) + 0.00862 * s(2 * Mp) + 0.00804 * s(2 * F) + 0.00454 * E * s(Mp - M) + 0.00204 * E * E * s(2 * M) - 0.0018 * s(Mp - 2 * F) - 0.0007 * s(Mp + 2 * F) - 0.0004 * s(3 * Mp) - 0.00034 * E * s(2 * Mp - M)
+      const W = 0.00306 - 0.00038 * E * c(M) + 0.00026 * c(Mp) - 0.00002 * c(Mp - M) + 0.00002 * c(Mp + M) + 0.00002 * c(2 * F)
+      J += q < 0.5 ? W : -W
+    }
+    return { jde: J - 0.0008, F: d(F), q } // −ΔT ≈ 69 с
+  }
+  const PH = ['Новолуние', 'Первая четверть', 'Полнолуние', 'Последняя четверть']
+  function phases(from, to) { // все главные фазы между датами
+    const out = [], y0 = from.getUTCFullYear() + from.getUTCMonth() / 12
+    let k = Math.floor((y0 - 2000) * 12.3685) - 1
+    for (;; k += 0.25) {
+      const p = phaseJDE(Math.round(k * 4) / 4), dt = fromJD(p.jde)
+      if (dt > to) break
+      if (dt >= from) {
+        const qi = Math.round(p.q * 4) % 4, sf = Math.abs(Math.sin(r(p.F)))
+        // близость к узлу: порог 0,28 проверен по затмениям 2024–2027
+        const ecl = (qi === 0 || qi === 2) && sf < 0.28 ? (qi === 0 ? 'солнечное затмение' : sf > 0.2 ? 'лунное затмение (полутеневое)' : 'лунное затмение') : null
+        out.push({ q: qi, name: PH[qi], date: dt, ecl })
+      }
+    }
+    return out
+  }
+  function moon(date) { // положение Луны
+    const T = (JD(date) - 2451545) / 36525
+    const Lp = 218.3164477 + 481267.88123421 * T, D = r(297.8501921 + 445267.1114034 * T), M = r(357.5291092 + 35999.0502909 * T), Mp = r(134.9633964 + 477198.8675055 * T), F = r(93.272095 + 483202.0175233 * T)
+    const s = Math.sin, c = Math.cos
+    const lon = n360(Lp + 6.289 * s(Mp) + 1.274 * s(2 * D - Mp) + 0.658 * s(2 * D) + 0.214 * s(2 * Mp) - 0.186 * s(M) - 0.114 * s(2 * F) + 0.059 * s(2 * D - 2 * Mp) + 0.057 * s(2 * D - M - Mp) + 0.053 * s(2 * D + Mp) + 0.046 * s(2 * D - M) - 0.041 * s(M - Mp) - 0.035 * s(D) - 0.03 * s(M + Mp))
+    const lat = 5.128 * s(F) + 0.281 * s(Mp + F) + 0.278 * s(Mp - F) + 0.173 * s(2 * D - F) + 0.055 * s(2 * D - Mp + F) - 0.046 * s(2 * D - Mp - F) + 0.033 * s(2 * D + F) + 0.017 * s(2 * Mp + F)
+    const dist = 385001 - 20905 * c(Mp) - 3699 * c(2 * D - Mp) - 2956 * c(2 * D) - 570 * c(2 * Mp)
+    const eps = r(23.4393 - 0.013 * T), L = r(lon), B = r(lat)
+    const ra = d(Math.atan2(s(L) * c(eps) - Math.tan(B) * s(eps), c(L))), dec = d(Math.asin(s(B) * c(eps) + c(B) * s(eps) * s(L)))
+    const gmst = n360(280.46061837 + 360.98564736629 * (JD(date) - 2451545))
+    const i = 180 - d(D) - 6.289 * s(Mp) + 2.1 * s(M) - 1.274 * s(2 * D - Mp) - 0.658 * s(2 * D) - 0.214 * s(2 * Mp) - 0.11 * s(D)
+    const elong = n360(d(D))
+    return { lon, lat, dist, ra: n360(ra), dec, sub: [G.norm180(ra - gmst), dec], illum: (1 + Math.cos(r(i))) / 2, waxing: elong < 180, elong }
+  }
+  function moonPos(date, lat, lon) { // азимут/высота (с поправкой на параллакс)
+    const m = moon(date), P = [lon, lat], dz = G.dist(P, m.sub) / G.R
+    const alt = 90 - d(dz) - d(Math.asin(6378 / m.dist)) * Math.cos(r(90 - d(dz)) - Math.PI / 2 + Math.PI / 2)
+    return { az: G.bearing(P, m.sub), alt: 90 - d(dz) - 0.95 * Math.sin(dz), m }
+  }
+  function age(date) { // возраст Луны в сутках от последнего новолуния
+    const p = phases(new Date(date.getTime() - 32 * 864e5), date).filter(x => x.q === 0).pop()
+    return p ? (date - p.date) / 864e5 : null
+  }
+  // моменты пересечения горизонта за сутки (шаг 4 минуты, уточнение пополам)
+  function riseSet(day, fn, h0) {
+    const t0 = new Date(day); t0.setHours(0, 0, 0, 0)
+    const out = { rise: null, set: null }
+    let prev = fn(t0) - h0
+    for (let m = 4; m <= 1440; m += 4) {
+      const t = new Date(t0.getTime() + m * 60000), v = fn(t) - h0
+      if ((prev < 0) !== (v < 0)) {
+        let a = t.getTime() - 240000, b = t.getTime()
+        for (let k = 0; k < 12; k++) { const mid = (a + b) / 2; if ((fn(new Date(a)) - h0 < 0) !== (fn(new Date(mid)) - h0 < 0)) b = mid; else a = mid }
+        const when = new Date((a + b) / 2)
+        if (v > 0 && !out.rise) out.rise = when; if (v < 0 && !out.set) out.set = when
+      }
+      prev = v
+    }
+    return out
+  }
+  function sunLon(date) { // эклиптическая долгота Солнца
+    const T = (JD(date) - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * T, M = r(357.52911 + 35999.05029 * T)
+    return n360(L0 + (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M) - 0.00569 - 0.00478 * Math.sin(r(125.04 - 1934.136 * T)))
+  }
+  function solarTerms(year) { // 8 точек колеса года: солнцестояния, равноденствия и середины между ними
+    const names = { 0: 'Весеннее равноденствие', 45: 'Середина весны', 90: 'Летнее солнцестояние', 135: 'Середина лета', 180: 'Осеннее равноденствие', 225: 'Середина осени', 270: 'Зимнее солнцестояние', 315: 'Середина зимы' }
+    const out = []
+    for (const L of [315, 0, 45, 90, 135, 180, 225, 270]) {
+      let a = Date.UTC(year, 0, 1) + (((L - 280) + 360) % 360) / 360 * 365.2422 * 864e5 - 20 * 864e5, b = a + 40 * 864e5
+      const f = t => ((sunLon(new Date(t)) - L + 540) % 360) - 180
+      for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (f(a) * f(m) <= 0) b = m; else a = m }
+      out.push({ L, name: names[L], date: new Date((a + b) / 2) })
+    }
+    return out.sort((x, y) => x.date - y.date)
+  }
+  function nodeLon(date) { const T = (JD(date) - 2451545) / 36525; return n360(125.04452 - 1934.136261 * T) } // долгота восходящего узла
+  function cycles(date) {
+    const j = JD(date), ref = 2451550.1, a = age(date) ?? ((j - ref) % SYN + SYN) % SYN
+    const om = nodeLon(date), sinceMajor = (((360 - om) % 360) / 360) * 18.6 // большое стояние — когда узел в 0°
+    return [
+      { k: 'syn', n: 'Синодический месяц', t: 'от новолуния до новолуния', len: SYN, pos: a },
+      { k: 'sid', n: 'Сидерический месяц', t: 'Луна возвращается к той же звезде', len: SID, pos: ((j - 2451545 - 3.6) % SID + SID) % SID },
+      { k: 'dra', n: 'Драконический месяц', t: 'от узла до узла — ритм затмений', len: DRA, pos: ((j - 2451550.1 - 1.5) % DRA + DRA) % DRA },
+      { k: 'ano', n: 'Аномалистический месяц', t: 'от перигея до перигея — суперлуния', len: ANO, pos: ((j - 2451562.2) % ANO + ANO) % ANO },
+      { k: 'node', n: 'Цикл узлов 18,6 года', t: 'лунные стояния: большое ≈ 2025, малое ≈ 2034', len: 18.6, pos: sinceMajor, unit: 'г' },
+      { k: 'met', n: 'Цикл Метона 19 лет', t: '235 лунных месяцев = 19 лет: фазы снова в те же даты', len: 19, pos: (((date.getUTCFullYear() - 2014) % 19) + 19) % 19 + (date - new Date(Date.UTC(date.getUTCFullYear(), 0, 1))) / (365.25 * 864e5), unit: 'г' },
+      { k: 'saros', n: 'Сарос 18 лет 11 дней', t: '223 синодических = 242 драконических = 239 аномалистических: затмения повторяются', len: 6585.32, pos: ((j - 2457988.3) % 6585.32 + 6585.32) % 6585.32 }
+    ]
+  }
+  Object.assign(G, { phases, moon, moonPos, moonAge: age, riseSet, sunLon, solarTerms, nodeLon, cycles, SYN, SID, DRA, ANO, TROP, JD, fromJD })
+})(typeof self !== 'undefined' ? self.GEO : globalThis.GEO)

@@ -106,7 +106,7 @@
       map.addLayer({ id: 'k-bld', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': S.base === 'dark' ? '#3a3f4f' : '#d9d2c4', 'fill-extrusion-opacity': 0.85, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol())
     }
     if (!map.getSource('dem')) map.addSource('dem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Рельеф: Mapzen / AWS Terrain Tiles' })
-    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt', 'k-pk', 'k-pkp', 'k-flowp'].forEach(id => addSrc(id))
+    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt', 'k-pk', 'k-pkp', 'k-flowp', 'k-astro'].forEach(id => addSrc(id))
     const L = (o) => { if (!map.getLayer(o.id)) map.addLayer(o) }
     L({ id: 'k-night', type: 'fill', source: 'k-night', paint: { 'fill-color': '#020410', 'fill-opacity': 0.45 } })
     L({ id: 'k-band-f', type: 'fill', source: 'k-band', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['match', ['get', 'role'], 'center', '#e2b552', '#5fd0bf'], 'fill-opacity': ['match', ['get', 'role'], 'center', 0.13, 0.09] } })
@@ -141,6 +141,9 @@
     L({ id: 'k-pkp', type: 'circle', source: 'k-pkp', paint: { 'circle-radius': ['case', ['boolean', ['get', 'cur'], false], 13, 10], 'circle-color': ['case', ['boolean', ['get', 'cur'], false], '#ffffff', ['coalesce', ['get', 'col'], '#e2b552']], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 2 } })
     L({ id: 'k-pkp-n', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['to-string', ['get', 'i']], 'text-font': FONT, 'text-size': 11.5, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#07080c' } })
     L({ id: 'k-pkp-t', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-max-width': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#fff3d6', 'text-halo-color': '#07080c', 'text-halo-width': 1.8 } })
+    L({ id: 'k-astro-g', type: 'circle', source: 'k-astro', paint: { 'circle-radius': 22, 'circle-color': ['get', 'col'], 'circle-opacity': 0.25, 'circle-blur': 1 } })
+    L({ id: 'k-astro', type: 'circle', source: 'k-astro', paint: { 'circle-radius': 8, 'circle-color': ['get', 'col'], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 1.5 } })
+    L({ id: 'k-astro-t', type: 'symbol', source: 'k-astro', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, 1.6], 'text-allow-overlap': true }, paint: { 'text-color': ['get', 'col'], 'text-halo-color': '#07080c', 'text-halo-width': 1.8 } })
     L({ id: 'k-flowp-g', type: 'circle', source: 'k-flowp', paint: { 'circle-radius': 9, 'circle-color': '#5fd0bf', 'circle-opacity': ['*', 0.25, ['get', 'a']], 'circle-blur': 1 } })
     L({ id: 'k-flowp', type: 'circle', source: 'k-flowp', paint: { 'circle-radius': 3.2, 'circle-color': '#dffcf6', 'circle-opacity': ['get', 'a'] } })
     L({ id: 'k-obj-t', type: 'symbol', source: 'k-obj', minzoom: 3.2, filter: ['!', ['get', 'dim']], layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 12, 13.5], 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#f3ecdd', 'text-halo-color': '#07080c', 'text-halo-width': 1.6 } })
@@ -312,6 +315,7 @@
     // направление на солнце в выбранный момент
     const sp = G.sunPos(S.date, lat, origin[0])
     feats.push(ML(G.gcPath(origin, G.dest(origin, sp.az, L * 1.2), 15), { col: sp.alt > 0 ? '#fff2b0' : '#7b86a8', w: 3.2, label: `☀ сейчас · азимут ${fmt(sp.az, 1)}°, высота ${fmt(sp.alt, 1)}°` }))
+    try { const mp = G.moonPos(S.date, lat, origin[0]); feats.push(ML(G.gcPath(origin, G.dest(origin, mp.az, L * 1.1), 15), { col: mp.alt > 0 ? '#dfe6ff' : '#5c6688', w: 2.6, label: `☾ луна · азимут ${fmt(mp.az, 1)}°, высота ${fmt(mp.alt, 1)}°` })) } catch {}
     return feats
   }
   let rayOrigin = null
@@ -319,6 +323,7 @@
     const o = rayOrigin || (S.sel && BY.get(S.sel) && BY.get(S.sel).ll)
     setSrc('k-sky', FC(S.lay.rays && o ? skyRays(o, { moon: true, len: rayLen() }) : []))
     if (S.lay.night) setSrc('k-night', FC([Poly(G.nightPoly(S.date))])); else setSrc('k-night', FC())
+    try { const mm = G.moon(S.date); setSrc('k-astro', FC(S.view === 'globe' || S.view === '5d' || S.lay.night ? [Pt(G.subsolar(S.date), { col: '#ffb020', label: 'Солнце в зените' }), Pt(mm.sub, { col: '#dfe6ff', label: `Луна в зените · ${Math.round(mm.illum * 100)}%` })] : [])) } catch {}
     if (S.lay.light) {
       const c = map.getCenter(), sp = G.sunPos(S.date, c.lat, c.lng)
       try { map.setLight({ anchor: 'map', position: [1.4, sp.az, Math.min(88, Math.max(8, 90 - Math.max(sp.alt, 3)))], intensity: sp.alt > 0 ? 0.55 : 0.18, color: sp.alt > 0 ? (sp.alt < 12 ? '#ffc98a' : '#ffffff') : '#9fb0ff' }) } catch {}
@@ -869,7 +874,8 @@
     const show = S.view === '5d' || S.view === 'globe'
     b.hidden = !show; if (!show) return
     const d = S.date
-    b.innerHTML = `<button data-b5="play" class="${S.play ? 'on' : ''}" aria-label="${S.play ? 'Пауза' : 'Пустить время'}">${S.play ? '❚❚' : '▶'}</button>
+    const mm = G.moon(d)
+    b.innerHTML = `<span class="b5m" title="Фаза Луны">${moonSvg(mm.illum, mm.waxing, 26)}</span><button data-b5="play" class="${S.play ? 'on' : ''}" aria-label="${S.play ? 'Пауза' : 'Пустить время'}">${S.play ? '❚❚' : '▶'}</button>
       <div class="b5t"><b>${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · шаг ${SPEEDS[S.spd][0]}</small></div>
       <button data-b5="spd" title="Скорость времени">×${S.spd + 1}</button>
       <button data-b5="spin" class="${spin ? 'on' : ''}" title="Вращать планету">⟳</button>
@@ -898,6 +904,7 @@
     ['#tabs [data-tab="atlas"]', 'Атлас — главное', 'Готовые пакеты закономерностей. Нажми пакет: на карте останется только он, а в панели — что связывает точки, инсайты и что проверить дальше. Кнопки ◀ ▶ и «Облёт» водят по точкам.'],
     ['#tabs [data-tab="mech"]', 'Механизм', 'Пять направлений в одну модель: хребет Гизы, роза углов, солнечные ворота, каркас сильных линий и поток времени. «Показать весь механизм» — всё сразу, с частицами, которые бегут от древних мест к молодым.'],
     ['#tabs [data-tab="facets"]', 'Грани', 'Двенадцать вопросов к сети: меридиан, параллель, линии, узлы, треугольники, фигуры, солнце, луна, время, камень, число, сетка. Звезда-отпечаток показывает, какие грани звучат сильнее. Внизу — точки-предсказания, где стоит искать новые находки.'],
+    ['#tabs [data-tab="cal"]', 'Календарь неба', 'Солнце и Луна на сегодня для твоей точки: восходы, фазы, затмения, места, которые «включаются» в этот день, и что делать сегодня. Ниже — месяц, колесо года, свой календарь тишины 13 × 28, все лунные циклы и широты-ключи.'],
     ['#tabs [data-tab="find"]', 'Находки', 'Все сырые совпадения: меридианы, линии, треугольники. Рядом с каждой — сколько таких дал бы случайный мир. Ползунки допуска меняют строгость.'],
     ['#tabs [data-tab="rhy"]', 'Ритм', 'Широкие полосы до ±1° и «тор»: центральный меридиан и два края, например 32 · 37,5 · 42. Автопоиск сам находит торы и ровные шаги.'],
     ['#tools', 'Инструменты', 'Линия через весь шар по двум точкам, меридиан через точку, треугольник с углами, скан зданий, небо, «где я» и ссылка на текущий вид.'],
@@ -1043,7 +1050,7 @@
     S.pk = m; S.pkI = 0; S.card = { pk: m.id }
     focusOn(true); drawPkg(); flowAnim(m.flows); renderPanel(); openSheet('half')
     const mob = innerWidth <= 860
-    if (key === 'all' || key === 'lines' || key === 'flow') map.flyTo({ center: [38, 33], zoom: mob ? 1.1 : 1.65, pitch: 0, bearing: 0, padding: pad(), duration: 1800 })
+    if (key === 'all' || key === 'lines' || key === 'flow') map.flyTo({ center: [38, 33], zoom: mob ? 0.75 : 1.65, pitch: 0, bearing: 0, padding: pad(), duration: 1800 })
     else if (key === 'spine') map.flyTo({ center: [m.rc || 31, 18], zoom: mob ? 1.4 : 2.1, pitch: 0, padding: pad(), duration: 1800 })
     else fitTo(m.pts.map(x => x.ll), 4)
   }
@@ -1221,7 +1228,7 @@
     S.pk = p; S.pkI = 0; S.card = { pk: p.id }
     focusOn(true); drawPkg(); flowAnim(p.flows); renderPanel(); openSheet('half')
     if (!p.pts.length) { map.easeTo({ zoom: 1.6, padding: pad(), duration: 1200 }); return }
-    if (['grid', 'line', 'hub', 'time', 'all', 'par', 'preds'].includes(key)) map.flyTo({ center: [38, 30], zoom: innerWidth <= 860 ? 1.1 : 1.6, pitch: 0, padding: pad(), duration: 1600 })
+    if (['grid', 'line', 'hub', 'time', 'all', 'par', 'preds'].includes(key)) map.flyTo({ center: [38, 30], zoom: innerWidth <= 860 ? 0.75 : 1.6, pitch: 0, padding: pad(), duration: 1600 })
     else fitTo(p.pts.map(x => x.ll), 5)
   }
 
@@ -1241,6 +1248,140 @@
     const ys = partners.map(D_).filter(x => x && x.y != null), older = ys.filter(x => d.y != null && x.y < d.y)
     if (d.y != null && ys.length) out.push(older.length > ys.length / 2 ? 'Моложе большинства своих партнёров по линиям — по потоку времени это «выход».' : 'Старше большинства партнёров по линиям — по потоку времени это «вход», от него сеть шла дальше.')
     return `<div class="sec">Место в сети</div>${out.map(t => `<p class="fact ins">${esc(t)}</p>`).join('')}${strong.length ? `<div class="btns" style="grid-template-columns:1fr"><button data-netline="${esc(id)}">Показать все линии через это место</button></div>` : ''}`
+  }
+
+  // ───────────── КАЛЕНДАРЬ НЕБА: Солнце, Луна, циклы, календарь тишины ─────────────
+  const SKYEV = window.KARTA_SKY || []
+  S.calM = null // показываемый месяц
+  const tf = d => d ? d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'
+  const df = (d, o = { day: 'numeric', month: 'long' }) => d.toLocaleDateString('ru-RU', o)
+  const daysTo = d => Math.round((d - new Date()) / 864e5)
+  function moonSvg(k, waxing, size = 64) { // освещённая часть Луны (северное полушарие)
+    const R = size / 2 - 1, c = size / 2, x = Math.abs(R * (1 - 2 * k)), sweepOuter = waxing ? 1 : 0, sweepInner = (k < 0.5) === waxing ? 0 : 1
+    return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${R}" fill="#1c2030" stroke="rgba(255,255,255,.15)"/><path d="M${c} ${c - R} A${R} ${R} 0 0 ${sweepOuter} ${c} ${c + R} A${x} ${R} 0 0 ${sweepInner} ${c} ${c - R}Z" fill="#f2ecd8"/></svg>`
+  }
+  const phaseName = (age, k) => age < 1.2 || age > 28.3 ? 'Новолуние' : age < 6.4 ? 'Растущий серп' : age < 8.4 ? 'Первая четверть' : age < 13.8 ? 'Растущая луна' : age < 15.8 ? 'Полнолуние' : age < 21.1 ? 'Убывающая луна' : age < 23.1 ? 'Последняя четверть' : 'Старый серп'
+  // календарь тишины: 13 лун по 28 дней + день тишины, год начинается в день зимнего солнцестояния
+  function silenceCal(date) {
+    const day0 = dd => { const x = new Date(dd); x.setHours(0, 0, 0, 0); return x }
+    let ws = day0(G.solsticeOf(date.getFullYear(), 'w'))
+    if (date < ws) ws = day0(G.solsticeOf(date.getFullYear() - 1, 'w'))
+    const next = day0(G.solsticeOf(ws.getFullYear() + 1, 'w')), len = Math.round((next - ws) / 864e5), n = Math.floor((day0(date) - ws) / 864e5)
+    if (n >= 364) return { quiet: true, n, len, start: ws, next, extra: len - 364 }
+    return { luna: Math.floor(n / 28) + 1, day: n % 28 + 1, week: Math.floor((n % 28) / 7) + 1, n, len, start: ws, next }
+  }
+  function skyToday(date) { // какие места «включаются» сейчас
+    const y = date.getFullYear(), terms = [...G.solarTerms(y - 1), ...G.solarTerms(y), ...G.solarTerms(y + 1)]
+    const near = terms.filter(t => Math.abs(t.date - date) < 4 * 864e5)
+    const keyOf = t => t.L === 270 ? 'ws' : t.L === 90 ? 'ss' : t.L === 0 || t.L === 180 ? 'eq' : null
+    const keys = near.map(keyOf).filter(Boolean), out = []
+    for (const e of SKYEV) {
+      if (e.k === 'd' && e.d.some(md => { const [m, dd] = md.split('-').map(Number), t = new Date(y, m - 1, dd); return Math.abs(t - date) < 3 * 864e5 })) out.push(e)
+      else if (keys.some(k => e.k.startsWith(k))) out.push(e)
+    }
+    const nodeDeg = G.nodeLon(date), toMajor = Math.min(nodeDeg, 360 - nodeDeg) / 360 * 18.6
+    if (toMajor < 1.2) out.push(...SKYEV.filter(e => e.k === 'lm'))
+    return { near, out, toMajor }
+  }
+  function calAdvice(date, pos) {
+    const age = G.moonAge(date) ?? 0, m = G.moon(date), out = [], [lon, lat] = pos
+    const y = date.getFullYear(), terms = [...G.solarTerms(y), ...G.solarTerms(y + 1)].filter(t => t.date > new Date(date - 4 * 864e5))
+    const t0 = terms[0], dT = (t0.date - date) / 864e5
+    const ph = G.phases(new Date(date - 2 * 864e5), new Date(date.getTime() + 40 * 864e5))
+    const nextFull = ph.find(p => p.q === 2 && p.date > date), nextNew = ph.find(p => p.q === 0 && p.date > date)
+    if (Math.abs(dT) < 4) {
+      if (t0.L === 270) out.push(['Зимнее солнцестояние', `Самая длинная ночь и разворот к свету (${df(t0.date)} в ${tf(t0.date)}). В эти дни луч рассвета входит в камеру Ньюгрейнджа, а в Стоунхендже солнце садится в оси. Встреть рассвет и запомни, где он: на твоей широте это азимут ${fmt(G.riseAz(-G.EPS, lat), 1)}° — по этой оси ставили храмы.`])
+      if (t0.L === 90) out.push(['Летнее солнцестояние', `Самый длинный день. Восход на твоей широте — азимут ${fmt(G.riseAz(G.EPS, lat), 1)}°. Это ось Стоунхенджа, Набта-Плайи и окна Торреона в Мачу-Пикчу.`])
+      if (t0.L === 0 || t0.L === 180) out.push(['Равноденствие', 'День равен ночи, солнце встаёт точно на востоке по всей планете — проверь ориентацию своего дома и улиц: всё, что смотрит на восток, сегодня ловит рассвет в ось.'])
+      if (t0.L % 90) out.push([t0.name, 'Середина между солнцестоянием и равноденствием — древние праздники середины сезона (кельтские Имболк, Белтайн, Лугнасад, Самайн). Хороший день подвести промежуточный итог.'])
+    } else out.push(['До следующей точки года', `${t0.name} — ${df(t0.date)}, через ${Math.round(dT)} дн.`])
+    const pn = phaseName(age)
+    const PA = { 'Новолуние': 'Тёмное небо — лучшие ночи для звёзд. Время начинать: первый шаг, запуск, новое намерение.', 'Растущий серп': 'Серп виден вечером на западе после заката. Время набирать: собирать людей, ресурсы, первые результаты.', 'Первая четверть': 'Луна на юге на закате. Точка решения: проверь курс, убери лишнее, сделай рывок.', 'Растущая луна': 'Свет растёт к полнолунию. Доводи и готовь главное событие к пику.', 'Полнолуние': `Пик света: луна восходит на закате напротив солнца, на твоей широте — азимут ${fmt(G.riseAz(m.dec, lat, 0.125) || 0, 1)}°. Время событий, эфиров, ночных прогулок и съёмки.`, 'Убывающая луна': 'Свет уходит. Время делиться, благодарить, разбирать итоги.', 'Последняя четверть': 'Луна видна утром. Чистка: закрой хвосты, отпусти ненужное.', 'Старый серп': 'Последние дни цикла. Тишина и отдых перед новым началом.' }
+    out.push([`Луна: ${pn.toLowerCase()} (${fmt(age, 1)} сут, ${fmt(m.illum * 100)}%)`, PA[pn]])
+    if (nextFull && t0 && t0.L === 270 && Math.abs(nextFull.date - t0.date) < 8 * 864e5) out.push(['Полнолуние у солнцестояния', `Полнолуние ${df(nextFull.date)} рядом с самой длинной ночью: зимняя полная луна идёт выше и дольше всех лун года (склонение около +${fmt(Math.abs(G.moon(nextFull.date).dec), 0)}°) — почти всю ночь над горизонтом. Самая светлая ночь в самую тёмную пору.`])
+    const ecl = G.phases(date, new Date(date.getTime() + 200 * 864e5)).filter(p => p.ecl)[0]
+    if (ecl) out.push(['Ближайшее затмение', `${ecl.ecl[0].toUpperCase() + ecl.ecl.slice(1)} — ${df(ecl.date, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ г\.$/, '')}. Затмения идут парами раз в ~173 дня, когда новолуние или полнолуние падает на узел лунной орбиты.`])
+    out.push(['Для проектов', `Новолуние ${nextNew ? df(nextNew.date) : '—'} — старт и анонс. Полнолуние ${nextFull ? df(nextFull.date) : '—'} — событие, эфир, презентация. ${t0.name} ${df(t0.date)} — веха и итог.`])
+    return out
+  }
+  function monthGrid(y, mo) {
+    const first = new Date(y, mo, 1), last = new Date(y, mo + 1, 0), ph = G.phases(new Date(y, mo, 1), new Date(y, mo + 1, 1)), terms = G.solarTerms(y)
+    const lead = (first.getDay() + 6) % 7, cells = []
+    for (let i = 0; i < lead; i++) cells.push('<div class="cd e"></div>')
+    const today = new Date()
+    for (let d = 1; d <= last.getDate(); d++) {
+      const dt = new Date(y, mo, d, 12), m = G.moon(dt), p = ph.find(x => x.date.getDate() === d), t = terms.find(x => x.date.getMonth() === mo && x.date.getDate() === d), sc = silenceCal(dt)
+      const ev = SKYEV.filter(e => e.k === 'd' && e.d.includes(String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0')))
+      const isT = dt.toDateString() === today.toDateString(), isS = S.date.toDateString() === dt.toDateString()
+      cells.push(`<button class="cd${isT ? ' t' : ''}${isS ? ' s' : ''}${p ? ' p' + p.q : ''}" data-cday="${y}-${mo}-${d}" aria-label="${d} ${df(dt)}${p ? ', ' + p.name : ''}${t ? ', ' + t.name : ''}"><b>${d}</b>${moonSvg(m.illum, m.waxing, 18)}<i>${t ? '☀' : ''}${p && p.ecl ? '✦' : ''}${ev.length ? '◆' : ''}</i><small>${sc.quiet ? 'тиш' : sc.luna + '·' + sc.day}</small></button>`)
+    }
+    return `<div class="cg">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(x => `<div class="cw">${x}</div>`).join('')}${cells.join('')}</div>`
+  }
+  function wheelSvg(date) {
+    const W = 260, c = W / 2, R = 104, y = date.getFullYear(), terms = G.solarTerms(y), sl = G.sunLon(date)
+    const P = (L, r) => { const a = G.rad(-(L - 270) + 90); return [c + Math.cos(a) * r, c + Math.sin(a) * r] } // зимнее солнцестояние внизу, весна справа, лето вверху
+    const SHORT = { 270: 'Зимнее', 0: 'Весеннее', 90: 'Летнее', 180: 'Осеннее', 315: 'Имболк', 45: 'Белтайн', 135: 'Лугнасад', 225: 'Самайн' }
+    let g = `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(255,255,255,.15)"/><circle cx="${c}" cy="${c}" r="${R - 26}" fill="none" stroke="rgba(255,255,255,.06)"/>`
+    for (const t of terms) { const [x, yy] = P(t.L, R), [lx, ly] = P(t.L, R - 16), big = t.L % 90 === 0; g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${yy}" stroke="rgba(255,255,255,${big ? 0.14 : 0.06})"/><circle cx="${x}" cy="${yy}" r="${big ? 5 : 3}" fill="${big ? '#ffb020' : '#9b9488'}"/><text x="${lx}" y="${ly + 3}" fill="${big ? '#e7c77a' : '#9b9488'}" font-size="9" text-anchor="middle">${SHORT[t.L]}</text>` }
+    const ph = G.phases(new Date(y, 0, 1), new Date(y + 1, 0, 1)).filter(p => p.q === 0 || p.q === 2)
+    for (const p of ph) { const [x, yy] = P(G.sunLon(p.date), R + 9); g += `<circle cx="${x}" cy="${yy}" r="2.6" fill="${p.q === 2 ? '#f2ecd8' : '#3a4058'}" stroke="${p.ecl ? '#ef7a6b' : 'none'}" stroke-width="1.5"/>` }
+    const [sx, sy] = P(sl, R)
+    g += `<line x1="${c}" y1="${c}" x2="${sx}" y2="${sy}" stroke="#e2b552" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="7" fill="#e2b552"/><text x="${c}" y="${c - 4}" fill="#ece6da" font-size="12" text-anchor="middle">${df(date)}</text><text x="${c}" y="${c + 12}" fill="#9b9488" font-size="9.5" text-anchor="middle">солнце ${fmt(sl, 1)}°</text>`
+    return `<svg viewBox="-12 -12 ${W + 24} ${W + 24}" width="100%" style="max-width:300px;display:block;margin:6px auto" role="img" aria-label="Колесо года: восемь точек солнца, полнолуния и новолуния">${g}</svg>`
+  }
+  function keyLats(lat) {
+    const find = A => { let b = null; for (let l = 0; l < 66; l += 0.01) { const a = G.riseAz(G.EPS, l); if (a == null) continue; if (!b || Math.abs(a - A) < Math.abs(b.a - A)) b = { l, a } } return b.l }
+    const K = [[63.43, 'двойной квадрат 2:1 — лучи солнцестояний идут по диагоналям прямоугольника 1×2'], [60, 'гексагон — лучи солнцестояний под углами 60° и 120°'], [58.28, 'золотой прямоугольник — диагональ 1:φ'], [54, 'пентагон — угол 54° золотого треугольника'], [45, 'квадрат — лучи солнцестояний по диагоналям стран света']]
+    const here = G.riseAz(G.EPS, lat)
+    return { here, rows: K.map(([A, t]) => { const L = find(A); return { A, t, L, near: DATA.filter(d => Math.abs(d.ll[1] - L) < 0.6) } }) }
+  }
+  function tabCal() {
+    const now = S.date, c = map.getCenter(), pos = rayOrigin || (S.sel && D_(S.sel) ? D_(S.sel).ll : [c.lng, c.lat]), [lon, lat] = pos
+    const m = G.moon(now), age = G.moonAge(now) ?? 0, sp = G.sunPos(now, lat, lon), mp = G.moonPos(now, lat, lon)
+    const sun = G.riseSet(now, t => G.sunPos(t, lat, lon).alt, -0.833), mrs = G.riseSet(now, t => G.moonPos(t, lat, lon).alt, 0.125)
+    const dayLen = sun.rise && sun.set ? (sun.set - sun.rise) / 36e5 : null
+    const ph = G.phases(new Date(now.getTime() - 864e5), new Date(now.getTime() + 60 * 864e5)).filter(p => p.date > now).slice(0, 4)
+    const sk = skyToday(now), adv = calAdvice(now, pos), sc = silenceCal(now), cyc = G.cycles(now), kl = keyLats(lat)
+    const y = S.calM ? S.calM[0] : now.getFullYear(), mo = S.calM ? S.calM[1] : now.getMonth()
+    const ecl = G.phases(now, new Date(now.getTime() + 3 * 365 * 864e5)).filter(p => p.ecl).slice(0, 6)
+    const sites = uniq(sk.out.map(e => e.id))
+    return `<p class="lead">Солнце и Луна считаются по астрономическим формулам для точки <b>${fmt(lat, 2)}°, ${fmt(lon, 2)}°</b> (центр карты, выбранный объект или «Где я»). Время — по часам твоего устройства.</p>
+      <div class="hero">
+        <div class="hm">${moonSvg(m.illum, m.waxing, 78)}<div><b>${phaseName(age)}</b><small>возраст ${fmt(age, 1)} сут · освещено ${fmt(m.illum * 100)}%</small><small>восход ${tf(mrs.rise)} · заход ${tf(mrs.set)}</small><small>сейчас: азимут ${fmt(mp.az, 0)}°, высота ${fmt(mp.alt, 0)}°</small></div></div>
+        <div class="hm"><svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="20" fill="${sp.alt > 0 ? '#ffb020' : '#5a4a2a'}"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${39 + Math.cos(a) * 26}" y1="${39 + Math.sin(a) * 26}" x2="${39 + Math.cos(a) * 34}" y2="${39 + Math.sin(a) * 34}" stroke="${sp.alt > 0 ? '#ffb020' : '#5a4a2a'}" stroke-width="2.5" stroke-linecap="round"/>` }).join('')}</svg><div><b>Солнце ${sp.alt > 0 ? 'над горизонтом' : 'под горизонтом'}</b><small>восход ${tf(sun.rise)} (${fmt(G.riseAz(G.sunCoords(now).decl, lat) || 0, 1)}°) · закат ${tf(sun.set)}</small><small>день ${dayLen ? fmt(Math.floor(dayLen)) + ' ч ' + fmt(Math.round((dayLen % 1) * 60)) + ' мин' : '—'} · высота сейчас ${fmt(sp.alt, 0)}°</small></div></div>
+      </div>
+      <div class="chips">${ph.map(p => `<span class="tag ${p.q === 2 ? 'g' : ''}">${p.name}: ${df(p.date)}, ${tf(p.date)} · ${daysTo(p.date) <= 0 ? 'сегодня' : 'через ' + daysTo(p.date) + ' дн.'}${p.ecl ? ' · ' + p.ecl : ''}</span>`).join('')}</div>
+      <div class="sec">Что делать сегодня</div>${adv.map(([h, t]) => `<div class="adv"><b>${esc(h)}</b><p>${esc(t)}</p></div>`).join('')}
+      <div class="sec">Места, которые включаются сейчас · ${sites.length}</div>
+      ${sites.length ? sites.map(id => { const d = D_(id), evs = sk.out.filter(e => e.id === id), r2 = G.riseSet(now, t => G.sunPos(t, d.ll[1], d.ll[0]).alt, -0.833); return `<button class="it" data-o="${id}"><b>${esc(d.n)}</b><small>${esc(d.c)} · ${evs.map(e => esc(e.t)).join('; ')} · восход там ${tf(r2.rise)}, закат ${tf(r2.set)} по твоим часам</small></button>` }).join('') + `<button class="big" data-calact="sites">Показать лучи этих мест на карте</button>` : `<p class="note">Сегодня особых дат у мест базы нет. Ближайшая точка года — ${sk.near[0] ? sk.near[0].name : 'см. колесо года ниже'}.</p>`}
+      <div class="sec">Где это применяется больше всего</div>
+      <p class="note">${['ws', 'ss', 'eq', 'd', 'lm'].map(k => `${{ ws: 'Зимнее солнцестояние', ss: 'Летнее солнцестояние', eq: 'Равноденствия', d: 'Особые даты', lm: 'Лунные стояния' }[k]}: ${uniq(SKYEV.filter(e => e.k.startsWith(k)).map(e => e.id)).length}`).join(' · ')}. Зимнее солнцестояние — самая частая привязка: это день, когда свет возвращается, и его отмечали от Ирландии до Китая и Перу.</p>
+      <div class="sec">Месяц</div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button data-calm="-1" aria-label="Предыдущий месяц">◀</button><b>${df(new Date(y, mo, 1), { month: 'long', year: 'numeric' })}</b><button data-calm="1" aria-label="Следующий месяц">▶</button></div>
+      ${monthGrid(y, mo)}
+      <p class="note">● полнолуние / новолуние — рамка клетки · ☀ точка года · ✦ затмение · ◆ особая дата места · внизу клетки — луна и день календаря тишины. Нажми день — карта и небо перейдут на него.</p>
+      <div class="sec">Колесо года</div>${wheelSvg(now)}
+      <div class="sec">Календарь тишины · 13 лун × 28 дней</div>
+      <div class="sum"><b>${sc.quiet ? `День тишины (${sc.n - 363}-й из ${sc.extra})` : `Луна ${sc.luna} · день ${sc.day} · неделя ${sc.week}`}</b><p>Год начинается в зимнее солнцестояние — в день, когда свет поворачивает. 13 лун по 28 дней = 364 дня, плюс ${sc.len - 364 === 1 ? 'один день' : 'два дня'} тишины вне счёта перед новым солнцестоянием. В каждой луне 4 недели по 7 дней — четыре фазы. День ${sc.quiet ? '—' : sc.n + 1} из ${sc.len}, цифровой корень ${sc.quiet ? '—' : G.droot(sc.n + 1)}.</p></div>
+      <div class="lunes">${Array.from({ length: 13 }, (_, i) => { const st = new Date(sc.start.getTime() + i * 28 * 864e5); return `<div class="${!sc.quiet && sc.luna === i + 1 ? 'on' : ''}"><b>${i + 1}</b><small>${df(st, { day: 'numeric', month: 'short' })}</small></div>` }).join('')}<div class="${sc.quiet ? 'on' : ''}"><b>∅</b><small>${df(new Date(sc.start.getTime() + 364 * 864e5), { day: 'numeric', month: 'short' })}</small></div></div>
+      <p class="note">Синодическая луна длится 29,53 дня, поэтому 28-дневная луна календаря каждый месяц сдвигается относительно фаз на 1,5 дня — за год на 19 дней. Это ровно та разница, которую древние «чинили» вставными месяцами.</p>
+      <div class="sec">Циклы и синхронизация сейчас</div>
+      ${cyc.map(x => `<div class="cyc"><div class="slab"><span>${esc(x.n)}</span><b style="color:var(--ink)">${fmt(x.pos, x.unit ? 1 : 1)} из ${fmt(x.len, x.len < 100 ? 2 : 0)} ${x.unit || 'сут'}</b></div><div class="meter"><i style="width:${x.pos / x.len * 100}%"></i></div><small>${esc(x.t)}</small></div>`).join('')}
+      <div class="sec">Резонансы чисел неба</div>
+      ${[['Сарос', '223 синодических месяца = 6585,32 сут ≈ 242 драконических (6585,36) ≈ 239 аномалистических (6585,54). Три ритма Луны сходятся — и затмение повторяется с той же формой через 18 лет 11 дней.'], ['Метон', '235 лунных месяцев = 6939,69 сут ≈ 19 солнечных лет (6939,60). Через 19 лет полнолуния падают на те же даты — на этом стоит еврейский календарь и расчёт Пасхи.'], ['Октаэтерида', '99 лунных месяцев ≈ 8 лет ≈ 5 циклов Венеры. Венера за 8 лет рисует на небе пентаграмму — ту же фигуру, что углы 36° и 72°.'], ['Эпакта', '12 лунных месяцев = 354,37 сут, год — 365,24. Разница 10,88 дня — «лишнее» время, которое каждая культура раскладывает по-своему.'], ['108', 'До Солнца ≈ 108 его диаметров, до Луны в среднем ≈ 110 её диаметров. Поэтому Луна и Солнце на небе почти одного размера и возможны полные затмения. В книге — 108 глав.'], ['18,6', 'Узлы лунной орбиты обходят круг за 18,6 года. В большое стояние (последнее ≈ 2025) луна восходит дальше всего к северу и югу — его ловят Калланиш и Чимни-Рок.']].map(([h, t]) => `<div class="adv"><b>${h}</b><p>${t}</p></div>`).join('')}
+      <div class="sec">Широты-ключи: какую фигуру рисуют лучи солнцестояний</div>
+      <p class="note">На каждой широте восходы и закаты двух солнцестояний образуют крест лучей. На твоей широте (${fmt(lat, 1)}°) летний восход — ${fmt(kl.here || 0, 1)}°. На особых широтах крест становится священной фигурой:</p>
+      ${kl.rows.map(r => `<div class="adv"><b>${fmt(r.L, 2)}° · азимут ${r.A}°</b><p>${esc(r.t)}${r.near.length ? `. На этой широте: ${r.near.map(d => d.n).join(', ')}` : ''}</p></div>`).join('')}
+      <p class="note">Новая находка: Карнак и Луксор стоят ровно на широте двойного квадрата (25,4–25,7°) — их солнечные лучи идут по диагоналям прямоугольника 1×2, излюбленной фигуры египетских планов. Мнайдра на Мальте — на широте гексагона. А восход Луны в большое стояние на широте 47,6° идёт точно на 45° — это широта Карнакских камней в Бретани.</p>
+      <div class="sec">Затмения на 3 года</div>
+      ${ecl.map(p => `<button class="it" data-cday="${p.date.getFullYear()}-${p.date.getMonth()}-${p.date.getDate()}"><b>${df(p.date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${p.ecl}</b><small>${tf(p.date)} по твоим часам · где видно — смотри ночь/день на глобусе в этот момент</small></button>`).join('')}`
+  }
+  function calSites() {
+    const sk = skyToday(S.date), ids = uniq(sk.out.map(e => e.id))
+    const feats = sk.out.map(e => { const d = D_(e.id), k = e.k, decl = k.startsWith('ws') ? -G.EPS : k.startsWith('ss') ? G.EPS : k.startsWith('lm') ? G.EPS + 5.145 : 0, a = G.riseAz(decl, d.ll[1]) || 90, az = k.endsWith('-s') ? 360 - a : a; return ML(G.gcPath(d.ll, G.dest(d.ll, az, 900), 20), { col: k.startsWith('lm') ? '#9fd3ff' : k.startsWith('ws') ? '#ff5a3c' : '#ffb020', w: 2.4 }) })
+    S.pk = { id: 'cal:today', kind: 'sky', title: `Места этого дня: ${ids.length}`, sub: 'лучи восхода и заката, в которые они построены', pts: ids.map(ptOf), feats, bonds: sk.out.map(e => `${nm(e.id)}: ${e.t}`), insights: ['Каждый луч — направление, куда смотрит место в этот день. Длина луча условная, важен азимут: он зависит от широты, поэтому у Ньюгрейнджа и Карнака разные углы при одном и том же смысле.'], hypos: [] }
+    S.pkI = 0; S.card = { pk: S.pk.id }; focusOn(true); drawPkg(); renderPanel(); openSheet('half')
+    map.flyTo({ center: [10, 35], zoom: innerWidth <= 860 ? 0.75 : 1.6, padding: pad(), duration: 1600 })
   }
 
   // ───────────── ритм меридианов и параллелей ─────────────
@@ -1332,7 +1473,7 @@
     $$('#tabs button').forEach(b => b.classList.toggle('on', !S.card && b.dataset.tab === S.tab))
     const B = $('#body')
     if (S.card) { B.innerHTML = S.card.pk && S.pk ? pkPage(S.pk) : S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
-    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, mech: tabMech, facets: tabFacets, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
+    B.innerHTML = ({ find: tabFind, cal: tabCal, atlas: tabAtlas, mech: tabMech, facets: tabFacets, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
     bindBody()
   }
   function tabFind() {
@@ -1489,6 +1630,9 @@
     $$('[data-pk]', B).forEach(b => b.onclick = () => openPkg(b.dataset.pk))
     $$('[data-mech]', B).forEach(b => b.onclick = () => openMech(b.dataset.mech))
     $$('[data-fc]', B).forEach(b => b.onclick = () => openFacet(b.dataset.fc))
+    $$('[data-calm]', B).forEach(b => b.onclick = () => { const cur = S.calM || [S.date.getFullYear(), S.date.getMonth()]; let [y, mo] = cur; mo += +b.dataset.calm; if (mo < 0) { mo = 11; y-- } if (mo > 11) { mo = 0; y++ } S.calM = [y, mo]; const top = B.scrollTop; renderPanel(); B.scrollTop = top })
+    $$('[data-cday]', B).forEach(b => b.onclick = () => { const [y, mo, d] = b.dataset.cday.split('-').map(Number), nd = new Date(S.date); nd.setFullYear(y, mo, d); S.date = nd; S.calM = [y, mo]; renderSky(); const top = B.scrollTop; renderPanel(); B.scrollTop = top; toast('Дата: ' + nd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })) })
+    $$('[data-calact]', B).forEach(b => b.onclick = () => calSites())
     $$('[data-pred]', B).forEach(b => b.onclick = () => { openFacet('preds'); S.pkI = +b.dataset.pred; pkStep(0) })
     $$('[data-netline]', B).forEach(b => b.onclick = () => { const id = b.dataset.netline, ls2 = S.found.filter(f => f.type === 'line' && f.k >= 4 && f.ids.includes(id)); S.pk = { id: 'net:' + id, kind: 'line', title: `Линии через: ${nm(id)}`, sub: `${ls2.length} сильных линий`, pts: [ptOf(id), ...uniq(ls2.flatMap(f => f.ids)).filter(x => x !== id).map(ptOf)], feats: ls2.map(f => ML(G.gcPath(D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll), { col: '#ffd27a', w: 2.4 })), bonds: ls2.map(f => f.ids.map(shortN).join(' → ') + ' · ' + km(f.len)), insights: [], hypos: [] }; S.pkI = 0; S.card = { pk: S.pk.id }; focusOn(true); drawPkg(); renderPanel(); map.flyTo({ center: D_(id).ll, zoom: innerWidth <= 860 ? 1.3 : 1.8, padding: pad(), duration: 1500 }) })
     $$('[data-pkf]', B).forEach(b => b.onclick = () => { S.pkF = b.dataset.pkf; renderPanel() })
