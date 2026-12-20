@@ -59,7 +59,7 @@
 
   /* ---------- переход в игру ---------- */
   function goGame(n) {
-    try { sessionStorage.setItem('iit-go', '1'); if (n) sessionStorage.setItem('iit-gch', String(n)) } catch {}
+    try { sessionStorage.setItem('iit-go', '1'); if (n) sessionStorage.setItem('iit-gch', String(n)); sessionStorage.setItem('iit-ret-url', 'krug/'); sessionStorage.setItem('iit-ret-lbl', 'Кольцо 108') } catch {}
     location.href = '../'
   }
   $('#back').addEventListener('click', e => { e.preventDefault(); goGame(0) })

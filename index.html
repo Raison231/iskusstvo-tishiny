@@ -5616,13 +5616,35 @@ window.krugSnap=krugSnap;setTimeout(krugSnap,2500);setInterval(krugSnap,8000);ad
 let gch=0;try{gch=+(sessionStorage.getItem('iit-gch')||0);sessionStorage.removeItem('iit-gch')}catch(e){}
 if(gch>=1&&gch<=113){try{sessionStorage.setItem('iit-krug-ret',String(gch))}catch(e){}const S_=window.__S&&window.__S();if(S_&&S_.arch&&S_.path){S_.stage='map';setTimeout(()=>{try{if(!$('#map').classList.contains('on'))show('map');openSheet('c'+gch)}catch(e){}},1500)}}
 let rt=0;try{rt=+(sessionStorage.getItem('iit-krug-ret')||0)}catch(e){}
-if(rt&&!$('#krugRet')){const r=document.createElement('button');r.id='krugRet';r.innerHTML='◎ <span>Кольцо 108</span>';r.title='Вернуться на глобус к главе '+rt;r.style.cssText='position:fixed;z-index:60;right:12px;top:calc(12px + env(safe-area-inset-top));min-height:40px;padding:0 14px;border-radius:20px;display:flex;gap:6px;align-items:center;font:700 13px var(--ui);color:#ffd88a;background:rgba(14,19,34,.82);border:1px solid rgba(240,192,96,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)';
-r.onclick=()=>{let n=rt;try{const S_=window.__S();if(S_&&S_.stage==='chap'&&S_.cur)n=S_.cur}catch(e){}krugSnap();location.href='krug/#'+n};document.body.appendChild(r);
-const vis=()=>{const on=['map','chap'].some(id=>{const e=document.getElementById(id);return e&&e.classList.contains('on')});r.style.display=on?'flex':'none'};vis();setInterval(vis,1200)}
+let rU='krug/',rL='Кольцо 108';try{rU=sessionStorage.getItem('iit-ret-url')||rU;rL=sessionStorage.getItem('iit-ret-lbl')||rL}catch(e){}
+if(rt&&!$('#krugRet')){const r=document.createElement('button');r.id='krugRet';r.innerHTML='◎ <span>'+rL+'</span>';r.title='Вернуться на глобус к главе '+rt;r.style.cssText='position:fixed;z-index:60;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:40px;padding:0 14px;border-radius:20px;display:flex;gap:6px;align-items:center;font:700 13px var(--ui);color:#ffd88a;background:rgba(14,19,34,.82);border:1px solid rgba(240,192,96,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)';
+r.onclick=()=>{let n=rt;try{const S_=window.__S();if(S_&&S_.stage==='chap'&&S_.cur)n=S_.cur}catch(e){}krugSnap();location.href=rU.startsWith('vid/')?rU.split(',')[0]+','+n:'krug/#'+n};document.body.appendChild(r);
+const vis=()=>{const e=document.getElementById('chap');r.style.display=e&&e.classList.contains('on')?'flex':'none'};vis();setInterval(vis,1200)}
 const m=$('#map');if(!m||$('#bk108'))return;const b=document.createElement('button');b.id='bk108';
 b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Кольцо 108</span>';
 b.style.cssText='position:absolute;left:14px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:0 15px 0 12px;display:flex;gap:8px;align-items:center;font:700 14px var(--ui);color:#ffd88a;background:rgba(14,19,34,.88);border:1px solid rgba(240,192,96,.5)';
 b.setAttribute('aria-label','Кольцо 108: главы на настоящем глобусе');b.onclick=()=>{krugSnap();location.href='krug/'};m.appendChild(b)})();
+/* ---------- Карта игры: аккуратная раскладка кнопок — правая колонка, ничего не накладывается ---------- */
+(function(){
+if(!document.getElementById('css29')){const c=document.createElement('style');c.id='css29';c.textContent=`
+#rail29{position:absolute;right:10px;z-index:4;display:flex;flex-direction:column-reverse;gap:8px;align-items:center;pointer-events:none}
+#rail29>*{pointer-events:auto}
+#rail29 button{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:56px!important;min-width:0!important;height:56px!important;min-height:0!important;padding:4px 0 0!important;margin:0!important;border-radius:18px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;font-size:0!important;line-height:1!important;overflow:hidden;background:rgba(12,17,32,.72)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#rail29 button svg{width:20px!important;height:20px!important;flex:none}
+#rail29 button::after{content:attr(data-l);font:700 9.5px/1.1 var(--ui,system-ui);letter-spacing:.01em;color:inherit;white-space:nowrap}
+#rail29 button>span,#rail29 button>b,#rail29 button>small{display:none!important}
+#n28.r29{right:78px!important;left:12px!important;width:auto!important;max-width:none!important}
+@media(max-width:520px){#clk{display:none!important}}
+`;document.head.appendChild(c)}
+const ICON={b24:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="19" cy="17" r="1.8"/></svg>'};
+const LBL={b24:'Совет',bk27:'Простр.',bk108:'Кольцо',bkVid:'Виды'};
+function ensureVid(){const m=$('#map');if(!m||$('#bkVid'))return;const b=document.createElement('button');b.id='bkVid';b.setAttribute('aria-label','Виды карты: тор, спираль, подсолнух');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>';b.style.color='#c9b6ff';b.style.border='1px solid rgba(180,156,245,.55)';b.onclick=()=>{try{krugSnap()}catch(e){}location.href='vid/'};m.appendChild(b)}
+function layout(){const m=$('#map');if(!m)return;ensureVid();let r=$('#rail29');if(!r){r=document.createElement('div');r.id='rail29';m.appendChild(r)}
+['b24','bk27','bk108','bkVid'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(b.parentElement!==r)r.appendChild(b);b.dataset.l=LBL[id];b.title=b.title||LBL[id];if(id==='b24'&&!b.querySelector('svg')){b.insertAdjacentHTML('afterbegin',ICON.b24)}});
+const d=document.querySelector('#map .dock')||document.querySelector('.dock');const db=d?d.getBoundingClientRect():null;const bottom=db&&db.height?Math.max(12,innerHeight-db.top+10):90;r.style.bottom=bottom+'px';
+const n=$('#n28');if(n){n.classList.add('r29');n.style.bottom=bottom+'px'}}
+layout();setInterval(layout,1500);addEventListener('resize',layout)
+})();
 /* ---------- Вход через главное меню: сохранения, перенос, продолжение с места ---------- */
 (function(){
 const hasTrace=()=>{try{const S_=window.__S&&window.__S();if(S_&&S_.arch)return true;if(heroes().length)return true;return Object.keys(localStorage).some(k=>/^iit-(slot|hero|backup)-/.test(k))}catch(e){return false}};
