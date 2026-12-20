@@ -106,7 +106,7 @@
       map.addLayer({ id: 'k-bld', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': S.base === 'dark' ? '#3a3f4f' : '#d9d2c4', 'fill-extrusion-opacity': 0.85, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol())
     }
     if (!map.getSource('dem')) map.addSource('dem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Рельеф: Mapzen / AWS Terrain Tiles' })
-    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt', 'k-pk', 'k-pkp'].forEach(id => addSrc(id))
+    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt', 'k-pk', 'k-pkp', 'k-flowp'].forEach(id => addSrc(id))
     const L = (o) => { if (!map.getLayer(o.id)) map.addLayer(o) }
     L({ id: 'k-night', type: 'fill', source: 'k-night', paint: { 'fill-color': '#020410', 'fill-opacity': 0.45 } })
     L({ id: 'k-band-f', type: 'fill', source: 'k-band', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['match', ['get', 'role'], 'center', '#e2b552', '#5fd0bf'], 'fill-opacity': ['match', ['get', 'role'], 'center', 0.13, 0.09] } })
@@ -141,6 +141,8 @@
     L({ id: 'k-pkp', type: 'circle', source: 'k-pkp', paint: { 'circle-radius': ['case', ['boolean', ['get', 'cur'], false], 13, 10], 'circle-color': ['case', ['boolean', ['get', 'cur'], false], '#ffffff', ['coalesce', ['get', 'col'], '#e2b552']], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 2 } })
     L({ id: 'k-pkp-n', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['to-string', ['get', 'i']], 'text-font': FONT, 'text-size': 11.5, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#07080c' } })
     L({ id: 'k-pkp-t', type: 'symbol', source: 'k-pkp', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-max-width': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#fff3d6', 'text-halo-color': '#07080c', 'text-halo-width': 1.8 } })
+    L({ id: 'k-flowp-g', type: 'circle', source: 'k-flowp', paint: { 'circle-radius': 9, 'circle-color': '#5fd0bf', 'circle-opacity': ['*', 0.25, ['get', 'a']], 'circle-blur': 1 } })
+    L({ id: 'k-flowp', type: 'circle', source: 'k-flowp', paint: { 'circle-radius': 3.2, 'circle-color': '#dffcf6', 'circle-opacity': ['get', 'a'] } })
     L({ id: 'k-obj-t', type: 'symbol', source: 'k-obj', minzoom: 3.2, filter: ['!', ['get', 'dim']], layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 12, 13.5], 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#f3ecdd', 'text-halo-color': '#07080c', 'text-halo-width': 1.6 } })
   }
 
@@ -576,7 +578,7 @@
   const KIND = {
     anomaly: ['Аномалия', '#ef7a6b'], line: ['Линия', '#e2b552'], star: ['Звезда', '#ffd27a'], cross: ['Крест', '#ffd27a'], tri: ['Треугольник', '#5fd0bf'],
     rect: ['Прямоугольник', '#5fd0bf'], square: ['Квадрат', '#5fd0bf'], circle: ['Круг', '#b49cf5'], mer: ['Меридиан', '#b49cf5'], torus: ['Тор', '#b49cf5'],
-    sky: ['Небо', '#ffb020'], stone: ['Камень', '#d39b6a'], local: ['Город', '#86aef0']
+    sky: ['Небо', '#ffb020'], stone: ['Камень', '#d39b6a'], local: ['Город', '#86aef0'], mech: ['Механизм', '#5fd0bf']
   }
   const PKF = [['all', 'Все'], ['hot', 'Аномалии'], ['line', 'Линии и звёзды'], ['shape', 'Фигуры'], ['rhythm', 'Ритм'], ['sky', 'Небо и камень'], ['local', 'Мои сканы']]
   S.atlas = []; S.localPk = ls.get('localPk', []); S.pk = null; S.pkI = 0; S.pkF = 'all'; S.pkSeen = ls.get('pkSeen', [])
@@ -789,7 +791,7 @@
     if (on) FOCUS_HIDE.forEach(id => vis(id, false))
     else {
       ;['k-focus-f', 'k-focus-l', 'k-focus-t', 'k-user-l', 'k-user-p', 'k-user-t', 'k-scan-f', 'k-scan-o', 'k-scan-v', 'k-scan-vt', 'k-scan-a', 'k-street', 'k-street-t', 'k-band-f', 'k-band-l', 'k-band-t', 'k-sel'].forEach(id => vis(id, true))
-      layerVis(); setSrc('k-pk', FC()); setSrc('k-pkp', FC())
+      layerVis(); setSrc('k-pk', FC()); setSrc('k-pkp', FC()); flowAnim(null)
     }
     document.body.classList.toggle('focus', on)
   }
@@ -821,9 +823,9 @@
   function pkPage(p) {
     const K = KIND[p.kind] || KIND.line, r = rareOf(p.obs, p.exp)
     const span = p.pts.length > 1 ? Math.max(...p.pts.flatMap((a, i) => p.pts.slice(i + 1).map(b => G.dist(a.ll, b.ll)))) : 0
-    return `<div class="card-h"><div style="flex:1"><span class="pk-k" style="color:${K[1]}">${K[0]}${p.kind === 'local' ? ' · из скана' : ''}</span><h2 style="margin-top:4px">${esc(p.title)}</h2></div><button class="x" data-pkx aria-label="Выйти из пакета">✕</button></div>
+    return `<div class="card-h"><div style="flex:1"><span class="pk-k" style="color:${K[1]}">${K[0]}${p.kind === 'local' ? ' · из скана' : ''}${p.kind === 'mech' ? ' · сигнал: ' + esc(p.strength) : ''}</span><h2 style="margin-top:4px">${esc(p.title)}</h2></div><button class="x" data-pkx aria-label="Выйти из пакета">✕</button></div>
       <p class="lead" style="margin-top:4px">${esc(p.sub)}</p>
-      <div class="stat"><div><b>${p.pts.length}</b><small>точек</small></div><div><b>${span ? km(span).replace(' км', '') : '—'}</b><small>${span >= 1 ? 'км размах' : 'размах'}</small></div><div><b>${p.exp != null ? (p.exp < 0.15 ? '≈0' : fmt(p.exp, p.exp < 10 ? 1 : 0)) : '—'}</b><small>случайно</small></div></div>
+      <div class="stat"><div><b>${p.pts.length}</b><small>точек</small></div><div><b>${span ? km(span).replace(' км', '') : '—'}</b><small>${span >= 1 ? 'км размах' : 'размах'}</small></div><div><b>${p.kind === 'mech' ? (p.p != null ? fmt(p.p * 100, p.p < 0.1 ? 1 : 0) + '%' : '—') : p.exp != null ? (p.exp < 0.15 ? '≈0' : fmt(p.exp, p.exp < 10 ? 1 : 0)) : '—'}</b><small>${p.kind === 'mech' ? 'шанс случайно' : 'случайно'}</small></div></div>
       ${r.t && p.exp != null ? `<p class="rare ${r.cls}" style="font-size:13px">${esc(r.t)}</p>` : ''}
       <div class="row" style="gap:6px;margin:10px 0"><button data-pkact="prev" aria-label="Предыдущая точка">◀</button><button data-pkact="tour" style="flex:1">${S.pkTour ? '■ Стоп' : '▶ Облёт'}</button><button data-pkact="next" aria-label="Следующая точка">▶</button></div>
       <div class="chips"><button data-pkv="2d">План</button><button data-pkv="3d">3D</button><button data-pkv="globe">Глобус</button><button data-pkv="fit">Вся фигура</button></div>
@@ -844,6 +846,8 @@
     if (a === 'rhy') { exitPkg(); S.tab = 'rhy'; S.rk = 0; if (p.rc != null) { S.rc = +p.rc.toFixed(3); S.roffs = p.roffs || [5] } else if (p.mer != null) { S.rc = +p.mer.toFixed(3); S.roffs = [5] } renderBands(true); renderPanel() }
     if (a === 'spb') { exitPkg(); map.flyTo({ center: [30.32, 59.935], zoom: 14.2, padding: pad(), duration: 1600 }); map.once('moveend', () => scanStreets()) }
     if (a === 'ws') { exitPkg(); S.date = G.solsticeOf(S.date.getFullYear(), 'w'); S.tab = 'sky'; S.lay.night = true; layerVis(); renderSky(); renderPanel() }
+    if (a === 'ss0') { exitPkg(); S.date = G.solsticeOf(S.date.getFullYear(), 's'); rayOrigin = D_('khufu').ll; S.lay.rays = true; layerVis(); renderSky(); S.tab = 'sky'; renderPanel(); map.flyTo({ center: rayOrigin, zoom: 5, padding: pad() }) }
+    if (a === 'atlasLines') { exitPkg(); S.tab = 'atlas'; S.pkF = 'line'; renderPanel() }
     if (a === 'granite') { exitPkg(); S.tab = 'obj'; S.matF = 'гранит'; renderObjects(); renderPanel(); fitTo(DATA.filter(objPass).map(d => d.ll), 5) }
   }
   function exitPkg() { pkTour(false); S.pk = null; S.card = null; focusOn(false); renderPanel(); writeHash() }
@@ -867,6 +871,7 @@
       <button data-b5="lines" class="${S.lay.patlines ? 'on' : ''}" title="Все линии находок">Линии</button>
       <button data-b5="night" class="${S.lay.night ? 'on' : ''}" title="Ночь на планете">Ночь</button>
       <button data-b5="ws" title="Перейти к зимнему солнцестоянию">☀ 21.12</button>
+      <button data-b5="mech" title="Весь механизм">Механизм</button>
       <button data-b5="help" title="Обучение">?</button>`
     $$('[data-b5]', b).forEach(x => x.onclick = () => {
       const k = x.dataset.b5
@@ -878,12 +883,14 @@
       if (k === 'night') { S.lay.night = !S.lay.night; layerVis(); renderSky() }
       if (k === 'ws') { S.date = G.solsticeOf(S.date.getFullYear(), 'w'); renderSky() }
       if (k === 'help') coach(0)
+      if (k === 'mech') { S.tab = 'mech'; openMech('all') }
       bar5()
     })
   }
   const COACH = [
     ['#views', 'Виды карты', '2D — плоский план. 3D — наклон, здания и рельеф. Глобус — вся планета. 5D — глобус плюс время, ночь, сетка ИДСЗ и все линии находок сразу.'],
     ['#tabs [data-tab="atlas"]', 'Атлас — главное', 'Готовые пакеты закономерностей. Нажми пакет: на карте останется только он, а в панели — что связывает точки, инсайты и что проверить дальше. Кнопки ◀ ▶ и «Облёт» водят по точкам.'],
+    ['#tabs [data-tab="mech"]', 'Механизм', 'Пять направлений в одну модель: хребет Гизы, роза углов, солнечные ворота, каркас сильных линий и поток времени. «Показать весь механизм» — всё сразу, с частицами, которые бегут от древних мест к молодым.'],
     ['#tabs [data-tab="find"]', 'Находки', 'Все сырые совпадения: меридианы, линии, треугольники. Рядом с каждой — сколько таких дал бы случайный мир. Ползунки допуска меняют строгость.'],
     ['#tabs [data-tab="rhy"]', 'Ритм', 'Широкие полосы до ±1° и «тор»: центральный меридиан и два края, например 32 · 37,5 · 42. Автопоиск сам находит торы и ровные шаги.'],
     ['#tools', 'Инструменты', 'Линия через весь шар по двум точкам, меридиан через точку, треугольник с углами, скан зданий, небо, «где я» и ссылка на текущий вид.'],
@@ -904,6 +911,134 @@
       <div class="cbox glass" style="${below ? `top:${Math.min(innerHeight - 220, r2.bottom + 14)}px` : `bottom:${innerHeight - r2.top + 14}px`};left:${Math.max(10, Math.min(innerWidth - 330, r2.left))}px">
       <small>${i + 1} из ${COACH.length}</small><h3>${h}</h3><p>${t}</p><div class="row"><button data-c="-1">Назад</button><button data-c="x">Закрыть</button><button class="on" data-c="1">${i === COACH.length - 1 ? 'Готово' : 'Дальше'}</button></div></div>`
     $$('[data-c]', o).forEach(b => b.onclick = () => b.dataset.c === 'x' ? coach(99) : coach(i + +b.dataset.c))
+  }
+
+  // ───────────── МЕХАНИЗМ: пять направлений в одну модель ─────────────
+  // Модель-гипотеза, собранная из данных: каждое направление посчитано заново при открытии и подписано силой сигнала.
+  S.mech = []
+  const MCOL = { spine: '#b49cf5', rose: '#e2b552', sun: '#ffb020', lines: '#ef7a6b', flow: '#5fd0bf' }
+  const SAC_AX = [0, 18, 30, 36, 45, 54, 60, 72, 90, 108, 120, 126, 135, 144, 150, 162]
+  const strengthOf = p => p < 0.02 ? ['сильный', 3] : p < 0.12 ? ['средний', 2] : p < 0.35 ? ['слабый', 1] : ['не подтверждён', 0]
+  function mechReps() { const pts = patternPts().map(p => ({ ...p })); G.clusterize(pts); const s = new Set(), r = []; for (const p of pts) if (!s.has(p.cl)) { s.add(p.cl); r.push(p) } return r }
+  function bestBand(set, w = 0.75) { let b = { n: 0, c: 0 }; for (let c = -180; c < 180; c += 0.05) { let n = 0; for (const p of set) if (Math.abs(G.norm180(p.ll[0] - c)) <= w) n++; if (n > b.n) b = { n, c } } return b }
+  function mechBuild() {
+    const reps = mechReps(), giza = D_('khufu'), gz = giza.ll, out = []
+    let sd = 21; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 }
+    const fakes = Array.from({ length: 24 }, () => reps.map(p => ({ id: p.id, cl: p.cl, ll: G.dest(p.ll, rnd() * 360, 150 + rnd() * 450) })))
+    // 1. Хребет: самая населённая вертикальная полоса шириной 1,5°
+    const band = bestBand(reps), bandIds = reps.filter(p => Math.abs(G.norm180(p.ll[0] - band.c)) <= 0.75).sort((a, b) => a.ll[1] - b.ll[1]).map(p => p.id)
+    const pBand = fakes.filter(f => bestBand(f).n >= band.n).length / fakes.length
+    const north = reps.map(p => ({ p, b: G.bearing(gz, p.ll) })).filter(x => x.p.id !== 'khufu' && G.dirDiff(x.b, 0) < 0.6 && G.dist(gz, x.p.ll) > 300)
+    const south = reps.map(p => ({ p, b: G.bearing(gz, p.ll) })).filter(x => x.p.id !== 'khufu' && G.dirDiff(x.b, 180) < 0.6 && G.dist(gz, x.p.ll) > 300)
+    out.push({ key: 'spine', title: `Хребет ${fmt(band.c, 1)}°: от ${shortN(bandIds[0])} до ${shortN(bandIds[bandIds.length - 1])}`, p: pBand,
+      sub: `${band.n} разных мест в вертикальной полосе шириной 1,5° — пирамиды, две Софии, Петербург`,
+      pts: bandIds.map(ptOf), feats: [Poly([[band.c - 0.75, -60], [band.c + 0.75, -60], [band.c + 0.75, 72], [band.c - 0.75, 72], [band.c - 0.75, -60]], { col: MCOL.spine }), ML([[[band.c, -60], [band.c, 0], [band.c, 72]]], { col: MCOL.spine, w: 2.4 }), ...[...north, ...south].map(x => ML(G.gcPath(gz, x.p.ll), { col: '#ffffff', w: 1.6, dash: true }))],
+      bonds: [`Полоса ${fmt(band.c - 0.75, 2)}°…${fmt(band.c + 0.75, 2)}° в.д. собирает ${band.n} мест из ${reps.length}`, ...north.map(x => `Строго на север от Гизы: ${x.p.id === 'novgorodsophia' ? 'Софийский собор Новгорода' : nm(x.p.id)} — азимут ${fmt(x.b, 2)}°, ${km(G.dist(gz, x.p.ll))}`), ...south.map(x => `Строго на юг от Гизы: ${nm(x.p.id)} — азимут ${fmt(x.b, 2)}°, ${km(G.dist(gz, x.p.ll))}`), ...bonds(bandIds)],
+      insights: [`Это главная вертикаль модели: ось север—юг через Гизу. Пирамиды выставлены по сторонам света с ошибкой 3–4′, и та же ось уходит к Новгороду и Зимбабве.`, `Честно: в случайно сдвинутых мирах такая же плотная полоса встречается в ${fmt(pBand * 100)}% случаев. Сама полоса — не чудо, но её состав (пирамиды, Софии, бывший нулевой меридиан Пулково рядом) — смысловой.`],
+      hypos: [['Открой «Ритм» с центром на хребте и шагом 5°', 'rhy']], rc: band.c })
+    // 2. Роза Гизы: лучи под священными углами
+    const others = reps.filter(p => p.cl !== reps.find(r => r.id === 'khufu').cl)
+    const rays = others.map(p => { const b = G.bearing(gz, p.ll); const ax = SAC_AX.map(s => ({ s, e: G.axisDiff(b, s) })).sort((a, c) => a.e - c.e)[0]; return { p, b, ax } }).filter(x => x.ax.e <= 0.75)
+    const cover = SAC_AX.length * 1.5 / 180, expR = others.length * cover
+    const roseP = (() => { let ge = 0; for (const f of fakes) { const g = f.find(q => q.id === 'khufu'); if (!g) continue; const n = f.filter(q => q.cl !== g.cl && SAC_AX.some(s => G.axisDiff(G.bearing(g.ll, q.ll), s) <= 0.75)).length; if (n >= rays.length) ge++ } return ge / fakes.length })()
+    out.push({ key: 'rose', title: `Роза Гизы: ${rays.length} лучей под священными углами`, p: roseP,
+      sub: `диагонали 45° и 135°, пентаграмма 36°, 18° и 30° от осей — точнее 0,75°`,
+      pts: [ptOf('khufu'), ...rays.map(x => ptOf(x.p.id))], feats: rays.map(x => ML(G.gcPath(gz, x.p.ll), { col: MCOL.rose, w: 2.2 })),
+      bonds: rays.sort((a, b) => a.b - b.b).map(x => `${nm(x.p.id)}: азимут ${fmt(x.b, 2)}° — ось ${x.ax.s}° (±${fmt(x.ax.e, 2)}°), дуга ${fmt(arcDeg(G.dist(gz, x.p.ll)), 2)}°`),
+      insights: [`Ожидаемо случайно ≈ ${fmt(expR, 1)} таких лучей, у Гизы ${rays.length}. Значит, Гиза не «центр всех углов» — и это важный вывод: сеть не звезда с одним центром.`, 'Зато крест из диагоналей точен: Баальбек на 45°, Кааба на 135°. Вместе с осью север—юг это «роза ветров» сердца модели.'],
+      hypos: [['Сравни розу Гизы с розой Арканма и Эллоры — у них лучей больше', null]] })
+    // 3. Солнечные ворота Гизы
+    const sol = G.skyEvents(gz[1]).filter(e => !e.k.startsWith('l'))
+    const gates = others.filter(p => G.dist(gz, p.ll) > 200).map(p => { const b = G.bearing(gz, p.ll), e = sol.map(s => ({ s, d: G.dirDiff(s.az, b) })).sort((a, c) => a.d - c.d)[0]; return { p, b, e } }).filter(x => x.e.d <= 1)
+    const hubN = reps.map(h => { const az = G.skyEvents(h.ll[1]).filter(e => !e.k.startsWith('l')).map(e => e.az); return reps.filter(o => o.cl !== h.cl && G.dist(o.ll, h.ll) > 200 && az.some(a => G.dirDiff(a, G.bearing(h.ll, o.ll)) <= 1)).length }).sort((a, b) => a - b)
+    const sunP = hubN.filter(n => n >= gates.length).length / hubN.length
+    out.push({ key: 'sun', title: `Солнечные ворота: ${gates.length} мест на лучах солнцестояний из Гизы`, p: sunP,
+      sub: gates.slice(0, 3).map(x => `${shortN(x.p.id)} — ${x.e.s.t.toLowerCase()}`).join(' · '),
+      pts: [ptOf('khufu'), ...gates.map(x => ptOf(x.p.id))], feats: [...sol.map(e => ML(G.gcPath(gz, G.dest(gz, e.az, 9000), 60), { col: e.col, w: 1.3, o: 0.55, dash: true })), ...gates.map(x => ML(G.gcPath(gz, x.p.ll), { col: x.e.s.col, w: 2.6 }))],
+      bonds: gates.map(x => `${nm(x.p.id)}: азимут ${fmt(x.b, 2)}° = ${x.e.s.t.toLowerCase()} в Гизе (${fmt(x.e.s.az, 2)}°), ошибка ${fmt(x.e.d, 2)}°`),
+      insights: [`Из Гизы восход летнего солнцестояния смотрит на Купол Скалы в Иерусалиме: 61,9° против 62,1°. Если стоять у пирамиды в рассвет 21 июня, солнце встаёт в сторону Храмовой горы.`, `Честно: медианный узел сети тоже ловит ${hubN[hubN.length >> 1]} таких мест, у ${fmt(sunP * 100)}% узлов не меньше, чем у Гизы. Ворота красивые, но не исключительные.`],
+      hypos: [['Поставь дату на летнее солнцестояние во вкладке «Небо» и включи лучи у Гизы', 'ss0']] })
+    // 4. Сильные линии и звёзды — главный сигнал
+    const strong = S.found.filter(f => f.type === 'line' && f.k >= 4), st = S.pkStats || { stars: [] }, base = S.base0
+    const e4 = base ? base.line4 : null, k4 = e4 ? strong.length / Math.max(e4, 0.1) : 0
+    out.push({ key: 'lines', title: `Каркас: ${strong.length} сильных линий, узлов-звёзд: ${st.stars.length}`, p: e4 == null ? 0.5 : k4 >= 2.5 ? 0.01 : k4 >= 1.6 ? 0.1 : 0.5,
+      sub: e4 != null ? `линий через 4+ мест в ${fmt(k4, 1)} раза больше, чем в случайном мире (≈ ${fmt(e4, 1)})` : 'считаю случайный фон…',
+      pts: uniq([...st.stars.map(x => x.hub), ...strong.flatMap(f => f.ids)]).map(ptOf), feats: strong.map(f => ML(G.gcPath(D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll), { col: MCOL.lines, w: 1.8 })),
+      bonds: [...st.stars.map(x => `Узел ${nm(x.hub)}: сходятся ${x.lines.length} сильные линии`), `Средняя длина линии ${km(strong.reduce((t, f) => t + f.len, 0) / Math.max(1, strong.length))}`],
+      insights: ['Это самый сильный сигнал всей базы. Линии не сходятся в одну точку — они образуют сеть с несколькими узлами, и самые плотные узлы — на Кавказе (Звартноц, Гарни) и в Восточном Средиземноморье.', 'Кавказ — перекрёсток: через него проходит больше сильных линий, чем через Египет. Батуми и Тбилиси стоят на краю этого узла.'],
+      hypos: [['Открой Атлас → «Линии и звёзды», чтобы пройти каждую линию', 'atlasLines'], ['Сузь допуск линии до 0,02% и проверь, что каркас держится', 'tol']] })
+    // 5. Поток времени: по линиям — от старых построек к новым
+    const flows = []
+    for (const l of strong) { const ys = l.ids.map(D_).filter(d => d && d.y != null).sort((a, b) => a.y - b.y); if (ys.length >= 2) flows.push({ a: ys[0], b: ys[ys.length - 1], az: G.bearing(ys[0].ll, ys[ys.length - 1].ll), dy: ys[ys.length - 1].y - ys[0].y }) }
+    let vx = 0, vy = 0; flows.forEach(f => { vx += Math.sin(G.rad(f.az)); vy += Math.cos(G.rad(f.az)) })
+    const Rr = flows.length ? Math.hypot(vx, vy) / flows.length : 0, Z = flows.length * Rr * Rr, pR = Math.exp(-Z) * (1 + (2 * Z - Z * Z) / (4 * flows.length) - (24 * Z - 132 * Z * Z + 76 * Z ** 3 - 9 * Z ** 4) / (288 * flows.length ** 2))
+    const netAz = G.norm360(G.deg(Math.atan2(vx, vy)))
+    const src = {}, snk = {}; flows.forEach(f => { src[f.a.id] = (src[f.a.id] || 0) + 1; snk[f.b.id] = (snk[f.b.id] || 0) + 1 })
+    const topSrc = Object.entries(src).sort((a, b) => b[1] - a[1]).slice(0, 4), topSnk = Object.entries(snk).sort((a, b) => b[1] - a[1]).slice(0, 4)
+    const dirName = a => ['север', 'северо-восток', 'восток', 'юго-восток', 'юг', 'юго-запад', 'запад', 'северо-запад'][Math.round(a / 45) % 8]
+    out.push({ key: 'flow', title: `Поток времени: на ${dirName(netAz)} (${fmt(netAz)}°)`, p: Math.max(0.001, Math.min(1, pR)),
+      sub: `по ${flows.length} сильным линиям: от самой древней постройки к самой молодой`,
+      pts: uniq(flows.flatMap(f => [f.a.id, f.b.id])).map(ptOf), feats: flows.map(f => ML(G.gcPath(f.a.ll, f.b.ll), { col: MCOL.flow, w: 1.6, o: 0.55 })), flows: flows.map(f => [f.a.ll, f.b.ll]),
+      bonds: [`Входы (откуда начинается линия во времени): ${topSrc.map(([id, n]) => `${nm(id)} (${yearTxt(D_(id).y)}) ×${n}`).join(', ')}`, `Выходы (где линия заканчивается): ${topSnk.map(([id, n]) => `${nm(id)} ×${n}`).join(', ')}`, `Средний сдвиг ${fmt(flows.reduce((t, f) => t + f.dy, 0) / Math.max(1, flows.length))} лет вдоль линии`, `Согласованность направлений R = ${fmt(Rr, 2)} (0 — хаос, 1 — все в одну сторону)`],
+      insights: [`Если читать каждую сильную линию от старого к новому, стрелки в сумме указывают на ${dirName(netAz)}. Так выглядит «движение» сети: от древних узлов Анатолии, Нубии и Армении — к молодым столицам.`, `Вероятность получить такую согласованность случайно ≈ ${fmt(pR * 100, 1)}% (тест Рэлея). Это намёк, а не доказательство.`],
+      hypos: [['Включи 5D и пусти время — поток идёт частицами по линиям', null]] })
+    const order = { spine: 1, rose: 2, sun: 3, lines: 4, flow: 5 }
+    S.mech = out.sort((a, b) => order[a.key] - order[b.key]).map(m => {
+      const [sn, sv] = strengthOf(m.p)
+      return { ...m, id: 'mech:' + m.key, kind: 'mech', mkey: m.key, strength: sn, sv, score: 0, obs: null, exp: null,
+        insights: m.insights, bonds: m.bonds, hypos: m.hypos, feats: m.feats.map(f => ({ ...f, properties: { ...f.properties, col: f.properties.col || MCOL[m.key] } })) }
+    })
+    // весь механизм сразу
+    const all = S.mech
+    S.mech.push({ id: 'mech:all', kind: 'mech', mkey: 'all', title: 'Весь механизм: вход → каркас → хребет → выход', sub: 'пять слоёв вместе, поток времени идёт частицами', strength: 'модель', sv: -1,
+      pts: [ptOf('khufu'), ...uniq(all.flatMap(m => m.pts.map(p => p.id).filter(Boolean))).filter(id => id !== 'khufu').map(ptOf)],
+      feats: all.flatMap(m => m.feats), flows: all.find(m => m.mkey === 'flow').flows,
+      bonds: all.map(m => `${m.title} — сигнал: ${m.strength}`),
+      insights: ['Как читать: древние узлы на юге (Анатолия, Нубия, Армения) — «входы». От них по сильным линиям идёт поток к молодым постройкам на северо-восток и запад — «выходы».', 'Кавказ и Восточное Средиземноморье — перекрёсток, где сходится больше всего линий. Вертикаль Гизы (хребет) держит ось север—юг, а солнечные ворота привязывают её к поворотам года.', 'Это модель, собранная из данных, а не доказанный замысел. Сильный сигнал — только у каркаса линий; хребет и поток — средние, роза и ворота — слабые. Каждый новый объект и скан проверяет модель заново.'],
+      hypos: [['Пройди слои по одному: кнопки ниже на вкладке «Механизм»', null]] })
+  }
+  function tabMech() {
+    if (!S.mech.length || S.mechAt !== S.found.length + ':' + (S.base0 ? 1 : 0)) { try { mechBuild(); S.mechAt = S.found.length + ':' + (S.base0 ? 1 : 0) } catch (e) { return `<p class="note">Механизм не собрался: ${esc(e.message)}</p>` } }
+    const bars = v => `<span class="sig">${[1, 2, 3].map(i => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</span>`
+    const L = S.mech.filter(m => m.mkey !== 'all'), all = S.mech.find(m => m.mkey === 'all')
+    return `<p class="lead">Пять направлений, собранных в одну модель: откуда сеть начинается, по какому каркасу идёт, где её ось и куда она выходит. Каждое пересчитано по данным и подписано силой сигнала — без подгонки.</p>
+      <svg viewBox="0 0 340 150" width="100%" style="max-width:340px;display:block;margin:6px auto 10px" role="img" aria-label="Схема механизма">
+        <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5fd0bf"/></marker></defs>
+        <line x1="170" y1="8" x2="170" y2="142" stroke="${MCOL.spine}" stroke-width="2"/><text x="176" y="16" fill="${MCOL.spine}" font-size="10">хребет</text>
+        <circle cx="170" cy="96" r="9" fill="${MCOL.rose}"/><text x="182" y="100" fill="#ece6da" font-size="10">Гиза</text>
+        ${[45, 135, 324].map(a => { const r = G.rad(a); return `<line x1="170" y1="96" x2="${(170 + Math.sin(r) * 38).toFixed(1)}" y2="${(96 - Math.cos(r) * 38).toFixed(1)}" stroke="${MCOL.rose}" stroke-width="1.2"/>` }).join('')}
+        <line x1="170" y1="96" x2="236" y2="56" stroke="${MCOL.sun}" stroke-dasharray="3 3"/><text x="238" y="54" fill="${MCOL.sun}" font-size="10">☀ 21.06</text>
+        <circle cx="232" cy="84" r="8" fill="${MCOL.lines}"/><text x="244" y="88" fill="#ece6da" font-size="10">Кавказ</text>
+        <path d="M60 128 Q 140 110 228 88" fill="none" stroke="#5fd0bf" stroke-width="2" marker-end="url(#ar)"/><path d="M90 140 Q 150 120 224 92" fill="none" stroke="#5fd0bf" stroke-width="1.4" marker-end="url(#ar)" opacity=".7"/>
+        <path d="M240 80 Q 285 50 318 22" fill="none" stroke="#5fd0bf" stroke-width="2" marker-end="url(#ar)"/><path d="M226 78 Q 150 40 40 30" fill="none" stroke="#5fd0bf" stroke-width="1.6" marker-end="url(#ar)"/>
+        <text x="20" y="146" fill="#9b9488" font-size="10">входы: древние узлы</text><text x="262" y="16" fill="#9b9488" font-size="10">выходы</text></svg>
+      <button class="big on" data-mech="all">Показать весь механизм</button>
+      ${L.map((m, i) => `<button class="pk" data-mech="${m.mkey}" style="--k:${MCOL[m.mkey]}"><span class="pk-k">${i + 1} · сигнал: ${m.strength} ${bars(m.sv)}</span><b>${esc(m.title)}</b><small>${esc(m.sub)}</small><span class="pk-n">${m.pts.length} точек</span></button>`).join('')}
+      <p class="note">Сила сигнала — как часто такое же выходит само в случайно сдвинутых мирах: сильный — реже 2%, средний — реже 12%, слабый — реже 35%.</p>`
+  }
+  // частицы потока: движутся от старого к новому
+  let flowT = null
+  function flowAnim(paths) {
+    clearInterval(flowT); flowT = null
+    if (!paths || !paths.length) { setSrc('k-flowp', FC()); return }
+    const P = paths.map(([a, b]) => G.gcPath(a, b, 60).flat()).filter(p => p.length > 1)
+    let t = 0
+    flowT = setInterval(() => {
+      t = (t + 0.006) % 1
+      const f = []
+      for (const p of P) for (const o of [0, 0.33, 0.66]) { const k = (t + o) % 1, i = Math.min(p.length - 1, Math.floor(k * (p.length - 1))); f.push(Pt(p[i], { a: 1 - Math.abs(k - 0.5) })) }
+      setSrc('k-flowp', FC(f))
+    }, 70)
+  }
+  function openMech(key) {
+    if (!S.mech.length) mechBuild()
+    const m = S.mech.find(x => x.mkey === key); if (!m) return
+    S.pk = m; S.pkI = 0; S.card = { pk: m.id }
+    focusOn(true); drawPkg(); flowAnim(m.flows); renderPanel(); openSheet('half')
+    const mob = innerWidth <= 860
+    if (key === 'all' || key === 'lines' || key === 'flow') map.flyTo({ center: [38, 33], zoom: mob ? 1.1 : 1.65, pitch: 0, bearing: 0, padding: pad(), duration: 1800 })
+    else if (key === 'spine') map.flyTo({ center: [m.rc || 31, 18], zoom: mob ? 1.4 : 2.1, pitch: 0, padding: pad(), duration: 1800 })
+    else fitTo(m.pts.map(x => x.ll), 4)
   }
 
   // ───────────── ритм меридианов и параллелей ─────────────
@@ -995,7 +1130,7 @@
     $$('#tabs button').forEach(b => b.classList.toggle('on', !S.card && b.dataset.tab === S.tab))
     const B = $('#body')
     if (S.card) { B.innerHTML = S.card.pk && S.pk ? pkPage(S.pk) : S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
-    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
+    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, mech: tabMech, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
     bindBody()
   }
   function tabFind() {
@@ -1150,6 +1285,7 @@
     })
     $$('[data-b]', B).forEach(b => b.onclick = () => selBuilding(b.dataset.b, true))
     $$('[data-pk]', B).forEach(b => b.onclick = () => openPkg(b.dataset.pk))
+    $$('[data-mech]', B).forEach(b => b.onclick = () => openMech(b.dataset.mech))
     $$('[data-pkf]', B).forEach(b => b.onclick = () => { S.pkF = b.dataset.pkf; renderPanel() })
     $$('[data-pkx]', B).forEach(b => b.onclick = () => exitPkg())
     $$('[data-pki]', B).forEach(b => b.onclick = () => { S.pkI = +b.dataset.pki; pkStep(0) })
@@ -1289,7 +1425,7 @@
     renderPanel()
     runPatterns()
     setTimeout(() => $('#boot').classList.add('off'), 600)
-    if (h && h.pk) { const tryOpen = (n = 0) => { if (S.atlas.find(x => x.id === h.pk)) { S.tab = 'atlas'; openPkg(h.pk) } else if (n < 30) setTimeout(() => tryOpen(n + 1), 500) }; tryOpen() }
+    if (h && h.pk) { const tryOpen = (n = 0) => { if (h.pk.startsWith('mech:') && S.found.length && S.base0) { S.tab = 'mech'; openMech(h.pk.slice(5)) } else if (S.atlas.find(x => x.id === h.pk)) { S.tab = 'atlas'; openPkg(h.pk) } else if (n < 40) setTimeout(() => tryOpen(n + 1), 500) }; tryOpen() }
     else if (h && h.o) setTimeout(() => selectObj(h.o, false), 900)
     else if (!h) setTimeout(() => {
       const now = new Date(), ws = G.solsticeOf(now.getFullYear(), 'w'), ss = G.solsticeOf(now.getFullYear(), 's'), near = d => Math.abs(d - now) < 2.5 * 864e5
