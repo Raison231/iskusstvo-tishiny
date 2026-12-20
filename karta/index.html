@@ -14,7 +14,8 @@
 <style>
 :root{--bg:#07080c;--pan:rgba(11,12,17,.94);--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--ink:#ece6da;--mute:#9b9488;--gold:#e2b552;--teal:#5fd0bf;--red:#ef7a6b;--blue:#86aef0;--violet:#b49cf5;--sun:#ffb020;color-scheme:dark;--sans:Inter,-apple-system,system-ui,sans-serif;--serif:Lora,Georgia,serif;--head:"Cormorant Garamond",Georgia,serif;--pw:392px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:100dvh;touch-action:manipulation}
 button{font:500 14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 button:hover{border-color:rgba(226,181,82,.55)}button.on{background:var(--gold);color:#17120a;border-color:var(--gold)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -75,7 +76,9 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 <style>
 #panel{position:fixed;z-index:8;display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:861px){#panel{left:10px;top:calc(66px + var(--safe-t));bottom:12px;width:var(--pw);border-radius:22px}#grab{display:none}#tools{right:10px}}
-@media(max-width:860px){#panel{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;height:var(--sh,38vh);transition:height .28s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--safe-b)}#panel.drag{transition:none}#views button{padding:0 9px;font-size:13px}#back small{display:none}#back b{font-size:19px}}
+@media(max-width:860px){.card-h h2{font-size:24px!important}#panel{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;height:var(--sh,150px);max-height:calc(100dvh - 70px);transition:height .28s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--safe-b)}
+#tools{bottom:calc(var(--sh,150px) + 10px);top:calc(64px + var(--safe-t));overflow-y:auto;scrollbar-width:none;transition:bottom .28s;gap:5px}#tools::-webkit-scrollbar{display:none}#tools button{width:42px;height:42px;flex:none;border-radius:13px}
+.maplibregl-ctrl-bottom-right{display:none}#panel.drag{transition:none}#views button{padding:0 9px;font-size:13px}#back small{display:none}#back b{font-size:19px}}
 #grab{flex:none;height:22px;display:grid;place-items:center;cursor:grab;touch-action:none}#grab i{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.28)}
 #tabs{flex:none;display:flex;gap:4px;padding:8px 10px 6px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
 #tabs button{flex:none;min-height:34px;padding:0 12px;font-size:13px;border-color:transparent;background:none;color:var(--mute)}#tabs button.on{background:rgba(226,181,82,.14);color:var(--gold);border-color:rgba(226,181,82,.35)}
@@ -92,7 +95,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin:8px 0}.kv span{color:var(--mute)}
 .fact{font:14px/1.5 var(--serif);margin:6px 0;padding-left:18px;position:relative}.fact::before{content:"✓";position:absolute;left:0;color:var(--teal);font:600 13px var(--sans)}
 .fact.h::before{content:"?";color:var(--violet)}.fact.h{color:#cfc6e8}
-.card-h{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px}.card-h h2{font-size:28px;flex:1}
+.card-h{display:flex;gap:10px;align-items:flex-start;margin:0 -14px 4px;padding:8px 14px 6px;position:sticky;top:-4px;z-index:2;background:linear-gradient(#0d0e14 80%,rgba(13,14,20,0))}.card-h h2{font-size:28px;flex:1}
 .x{flex:none;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.btns button{min-height:40px;font-size:13px;padding:0 10px;border-radius:12px}
 .big{width:100%;min-height:48px;border-radius:14px;font-size:15px;font-weight:600}
@@ -109,12 +112,14 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 .pk-n{position:absolute;right:12px;top:11px;font:600 11px var(--sans);color:var(--mute)}
 .rare.hot{color:#ff9a8a}.fact.ins::before{content:"✦";color:var(--gold)}
 .sig{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}.sig i{width:5px;height:10px;border-radius:2px;background:rgba(255,255,255,.18)}.sig i.on{background:currentColor}
+.sum{background:rgba(226,181,82,.07);border:1px solid rgba(226,181,82,.3);border-radius:16px;padding:12px 14px;margin:10px 0}.sum b{color:var(--gold);font:600 14px var(--sans)}.sum p{font:14.5px/1.55 var(--serif);margin:6px 0 0}
+.fact.use::before{content:"→";color:var(--teal)}
 .x2{margin-top:8px;min-height:34px;font-size:12.5px}
 #bar5{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));display:flex;gap:5px;align-items:center;padding:6px;border-radius:999px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 #bar5::-webkit-scrollbar{display:none}#bar5 button{flex:none;min-height:40px;padding:0 12px;font-weight:600;border-color:transparent;background:rgba(255,255,255,.06)}#bar5 button.on{background:var(--gold);color:#17120a}
 #bar5 .b5t{flex:none;display:flex;flex-direction:column;line-height:1.15;padding:0 8px;min-width:118px}#bar5 .b5t b{font-size:13px}#bar5 .b5t small{font-size:11px;color:var(--mute)}
 @media(min-width:861px){#bar5{left:calc(var(--pw) + 22px + (100vw - var(--pw) - 92px)/2)}}
-@media(max-width:860px){#bar5{bottom:calc(var(--sh,38vh) + 10px);transition:bottom .28s}}
+#bar5.inpanel{position:static;transform:none;margin:2px 10px 0;border-radius:16px;box-shadow:none;background:rgba(255,255,255,.04);padding:4px;flex:none}#bar5.inpanel button{min-height:36px;padding:0 10px;font-size:13px}#bar5.inpanel .b5t{min-width:96px}
 #coach{position:fixed;inset:0;z-index:40}#coach .hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,4,8,.72);border:2px solid var(--gold);transition:all .3s;pointer-events:none}
 #coach .cbox{position:fixed;width:min(320px,calc(100vw - 20px));padding:14px 16px;border-radius:18px}#coach h3{font-size:24px;color:var(--gold);margin:2px 0 6px}#coach p{font:14.5px/1.5 var(--serif);margin:0 0 10px}#coach small{color:var(--mute)}#coach .row button{flex:1}
 body.focus #views{box-shadow:0 0 0 1px rgba(226,181,82,.4)}
@@ -123,7 +128,7 @@ body.focus #views{box-shadow:0 0 0 1px rgba(226,181,82,.4)}
 <aside id="panel" class="glass" aria-label="Панель исследования">
   <div id="grab"><i></i></div>
   <nav id="tabs">
-    <button data-tab="find" class="on">Находки</button><button data-tab="atlas">Атлас</button><button data-tab="mech">Механизм</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
+    <button data-tab="find" class="on">Находки</button><button data-tab="atlas">Атлас</button><button data-tab="mech">Механизм</button><button data-tab="facets">Грани</button><button data-tab="rhy">Ритм</button><button data-tab="obj">Объекты</button><button data-tab="scan">Скан</button><button data-tab="sky">Небо</button><button data-tab="layers">Слои</button><button data-tab="method">Метод</button>
   </nav>
   <div id="body"></div>
 </aside>

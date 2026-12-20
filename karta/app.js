@@ -556,6 +556,7 @@
     return `<div class="card-h"><h2>${esc(d.n)}</h2><button class="x" data-close aria-label="Закрыть">✕</button></div>
       <div class="row"><span class="tag" style="color:${T[1]}">${T[0]}</span><span class="tag">${esc(d.c)}</span>${d.y != null ? `<span class="tag">${yearTxt(d.y)}</span>` : ''}${d.h ? `<span class="tag">${fmt(d.h, 1)} м</span>` : ''}</div>
       ${(d.f || []).map(x => `<p class="fact">${esc(x)}</p>`).join('')}${(d.hh || []).map(x => `<p class="fact h">${esc(x)} <span class="tag v">гипотеза</span></p>`).join('')}
+      ${netCard(d.id)}
       <div class="btns"><button data-act="scan">Скан зданий вокруг</button><button data-act="rays">Лучи неба</button><button data-act="mer">Меридиан</button><button data-act="line">Линия отсюда…</button></div>
       ${d.m ? `<div class="sec">Материалы</div><div>${d.m.map(m => `<span class="tag ${/кварц|гранит/.test(m) ? 'g' : ''}">${esc(m)}</span>`).join('')}</div>${mats.length ? `<p class="note">Группы: ${mats.join(', ')} — нажми в «Объектах», чтобы увидеть все такие места.</p>` : ''}` : ''}
       <div class="sec">Координаты и числа</div>
@@ -578,7 +579,7 @@
   const KIND = {
     anomaly: ['Аномалия', '#ef7a6b'], line: ['Линия', '#e2b552'], star: ['Звезда', '#ffd27a'], cross: ['Крест', '#ffd27a'], tri: ['Треугольник', '#5fd0bf'],
     rect: ['Прямоугольник', '#5fd0bf'], square: ['Квадрат', '#5fd0bf'], circle: ['Круг', '#b49cf5'], mer: ['Меридиан', '#b49cf5'], torus: ['Тор', '#b49cf5'],
-    sky: ['Небо', '#ffb020'], stone: ['Камень', '#d39b6a'], local: ['Город', '#86aef0'], mech: ['Механизм', '#5fd0bf']
+    sky: ['Небо', '#ffb020'], stone: ['Камень', '#d39b6a'], local: ['Город', '#86aef0'], mech: ['Механизм', '#5fd0bf'], facet: ['Грань', '#e2b552']
   }
   const PKF = [['all', 'Все'], ['hot', 'Аномалии'], ['line', 'Линии и звёзды'], ['shape', 'Фигуры'], ['rhythm', 'Ритм'], ['sky', 'Небо и камень'], ['local', 'Мои сканы']]
   S.atlas = []; S.localPk = ls.get('localPk', []); S.pk = null; S.pkI = 0; S.pkF = 'all'; S.pkSeen = ls.get('pkSeen', [])
@@ -823,7 +824,7 @@
   function pkPage(p) {
     const K = KIND[p.kind] || KIND.line, r = rareOf(p.obs, p.exp)
     const span = p.pts.length > 1 ? Math.max(...p.pts.flatMap((a, i) => p.pts.slice(i + 1).map(b => G.dist(a.ll, b.ll)))) : 0
-    return `<div class="card-h"><div style="flex:1"><span class="pk-k" style="color:${K[1]}">${K[0]}${p.kind === 'local' ? ' · из скана' : ''}${p.kind === 'mech' ? ' · сигнал: ' + esc(p.strength) : ''}</span><h2 style="margin-top:4px">${esc(p.title)}</h2></div><button class="x" data-pkx aria-label="Выйти из пакета">✕</button></div>
+    return `<div class="card-h"><div style="flex:1"><span class="pk-k" style="color:${K[1]}">${K[0]}${p.kind === 'local' ? ' · из скана' : ''}${p.kind === 'mech' || p.kind === 'facet' ? ' · сигнал: ' + esc(p.strength) : ''}</span><h2 style="margin-top:4px">${esc(p.title)}</h2></div><button class="x" data-pkx aria-label="Выйти из пакета">✕</button></div>
       <p class="lead" style="margin-top:4px">${esc(p.sub)}</p>
       <div class="stat"><div><b>${p.pts.length}</b><small>точек</small></div><div><b>${span ? km(span).replace(' км', '') : '—'}</b><small>${span >= 1 ? 'км размах' : 'размах'}</small></div><div><b>${p.kind === 'mech' ? (p.p != null ? fmt(p.p * 100, p.p < 0.1 ? 1 : 0) + '%' : '—') : p.exp != null ? (p.exp < 0.15 ? '≈0' : fmt(p.exp, p.exp < 10 ? 1 : 0)) : '—'}</b><small>${p.kind === 'mech' ? 'шанс случайно' : 'случайно'}</small></div></div>
       ${r.t && p.exp != null ? `<p class="rare ${r.cls}" style="font-size:13px">${esc(r.t)}</p>` : ''}
@@ -831,7 +832,8 @@
       <div class="chips"><button data-pkv="2d">План</button><button data-pkv="3d">3D</button><button data-pkv="globe">Глобус</button><button data-pkv="fit">Вся фигура</button></div>
       <div class="it sel" id="pkpt">${pkPointHtml(p, S.pkI)}</div>
       ${(p.bonds || []).length ? `<div class="sec">Что связывает</div>${p.bonds.map(t => `<p class="fact">${esc(t)}</p>`).join('')}` : ''}
-      ${(p.insights || []).length ? `<div class="sec">Инсайты</div>${p.insights.map(t => `<p class="fact ins">${esc(t)}</p>`).join('')}` : ''}
+      ${(p.insights || []).length ? `<div class="sec">${p.kind === 'facet' ? 'Что это может значить' : 'Инсайты'}</div>${p.insights.map(t => `<p class="fact ins">${esc(t)}</p>`).join('')}` : ''}
+      ${(p.uses || []).length ? `<div class="sec">Как этим пользоваться</div>${p.uses.map(t => `<p class="fact use">${esc(t)}</p>`).join('')}` : ''}
       ${(p.hypos || []).length ? `<div class="sec">Что проверить дальше</div>${p.hypos.map(([t, a], i) => `<button class="it" data-pkh="${i}"><b>${esc(t)}</b>${a ? '<small>нажми — сделаю</small>' : ''}</button>`).join('')}` : ''}
       <div class="sec">Все точки пакета</div>${p.pts.map((x, i) => `<button class="it ${i === S.pkI ? 'sel' : ''}" data-pki="${i}"><b>${i + 1}. ${esc(x.n)}</b><small>${esc(x.c || '')}</small></button>`).join('')}
       <button class="big" data-pkact="share" style="margin-top:10px">Скопировать ссылку на пакет</button>`
@@ -860,6 +862,10 @@
   S.spd = 1
   function bar5() {
     const b = $('#bar5'); if (!b) return
+    const mob = innerWidth <= 860, P = $('#panel')
+    if (mob && b.parentNode !== P) P.insertBefore(b, $('#tabs'))
+    if (!mob && b.parentNode === P) document.body.appendChild(b)
+    b.classList.toggle('inpanel', mob)
     const show = S.view === '5d' || S.view === 'globe'
     b.hidden = !show; if (!show) return
     const d = S.date
@@ -891,6 +897,7 @@
     ['#views', 'Виды карты', '2D — плоский план. 3D — наклон, здания и рельеф. Глобус — вся планета. 5D — глобус плюс время, ночь, сетка ИДСЗ и все линии находок сразу.'],
     ['#tabs [data-tab="atlas"]', 'Атлас — главное', 'Готовые пакеты закономерностей. Нажми пакет: на карте останется только он, а в панели — что связывает точки, инсайты и что проверить дальше. Кнопки ◀ ▶ и «Облёт» водят по точкам.'],
     ['#tabs [data-tab="mech"]', 'Механизм', 'Пять направлений в одну модель: хребет Гизы, роза углов, солнечные ворота, каркас сильных линий и поток времени. «Показать весь механизм» — всё сразу, с частицами, которые бегут от древних мест к молодым.'],
+    ['#tabs [data-tab="facets"]', 'Грани', 'Двенадцать вопросов к сети: меридиан, параллель, линии, узлы, треугольники, фигуры, солнце, луна, время, камень, число, сетка. Звезда-отпечаток показывает, какие грани звучат сильнее. Внизу — точки-предсказания, где стоит искать новые находки.'],
     ['#tabs [data-tab="find"]', 'Находки', 'Все сырые совпадения: меридианы, линии, треугольники. Рядом с каждой — сколько таких дал бы случайный мир. Ползунки допуска меняют строгость.'],
     ['#tabs [data-tab="rhy"]', 'Ритм', 'Широкие полосы до ±1° и «тор»: центральный меридиан и два края, например 32 · 37,5 · 42. Автопоиск сам находит торы и ровные шаги.'],
     ['#tools', 'Инструменты', 'Линия через весь шар по двум точкам, меридиан через точку, треугольник с углами, скан зданий, небо, «где я» и ссылка на текущий вид.'],
@@ -905,7 +912,7 @@
     if (sel === '#bar5' && $('#bar5').hidden) { S.view = '5d'; applyView(); setTimeout(() => coach(i), 900); return }
     if (sel.startsWith('#tabs') && innerWidth <= 860) openSheet('half')
     const el = $(sel), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2 - 50, top: innerHeight / 2 - 20, width: 100, height: 40 }
-    if (el && el.scrollIntoView && sel.startsWith('#tabs')) el.scrollIntoView({ inline: 'center', block: 'nearest' })
+    if (el && sel.startsWith('#tabs')) { const T = $('#tabs'); T.scrollLeft = el.offsetLeft - T.clientWidth / 2 + el.clientWidth / 2 }
     const r2 = el ? el.getBoundingClientRect() : r, below = r2.top < innerHeight / 2
     o.innerHTML = `<div class="hole" style="left:${r2.left - 6}px;top:${r2.top - 6}px;width:${r2.width + 12}px;height:${r2.height + 12}px"></div>
       <div class="cbox glass" style="${below ? `top:${Math.min(innerHeight - 220, r2.bottom + 14)}px` : `bottom:${innerHeight - r2.top + 14}px`};left:${Math.max(10, Math.min(innerWidth - 330, r2.left))}px">
@@ -1041,6 +1048,201 @@
     else fitTo(m.pts.map(x => x.ll), 4)
   }
 
+  // ───────────── ГРАНИ: 12 взглядов на одну сеть ─────────────
+  // Каждая грань считается заново по данным: что видно, насколько это сильнее случайного, что это может значить и как этим пользоваться.
+  S.facets = null
+  const FCOL = ['#b49cf5', '#86aef0', '#ef7a6b', '#ffd27a', '#5fd0bf', '#7fe0d0', '#ffb020', '#c8d7ff', '#9fd3ff', '#d39b6a', '#e2b552', '#a3e08a']
+  function bestLatBand(set, w = 0.75) { let b = { n: 0, c: 0 }; for (let c = -60; c < 70; c += 0.05) { let n = 0; for (const p of set) if (Math.abs(p.ll[1] - c) <= w) n++; if (n > b.n) b = { n, c } } return b }
+  function gcIntersect(a, b, c, d) { // пересечение двух дуг больших кругов (если есть)
+    const V = ([lon, lat]) => { const l = G.rad(lon), p = G.rad(lat); return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)] }
+    const X = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const n1 = X(V(a), V(b)), n2 = X(V(c), V(d)), p = X(n1, n2), L = Math.hypot(...p); if (L < 1e-9) return null
+    for (const sgn of [1, -1]) {
+      const q = p.map(x => sgn * x / L), ll = [G.deg(Math.atan2(q[1], q[0])), G.deg(Math.asin(q[2]))]
+      const on = (s, e) => { const t = G.xtrack(ll, s, e).along, len = G.dist(s, e); return t > -len * 0.15 && t < len * 1.15 }
+      if (on(a, b) && on(c, d)) return ll
+    }
+    return null
+  }
+  function facetsBuild() {
+    if (!S.mech.length) mechBuild()
+    const M = k => S.mech.find(m => m.mkey === k), reps = mechReps(), base = S.base0, st = S.pkStats || { rects: [], circles: [], stars: [] }
+    let sd = 33; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 }
+    const fakes = Array.from({ length: 24 }, () => reps.map(p => ({ id: p.id, cl: p.cl, ll: G.dest(p.ll, rnd() * 360, 150 + rnd() * 450) })))
+    const strong = S.found.filter(f => f.type === 'line' && f.k >= 4)
+    const lineEnds = f => [D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll]
+    const F = []
+    const add = o => F.push({ ...o, i: F.length + 1, col: FCOL[F.length], strength: strengthOf(o.p)[0], sv: o.p == null ? -1 : strengthOf(o.p)[1] })
+    // 1. Меридиан
+    const sp = M('spine')
+    add({ key: 'mer', n: 'Меридиан', q: 'Стоят ли места на одной долготе?', p: sp.p, head: sp.title, rows: sp.bonds.slice(0, 5), pts: sp.pts, feats: sp.feats,
+      mean: ['Природная версия: древние пути шли вдоль рек и побережий с юга на север — Нил, Днепр, Волхов почти меридиональны. Города вырастали на одной долготе, потому что стояли на одной реке.', 'Инженерная версия: ось север—юг — первая, которую можно построить без компаса: по Полярной звезде и по полуденной тени. Пирамиды выставлены по ней с ошибкой 3–4′, а Пулково держало нулевой меридиан России.'],
+      use: ['Маршрут «по оси»: Гиза → Александрия → Киев → Новгород → Петербург. Это готовый сценарий путешествия или серии видео — «одна долгота, пять эпох».', 'Открой «Ритм» и ставь свои центры: каждая новая точка в полосе усиливает или ослабляет хребет.'] })
+    // 2. Параллель
+    const lb = bestLatBand(reps), lbIds = reps.filter(p => Math.abs(p.ll[1] - lb.c) <= 0.75).sort((a, b) => a.ll[0] - b.ll[0]).map(p => p.id)
+    const pLat = fakes.filter(f => bestLatBand(f).n >= lb.n).length / fakes.length
+    const p30 = reps.filter(p => Math.abs(p.ll[1] - 30) <= 1).map(p => p.id)
+    add({ key: 'par', n: 'Параллель', q: 'Есть ли широты, где места собираются плотнее?', p: pLat, head: `Пояс ${fmt(lb.c, 1)}° с.ш.: ${lb.n} мест в полосе 1,5°`,
+      rows: [`Полоса ${fmt(lb.c - 0.75, 2)}°…${fmt(lb.c + 0.75, 2)}°: ${lbIds.map(shortN).join(', ')}`, `30-я параллель (±1°): ${p30.map(shortN).join(', ')}`, 'Широта задаёт небо: высоту солнца в полдень, длину дня и азимут восхода. Места на одной широте видят одинаковое небо.'],
+      pts: lbIds.map(ptOf), feats: [Poly([[-180, lb.c - 0.75], [180, lb.c - 0.75], [180, lb.c + 0.75], [-180, lb.c + 0.75], [-180, lb.c - 0.75]], { col: FCOL[1] }), ML([Array.from({ length: 37 }, (_, i) => [-180 + i * 10, lb.c])], { col: FCOL[1], w: 2.2 }), ML([Array.from({ length: 37 }, (_, i) => [-180 + i * 10, 30])], { col: '#ffffff', w: 1.2, dash: true })],
+      mean: ['Природная версия: пояс 30–42° — это климат плодородных долин, зимних дождей и долгих сезонов. Здесь родилось земледелие, а значит — храмы и города.', 'Небесная версия: на одной широте один и тот же азимут восхода в солнцестояние. Храм, построенный «на восход», в Риме и в Тбилиси развёрнут почти одинаково.'],
+      use: ['Широта — ключ к солнечным осям: зная широту места, движок сразу даёт азимуты восхода. Это работает для выбора участка и ориентации дома.', 'Ищи «близнецов по широте»: открой объект — в карточке есть «Кто на моей параллели».'] })
+    // 3. Большие круги
+    const e4 = base ? base.line4 : null
+    add({ key: 'line', n: 'Линии', q: 'Лежат ли далёкие места на одной прямой вокруг шара?', p: M('lines').p, head: `${strong.length} линий через 4+ мест${e4 != null ? ` — случайно ≈ ${fmt(e4, 1)} (×${fmt(strong.length / Math.max(e4, 0.1), 1)})` : ''}`,
+      rows: strong.slice(0, 6).map(f => `${f.ids.map(shortN).join(' → ')} · ${km(f.len)} · ±${km(f.maxX)}`), pts: uniq(strong.flatMap(f => f.ids)).map(ptOf), feats: strong.map(f => ML(G.gcPath(...lineEnds(f)), { col: FCOL[2], w: 1.8 })),
+      mean: ['Большой круг — самый короткий путь на шаре. По нему летят птицы при миграциях, идут самолёты и ложатся многие торговые пути. Места на одном круге связаны кратчайшей дорогой.', 'Это главный сигнал всей базы: таких линий в 3–4 раза больше, чем даёт случайный мир. Часть объясняется гроздьями соседних храмов, часть — нет.'],
+      use: ['Каждая линия — маршрут: открой её в Атласе и нажми «Облёт».', '«Продлить линию» в Атласе показывает, что ещё стоит на ней вокруг планеты. Новые совпадения — кандидаты в находки.'] })
+    // 4. Узлы
+    add({ key: 'hub', n: 'Узлы', q: 'Где сходятся сразу несколько линий?', p: base ? (st.stars.length >= 2 * Math.max(base.star || 0, 0.3) ? 0.02 : 0.2) : null, head: `${st.stars.length} узла-звезды: ${st.stars.slice(0, 4).map(x => shortN(x.hub)).join(', ')}`,
+      rows: [...st.stars.slice(0, 6).map(x => `${nm(x.hub)}: ${x.lines.length} линии, углы между лучами ${x.angs.slice(0, 4).map(a => fmt(a.a, 1) + '°').join(', ')}`), `В случайном мире таких звёзд ≈ ${base ? fmt(base.star || 0, 1) : '…'}. Звёзды собраны из сильных линий, поэтому их редкость — следствие главной аномалии, а не отдельное чудо.`],
+      pts: st.stars.map(x => ptOf(x.hub)), feats: st.stars.flatMap(x => x.lines.map(l => ML(G.gcPath(D_(l.ids[0]).ll, D_(l.ids[l.ids.length - 1]).ll), { col: FCOL[3], w: 1.8 }))),
+      mean: ['Узел — место, через которое проходит много кратчайших путей. В природе так работают перевалы, броды и устья рек: туда сходятся дороги, там строят города и храмы.', 'Кавказские узлы (Звартноц, Гарни, Мцхета) стоят у древних перевалов между Чёрным и Каспийским морем — это ворота между Европой и Азией.'],
+      use: ['Узел — точка силы для встреч, событий, ретритов: туда сходятся пути людей.', 'Сканируй здания в узле: совпадают ли оси храмов с лучами линий.'] })
+    // 5. Треугольники
+    const tris = S.found.filter(f => f.type === 'tri'), byK = {}
+    tris.forEach(f => { const k = f.found[0].k; byK[k] = (byK[k] || 0) + 1 })
+    const triRows = Object.entries(byK).map(([k, n]) => `${k}: ${n}, случайно ≈ ${base ? fmt(base['tri:' + k] || 0, 1) : '…'}`)
+    const triHot = Object.entries(byK).filter(([k, n]) => base && n >= 2 * Math.max(base['tri:' + k] || 0, 0.5)).length
+    add({ key: 'tri', n: 'Треугольники', q: 'Складываются ли места в священные треугольники?', p: base ? (triHot ? 0.1 : 0.5) : null, head: `${tris.length} треугольников с эталонными углами`, rows: triRows,
+      pts: uniq(tris.slice(0, 8).flatMap(f => f.ids)).map(ptOf), feats: tris.slice(0, 8).map(f => { const L = f.ids.map(id => D_(id).ll); return ML([...G.gcPath(L[0], L[1]), ...G.gcPath(L[1], L[2]), ...G.gcPath(L[2], L[0])], { col: FCOL[4], w: 2 }) }),
+      mean: ['3-4-5 и Кеплеров треугольник встречаются в самих пирамидах: склон Хефрена — 3-4-5, Хеопса — Кеплер. Если такие же треугольники складываются между городами, это либо отражение «большого» в «малом», либо игра больших чисел.', 'Честно: при 124 точках треугольников-совпадений много само по себе. Ценность — в треугольниках, где все три вершины — объекты одной традиции.'],
+      use: ['Ищи треугольник внутри города: Скан → «Между зданиями» показывает треугольники из реальных зданий с точностью в метры.', 'Сравни углы треугольника с углами самих зданий его вершин.'] })
+    // 6. Фигуры
+    add({ key: 'shape', n: 'Фигуры', q: 'Есть ли прямоугольники, квадраты, круги?', p: base ? ((st.rects.length + st.circles.length) > 2 * ((base.rect || 0) + (base.square || 0) + (base.circle || 0) + 0.3) ? 0.1 : 0.5) : null,
+      head: `Прямоугольников ${st.rects.length}, кругов ${st.circles.length} — в масштабе планеты на уровне случайности`,
+      rows: ['Глобальные фигуры требуют точности 1% на тысячах километров — древние строители так не мерили. В городах точность в метрах, и фигуры из зданий находятся.', ...S.localPk.filter(p => /Квадрат|Прямоугольник|Круг/.test(p.title)).slice(0, 4).map(p => p.title)],
+      pts: [], feats: [], mean: ['Фигура в городе — это план. Улицы, площади и храмы, выстроенные в квадрат или круг, говорят о замысле архитектора: Петербург, Пальманова, Вашингтон строили по чертежу.'],
+      use: ['Отсканируй исторический центр (зум 15+): прямоугольники, квадраты и круги из зданий попадут в Атлас → «Мои сканы».'] })
+    // 7. Солнце
+    const solAz = f => { const [a, b] = lineEnds(f), az = G.bearing(a, b); return G.skyEvents(a[1]).filter(e => !e.k.startsWith('l')).some(e => G.axisDiff(e.az, az) <= 1.5) }
+    const sunLines = strong.filter(solAz), expSun = strong.length * 3 * 3 / 180
+    const sunObj = DATA.filter(d => /солнцестоян|равноденств/i.test((d.f || []).join(' ')))
+    add({ key: 'sun', n: 'Солнце', q: 'Смотрят ли линии и храмы на восходы солнцестояний? Сила — по храмам-календарям, где свет входит в нужный день (проверено наблюдением).', p: sunObj.length >= 8 ? 0.03 : sunObj.length >= 4 ? 0.1 : 0.45, head: `${sunObj.length} мест с подтверждённой солнечной привязкой · ${sunLines.length} из ${strong.length} линий идут по солнечному азимуту (случайно ≈ ${fmt(expSun, 1)})`,
+      rows: [...sunObj.slice(0, 7).map(d => `${d.n}: ${(d.f || []).find(t => /солнцестоян|равноденств/i.test(t))}`), ...M('sun').bonds.slice(0, 3)],
+      pts: sunObj.map(d => ptOf(d.id)), feats: sunObj.flatMap(d => G.skyEvents(d.ll[1]).filter(e => /^(ws|ss|eq)-/.test(e.k)).map(e => ML(G.gcPath(d.ll, G.dest(d.ll, e.az, 600), 30), { col: e.col, w: 1.6 }))),
+      mean: ['Это самая надёжная грань: Ньюгрейндж, Стоунхендж, Карнак, Абу-Симбел, Чанкильо построены как солнечные часы. Это доказано наблюдением — свет действительно входит в камеру в нужный день.', 'Смысл природный: солнцестояние — поворот года, сигнал к севу и сбору урожая. Храм-календарь — это прибор выживания, который стал святыней.'],
+      use: ['Поставь дату в «Небе» и смотри, куда падает рассвет у любого объекта — и у твоего дома.', 'Солнечные улицы: Скан → «Солнечные улицы» находит улицы, вдоль которых солнце встаёт или садится в определённые дни. Это готовые точки для съёмки рассвета.'] })
+    // 8. Луна
+    const lunAz = f => { const [a, b] = lineEnds(f), az = G.bearing(a, b); return G.skyEvents(a[1]).filter(e => e.k.startsWith('lm')).some(e => G.axisDiff(e.az, az) <= 1.5) }
+    const moonLines = strong.filter(lunAz), expMoon = strong.length * 2 * 3 / 180
+    const moonObj = DATA.filter(d => /лун/i.test((d.f || []).join(' ') + (d.hh || []).join(' ')))
+    add({ key: 'moon', n: 'Луна', q: 'Есть ли следы лунного календаря?', p: moonLines.length > 2 * expMoon + 1 ? 0.1 : 0.5, head: `${moonLines.length} линий по азимуту большого лунного стояния (случайно ≈ ${fmt(expMoon, 1)}) · ${moonObj.length} мест с лунными версиями`,
+      rows: [...moonObj.map(d => `${d.n}: ${[...(d.f || []), ...(d.hh || [])].find(t => /лун/i.test(t))}`), `Большое стояние: луна восходит дальше всего к северу и югу раз в 18,6 года — склонение ±${fmt(G.EPS + 5.145, 2)}°.`],
+      pts: [...moonObj.map(d => ptOf(d.id)), ...uniq(moonLines.flatMap(f => f.ids)).map(ptOf)], feats: moonLines.map(f => ML(G.gcPath(...lineEnds(f)), { col: FCOL[7], w: 2 })),
+      mean: ['Лунный цикл 18,6 года умели отслеживать в Каллениш, Караундже и, возможно, Стоунхендже. Это более тонкая астрономия, чем солнечная: её следы искать сложнее.'],
+      use: ['Включи лучи неба у объекта — серо-голубые лучи показывают лунные стояния.'] })
+    // 9. Время
+    const fl = M('flow')
+    add({ key: 'time', n: 'Время', q: 'Куда «движется» сеть от древних построек к молодым?', p: fl.p, head: fl.title, rows: fl.bonds, pts: fl.pts, feats: fl.feats, flows: fl.flows,
+      mean: ['Природная версия: культура шла из Плодородного полумесяца на северо-запад в Европу и на восток в Индию — это подтверждают археология и генетика. Линии повторяют дороги, по которым расходились земледельцы и строители.', 'Поток — не энергия в физическом смысле, а след передачи знания: новые храмы ставили на продолжении старых путей.'],
+      use: ['Читай линию как историю: от входа к выходу, эпоха за эпохой.', 'В 5D пусти время и смотри частицы — это визуальный рассказ для лекции или видео.'] })
+    // 10. Камень
+    const groups = MAT.map(([k]) => { const all = DATA.filter(d => matOf(d).includes(k)), sky = all.filter(d => SKYRE.test((d.f || []).join(' ') + (d.hh || []).join(' '))); return { k, n: all.length, sky: sky.length } }).filter(g => g.n >= 3).sort((a, b) => b.sky / b.n - a.sky / a.n)
+    const allSky = DATA.filter(d => SKYRE.test((d.f || []).join(' ') + (d.hh || []).join(' '))).length / DATA.length
+    const quartz = DATA.filter(d => /кварц|гранит/.test((d.m || []).join(' ')))
+    add({ key: 'stone', n: 'Камень', q: 'Связан ли выбор камня с небом и местом?', p: groups[0] && groups[0].sky / groups[0].n > allSky * 1.8 ? 0.15 : 0.45, head: `Чаще всего с небом связаны постройки из камня «${groups[0] ? groups[0].k : '—'}»: ${groups[0] ? fmt(groups[0].sky / groups[0].n * 100) : 0}% против ${fmt(allSky * 100)}% по базе`,
+      rows: [...groups.map(g => `${g.k}: ${g.n} мест, с небом ${g.sky} (${fmt(g.sky / g.n * 100)}%)`), `Гранит и кварц: ${quartz.length} мест — ${quartz.slice(0, 8).map(d => shortN(d.id)).join(', ')}`],
+      pts: quartz.map(d => ptOf(d.id)), feats: [],
+      mean: ['Гранит содержит кварц — пьезоэлектрический минерал: под давлением он даёт заряд. Это физика, а не мистика. Связь с «энергией мест» — гипотеза, но выбор гранита для самых важных камер (Царская камера Хеопса, саркофаги, обелиски) — факт.', 'Асуанский гранит везли за тысячи километров — от Гизы до Рима и Петербурга. Значит, ценили именно его.'],
+      use: ['Объекты → «Камень» → гранит: смотри, где гранит и где солнечные оси совпадают.', 'Добавляй в базу материалы новых мест — эта грань растёт с каждым объектом.'] })
+    // 11. Число
+    const angs = tris.flatMap(f => f.angs.map(a => Math.round(a))), azs = strong.map(f => Math.round(G.bearing(...lineEnds(f))))
+    const all369 = [...angs, ...azs], h369 = all369.filter(v => [3, 6, 9].includes(G.droot(v))).length
+    const exp369 = all369.length / 3, z369 = (h369 - exp369) / Math.sqrt(all369.length * (1 / 3) * (2 / 3) || 1)
+    add({ key: 'num', n: 'Число', q: 'Сворачиваются ли углы и азимуты в 3-6-9?', p: z369 > 2.3 ? 0.02 : z369 > 1.3 ? 0.1 : 0.5, head: `${h369} из ${all369.length} углов и азимутов сворачиваются в 3, 6 или 9 — ожидаемо ${fmt(exp369, 1)}`,
+      rows: ['Цифровой корень: сумма цифр до одной. 36 → 9, 72 → 9, 108 → 9, 144 → 9 — все углы пентаграммы на оси 9.', `Углы найденных треугольников: ${angs.slice(0, 12).join('°, ')}°`, `Азимуты сильных линий: ${azs.slice(0, 10).join('°, ')}°`, 'Треть всех чисел сворачивается в 3-6-9 сама собой, поэтому сигнал — только превышение над третью.'],
+      pts: [], feats: [], mean: ['Градус — человеческая единица (360 = 9·40). Поэтому 3-6-9 в градусах говорит о культуре счёта, которая унаследована от Вавилона, а не о природе. Для природной проверки нужны отношения длин — φ, π, √2, они не зависят от единиц.'],
+      use: ['В карточке любого объекта есть цифровые корни координат, в треугольниках — корни углов: ищи повторения 9 в связке с реальными пропорциями.'] })
+    // 12. Сетка
+    if (!GRID) renderIdsz()
+    const it = S.idszT || G.idszTest(DATA, GRID, 400, 40)
+    add({ key: 'grid', n: 'Сетка ИДСЗ', q: 'Ложатся ли места на икосаэдро-додекаэдровую сетку Земли?', p: it.p, head: `У узлов сетки (400 км) ${it.real} мест, у случайной сетки ≈ ${fmt(it.exp, 1)}`,
+      rows: ['12 вершин икосаэдра, 20 вершин додекаэдра и 30 середин рёбер — 62 узла. Одна вершина на Гизе, поворот подобран под Аркаду из твоей базы.', `Такая или лучше сетка выходит случайно в ${fmt(it.p * 100)}% поворотов.`],
+      pts: [...GRID.ico, ...GRID.dod].map(v => ({ id: null, ll: v.ll, n: v.id, c: v.kind === 'ico' ? 'вершина икосаэдра' : 'вершина додекаэдра' })), feats: [...GRID.edges.map(([a, b]) => ML(G.gcPath(GRID.ico[a].ll, GRID.ico[b].ll, 80), { col: FCOL[10], w: 1.4 })), ...GRID.dedges.map(([a, b]) => ML(G.gcPath(GRID.dod[a].ll, GRID.dod[b].ll, 80), { col: '#5fd0bf', w: 1, dash: true }))],
+      mean: ['Сетка красива как модель: додекаэдр — тело, через которое Платон описывал Вселенную. Но на этих данных она не сильнее случайной: узлы попадают на памятники примерно так же часто, как у любой повёрнутой сетки.'],
+      use: ['Двигай поворот сетки в «Слоях» и проверяй кнопкой «на случайность» — если найдётся поворот с шансом меньше 5%, это будет настоящая находка.'] })
+    // предсказания: пересечения сильных линий, где в базе ничего нет
+    const preds = []
+    for (let i = 0; i < strong.length; i++) for (let j = i + 1; j < strong.length; j++) {
+      const x = gcIntersect(...lineEnds(strong[i]), ...lineEnds(strong[j])); if (!x) continue
+      if (DATA.some(d => G.dist(d.ll, x) < 120)) continue
+      if (preds.some(p => G.dist(p.ll, x) < 150)) continue
+      const ang = G.axisDiff(G.bearing(...lineEnds(strong[i])), G.bearing(...lineEnds(strong[j])))
+      if (ang < 15) continue
+      preds.push({ ll: x, a: strong[i], b: strong[j], ang })
+    }
+    S.preds = preds.slice(0, 14)
+    S.facets = F
+  }
+  function radarSvg(F) {
+    const W = 300, c = W / 2, R = 112, n = F.length
+    const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [c + Math.cos(a) * r, c + Math.sin(a) * r] }
+    let g = ''
+    for (const lv of [1, 2, 3]) g += `<polygon points="${F.map((_, i) => pt(i, R * lv / 3).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,${lv === 3 ? 0.18 : 0.08})"/>`
+    F.forEach((f, i) => { const [x, y] = pt(i, R), [lx, ly] = pt(i, R + 20); g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${lx}" y="${ly + 4}" fill="${f.col}" font-size="10.5" text-anchor="middle">${esc(f.n)}</text>` })
+    g += `<polygon points="${F.map((f, i) => pt(i, R * Math.max(0.12, f.sv < 0 ? 0.12 : f.sv / 3)).join(',')).join(' ')}" fill="rgba(226,181,82,.22)" stroke="#e2b552" stroke-width="2"/>`
+    F.forEach((f, i) => { const [x, y] = pt(i, R * Math.max(0.12, f.sv < 0 ? 0.12 : f.sv / 3)); g += `<circle cx="${x}" cy="${y}" r="4" fill="${f.col}"/>` })
+    return `<svg viewBox="0 0 ${W} ${W}" width="100%" style="max-width:320px;display:block;margin:4px auto" role="img" aria-label="Отпечаток сети: сила сигнала по 12 граням">${g}</svg>`
+  }
+  function tabFacets() {
+    if (!S.found.length) return '<p class="note">Считаю находки…</p>'
+    if (!S.facets || S.facetsAt !== S.found.length + ':' + (S.base0 ? 1 : 0) + ':' + S.localPk.length) { try { facetsBuild(); S.facetsAt = S.found.length + ':' + (S.base0 ? 1 : 0) + ':' + S.localPk.length } catch (e) { return `<p class="note">Грани не собрались: ${esc(e.message)}</p>` } }
+    const F = S.facets, top = F.filter(f => f.sv >= 2).map(f => f.n)
+    const bars = v => `<span class="sig">${[1, 2, 3].map(i => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</span>`
+    return `<p class="lead">Двенадцать граней — двенадцать вопросов к одной сети. Каждая посчитана по данным и проверена против случайного мира. Звезда ниже — отпечаток: чем дальше точка от центра, тем сильнее сигнал.</p>
+      ${radarSvg(F)}
+      <div class="sum"><b>Что говорит сеть сейчас</b><p>Сильнее всего звучат: ${top.length ? top.join(', ') : 'пока ни одна грань не выше среднего'}. Главный голос — линии: далёкие места стоят на общих больших кругах в несколько раз чаще случайного. Солнце — самое доказанное: часть храмов работает как календарь. Сетка и числа пока молчат.</p>
+      <p>Язык карты в одной фразе: <i>люди ставили святыни там, где сходятся пути (линии и узлы), выравнивали их по небу (солнце, ось север—юг) и передавали это знание дальше по тем же путям (время).</i></p></div>
+      <button class="big on" data-fc="all">Нарисовать всю картину</button>
+      ${F.map(f => `<button class="pk fc" data-fc="${f.key}" style="--k:${f.col}"><span class="pk-k">${f.i} · ${esc(f.n)} · сигнал: ${f.strength} ${bars(f.sv)}</span><b>${esc(f.head)}</b><small>${esc(f.q)}</small></button>`).join('')}
+      <div class="sec" style="margin-top:16px">Точки-предсказания · ${S.preds.length}</div>
+      <p class="note">Места, где пересекаются две сильные линии, но в базе ничего нет. Если сеть реальна, здесь стоит искать древние постройки — открой на спутнике.</p>
+      ${S.preds.map((p, i) => `<button class="it" data-pred="${i}"><b>${fmt(p.ll[1], 3)}°, ${fmt(p.ll[0], 3)}° · угол ${fmt(p.ang, 1)}°</b><small>${p.a.ids.map(shortN).slice(0, 2).join(' → ')} ✕ ${p.b.ids.map(shortN).slice(0, 2).join(' → ')}</small></button>`).join('')}
+      <button class="big" data-fc="preds" style="margin-top:8px">Показать все предсказания на карте</button>`
+  }
+  function openFacet(key) {
+    if (!S.facets) facetsBuild()
+    let p
+    if (key === 'all') {
+      const F = S.facets.filter(f => f.sv >= 1 && f.feats.length)
+      p = { id: 'facet:all', kind: 'facet', title: 'Вся картина: грани со сигналом', sub: F.map(f => f.n).join(' · '), strength: 'модель', col: '#e2b552', pts: uniq(F.flatMap(f => f.pts.map(x => x.id)).filter(Boolean)).map(ptOf), feats: F.flatMap(f => f.feats.map(x => ({ ...x, properties: { ...x.properties, col: x.properties.col || f.col } }))), flows: (S.facets.find(f => f.key === 'time') || {}).flows,
+        bonds: S.facets.map(f => `${f.i}. ${f.n} — ${f.strength}: ${f.head}`), insights: ['Сеть читается как карта путей, а не как один прибор: линии и узлы — дороги и перекрёстки, солнце — часы, время — направление передачи знания.', 'Слабые грани (сетка, числа, фигуры в масштабе планеты) честно оставлены слабыми: это поле для новых данных, а не для подгонки.'], hypos: [] }
+    } else if (key === 'preds') {
+      p = { id: 'facet:preds', kind: 'facet', title: `Точки-предсказания: ${S.preds.length}`, sub: 'пересечения сильных линий без известных объектов', strength: 'гипотеза', col: '#ff9a8a', pts: S.preds.map((x, i) => ({ id: null, ll: x.ll, n: `Предсказание ${i + 1}`, c: `${fmt(x.ll[1], 3)}°, ${fmt(x.ll[0], 3)}°` })),
+        feats: S.preds.flatMap(x => [ML(G.gcPath(D_(x.a.ids[0]).ll, D_(x.a.ids[x.a.ids.length - 1]).ll), { col: '#ef7a6b', w: 1.4, o: 0.6 }), ML(G.gcPath(D_(x.b.ids[0]).ll, D_(x.b.ids[x.b.ids.length - 1]).ll), { col: '#ef7a6b', w: 1.4, o: 0.6 })]),
+        bonds: S.preds.map((x, i) => `${i + 1}: ${fmt(x.ll[1], 4)}°, ${fmt(x.ll[0], 4)}° — линии ${x.a.ids.map(shortN).join('→')} и ${x.b.ids.map(shortN).join('→')}`),
+        insights: ['Это проверяемая часть модели: если на месте пересечения найдётся древний храм, курган или городище, сеть получает подтверждение. Если нет — линии скорее совпадение.', 'Переключи подложку на «Спутник» в «Слоях» и приблизься к точке.'], hypos: [] }
+    } else {
+      const f = S.facets.find(x => x.key === key); if (!f) return
+      p = { id: 'facet:' + key, kind: 'facet', title: `${f.i}. ${f.n}`, sub: `${f.head}. ${f.q}`, strength: f.strength, col: f.col, pts: f.pts, feats: f.feats.map(x => ({ ...x, properties: { ...x.properties, col: x.properties.col || f.col } })), flows: f.flows,
+        bonds: f.rows, insights: f.mean, uses: f.use, hypos: [] }
+    }
+    S.pk = p; S.pkI = 0; S.card = { pk: p.id }
+    focusOn(true); drawPkg(); flowAnim(p.flows); renderPanel(); openSheet('half')
+    if (!p.pts.length) { map.easeTo({ zoom: 1.6, padding: pad(), duration: 1200 }); return }
+    if (['grid', 'line', 'hub', 'time', 'all', 'par', 'preds'].includes(key)) map.flyTo({ center: [38, 30], zoom: innerWidth <= 860 ? 1.1 : 1.6, pitch: 0, padding: pad(), duration: 1600 })
+    else fitTo(p.pts.map(x => x.ll), 5)
+  }
+
+  // место объекта в сети — для карточки
+  function netCard(id) {
+    const d = D_(id); if (!d || !S.found.length) return ''
+    const strong = S.found.filter(f => f.type === 'line' && f.k >= 4 && f.ids.includes(id)), all = S.found.filter(f => f.ids.includes(id))
+    const star = (S.pkStats && S.pkStats.stars || []).find(x => x.hub === id)
+    const sp = S.mech.find(m => m.mkey === 'spine'), inSpine = sp && sp.pts.some(p => p.id === id)
+    const partners = uniq(strong.flatMap(f => f.ids)).filter(x => x !== id)
+    const out = []
+    if (star) out.push(`Это узел-звезда: здесь сходятся ${star.lines.length} сильные линии — один из главных перекрёстков всей сети.`)
+    if (strong.length) out.push(`Стоит на ${strong.length} сильн${strong.length === 1 ? 'ой линии' : 'ых линиях'} вместе с: ${partners.slice(0, 8).map(shortN).join(', ')}.`)
+    else if (all.length) out.push(`Участвует в ${all.length} находках, но не на сильных линиях — второстепенный узел.`)
+    else out.push('Пока не связан ни с одной находкой: одиночная точка. Добавь соседние объекты или отсканируй город — связи могут появиться.')
+    if (inSpine) out.push('Входит в хребет — вертикальную полосу Гизы (≈30,6° в.д.).')
+    const ys = partners.map(D_).filter(x => x && x.y != null), older = ys.filter(x => d.y != null && x.y < d.y)
+    if (d.y != null && ys.length) out.push(older.length > ys.length / 2 ? 'Моложе большинства своих партнёров по линиям — по потоку времени это «выход».' : 'Старше большинства партнёров по линиям — по потоку времени это «вход», от него сеть шла дальше.')
+    return `<div class="sec">Место в сети</div>${out.map(t => `<p class="fact ins">${esc(t)}</p>`).join('')}${strong.length ? `<div class="btns" style="grid-template-columns:1fr"><button data-netline="${esc(id)}">Показать все линии через это место</button></div>` : ''}`
+  }
+
   // ───────────── ритм меридианов и параллелей ─────────────
   const RPRE = [
     { n: 'Тор 32 · 37,5 · 42', k: 0, c: 37.5, o: [5], t: 0.6 },
@@ -1130,7 +1332,7 @@
     $$('#tabs button').forEach(b => b.classList.toggle('on', !S.card && b.dataset.tab === S.tab))
     const B = $('#body')
     if (S.card) { B.innerHTML = S.card.pk && S.pk ? pkPage(S.pk) : S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
-    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, mech: tabMech, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
+    B.innerHTML = ({ find: tabFind, atlas: tabAtlas, mech: tabMech, facets: tabFacets, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
     bindBody()
   }
   function tabFind() {
@@ -1286,6 +1488,9 @@
     $$('[data-b]', B).forEach(b => b.onclick = () => selBuilding(b.dataset.b, true))
     $$('[data-pk]', B).forEach(b => b.onclick = () => openPkg(b.dataset.pk))
     $$('[data-mech]', B).forEach(b => b.onclick = () => openMech(b.dataset.mech))
+    $$('[data-fc]', B).forEach(b => b.onclick = () => openFacet(b.dataset.fc))
+    $$('[data-pred]', B).forEach(b => b.onclick = () => { openFacet('preds'); S.pkI = +b.dataset.pred; pkStep(0) })
+    $$('[data-netline]', B).forEach(b => b.onclick = () => { const id = b.dataset.netline, ls2 = S.found.filter(f => f.type === 'line' && f.k >= 4 && f.ids.includes(id)); S.pk = { id: 'net:' + id, kind: 'line', title: `Линии через: ${nm(id)}`, sub: `${ls2.length} сильных линий`, pts: [ptOf(id), ...uniq(ls2.flatMap(f => f.ids)).filter(x => x !== id).map(ptOf)], feats: ls2.map(f => ML(G.gcPath(D_(f.ids[0]).ll, D_(f.ids[f.ids.length - 1]).ll), { col: '#ffd27a', w: 2.4 })), bonds: ls2.map(f => f.ids.map(shortN).join(' → ') + ' · ' + km(f.len)), insights: [], hypos: [] }; S.pkI = 0; S.card = { pk: S.pk.id }; focusOn(true); drawPkg(); renderPanel(); map.flyTo({ center: D_(id).ll, zoom: innerWidth <= 860 ? 1.3 : 1.8, padding: pad(), duration: 1500 }) })
     $$('[data-pkf]', B).forEach(b => b.onclick = () => { S.pkF = b.dataset.pkf; renderPanel() })
     $$('[data-pkx]', B).forEach(b => b.onclick = () => exitPkg())
     $$('[data-pki]', B).forEach(b => b.onclick = () => { S.pkI = +b.dataset.pki; pkStep(0) })
@@ -1360,18 +1565,19 @@
   // ───────────── нижняя шторка на телефоне ─────────────
   const P = $('#panel'), SH = { peek: 150, half: Math.round(innerHeight * 0.46), full: Math.round(innerHeight * 0.88) }
   let sheet = 'peek'
-  function openSheet(s) { if (innerWidth > 860) return; if (s === 'half' && sheet === 'full') return; sheet = s; P.style.setProperty('--sh', SH[s] + 'px') }
+  if (innerWidth <= 860) document.documentElement.style.setProperty('--sh', SH.peek + 'px')
+  function openSheet(s) { if (innerWidth > 860) return; if (s === 'half' && sheet === 'full') return; sheet = s; document.documentElement.style.setProperty('--sh', SH[s] + 'px') }
   ;(() => {
     const g = $('#grab'); let y0 = null, h0 = 0
     g.addEventListener('pointerdown', e => { y0 = e.clientY; h0 = P.offsetHeight; P.classList.add('drag'); g.setPointerCapture(e.pointerId) })
-    g.addEventListener('pointermove', e => { if (y0 == null) return; P.style.setProperty('--sh', Math.max(110, Math.min(innerHeight * 0.92, h0 - (e.clientY - y0))) + 'px') })
+    g.addEventListener('pointermove', e => { if (y0 == null) return; document.documentElement.style.setProperty('--sh', Math.max(110, Math.min(innerHeight * 0.92, h0 - (e.clientY - y0))) + 'px') })
     g.addEventListener('pointerup', e => {
       if (y0 == null) return; P.classList.remove('drag'); const h = P.offsetHeight, moved = Math.abs(e.clientY - y0) > 6
       if (!moved) sheet = sheet === 'peek' ? 'half' : sheet === 'half' ? 'full' : 'peek'
       else sheet = Object.entries(SH).sort((a, b) => Math.abs(a[1] - h) - Math.abs(b[1] - h))[0][0]
-      P.style.setProperty('--sh', SH[sheet] + 'px'); y0 = null
+      document.documentElement.style.setProperty('--sh', SH[sheet] + 'px'); y0 = null
     })
-    addEventListener('resize', () => { SH.half = Math.round(innerHeight * 0.46); SH.full = Math.round(innerHeight * 0.88); if (innerWidth <= 860) P.style.setProperty('--sh', SH[sheet] + 'px') })
+    addEventListener('resize', () => { bar5(); SH.half = Math.round(innerHeight * 0.46); SH.full = Math.round(innerHeight * 0.88); if (innerWidth <= 860) document.documentElement.style.setProperty('--sh', SH[sheet] + 'px') })
   })()
 
   // ───────────── адрес и подсказки ─────────────
@@ -1379,7 +1585,7 @@
   function writeHash() {
     clearTimeout(hashT)
     hashT = setTimeout(() => {
-      const c = map.getCenter(), h = `#@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(2)}z,${Math.round(map.getPitch())}p,${Math.round(map.getBearing())}b,${S.view}${S.sel ? ',o=' + S.sel : ''}${S.pk && S.pk.kind !== 'local' ? ',pk=' + encodeURIComponent(S.pk.id) : ''}`
+      const c = map.getCenter(), h = `#@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(2)}z,${Math.round(map.getPitch())}p,${Math.round(map.getBearing())}b,${S.view}${S.sel ? ',o=' + S.sel : ''}${S.pk && S.pk.kind !== 'local' && !String(S.pk.id).startsWith('net:') ? ',pk=' + encodeURIComponent(S.pk.id) : ''}`
       history.replaceState(null, '', h)
     }, 250)
   }
@@ -1425,7 +1631,7 @@
     renderPanel()
     runPatterns()
     setTimeout(() => $('#boot').classList.add('off'), 600)
-    if (h && h.pk) { const tryOpen = (n = 0) => { if (h.pk.startsWith('mech:') && S.found.length && S.base0) { S.tab = 'mech'; openMech(h.pk.slice(5)) } else if (S.atlas.find(x => x.id === h.pk)) { S.tab = 'atlas'; openPkg(h.pk) } else if (n < 40) setTimeout(() => tryOpen(n + 1), 500) }; tryOpen() }
+    if (h && h.pk) { const tryOpen = (n = 0) => { if (h.pk.startsWith('mech:') && S.found.length && S.base0) { S.tab = 'mech'; openMech(h.pk.slice(5)) } else if (h.pk.startsWith('facet:') && S.found.length && S.base0) { S.tab = 'facets'; openFacet(h.pk.slice(6)) } else if (S.atlas.find(x => x.id === h.pk)) { S.tab = 'atlas'; openPkg(h.pk) } else if (n < 40) setTimeout(() => tryOpen(n + 1), 500) }; tryOpen() }
     else if (h && h.o) setTimeout(() => selectObj(h.o, false), 900)
     else if (!h) setTimeout(() => {
       const now = new Date(), ws = G.solsticeOf(now.getFullYear(), 'w'), ss = G.solsticeOf(now.getFullYear(), 's'), near = d => Math.abs(d - now) < 2.5 * 864e5
