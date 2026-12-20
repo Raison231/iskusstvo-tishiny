@@ -5608,5 +5608,16 @@ function heroTab26(){const {c,who}=RZ18;const k=clsOf26(c),C=CL25[k],r=clsRoot26
 (function(){const _g=aiGen23;aiGen23=function(cfg){const t=cfg.tabs.find(x=>['heroes','soul'].includes(x[0]));if(t){let h=t[2]().replace(/^<div class="r8-h">[\s\S]*?<\/div>/,'');if(t[0]==='soul')h=h.replace(/<div class="cl25-ab">[\s\S]*?<\/div><div class="bars6/,'<div class="bars6');cfg.blocks.splice(1,0,['✦',t[0]==='soul'?'душа компании':'персонажи созданы',t[1]==='Отряд'?'Ваш отряд':t[0]==='soul'?'Компания как герой':'Два героя',`<div class="born26 bx26">${h}</div>`,t[0]])}return _g(cfg)}})();
 /* ---------- Пространство: карта закономерностей ---------- */
 (function(){const m=$('#map');if(!m||$('#bk27'))return;const b=document.createElement('button');b.id='bk27';b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M12 3l7.8 13.5H4.2z" opacity=".7"/></svg><span>Пространство</span>';b.style.cssText='position:absolute;left:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:0 15px 0 12px;display:flex;gap:8px;align-items:center;font:700 14px var(--ui);color:#7fe0d0;background:rgba(14,19,34,.88);border:1px solid rgba(95,208,191,.45)';b.setAttribute('aria-label','Пространство: карта углов, меридианов и солнцестояний');b.onclick=()=>{location.href='karta/'};m.appendChild(b)})();
+/* ---------- Кольцо 108: главы на настоящем глобусе ---------- */
+(function(){
+function krugSnap(){try{const S_=window.__S&&window.__S();if(!S_||!S_.arch)return;const op=[],why={};for(let n=1;n<=113;n++){let o=false;try{o=!!chOpen(n)}catch(e){}if(o)op.push(n);else{try{why[n]=String(chWhy(n)).replace(/<[^>]*>/g,'').slice(0,220)}catch(e){}}}
+localStorage.setItem('iit-globe',JSON.stringify({t:Date.now(),done:(S_.done||[]).filter(n=>n>=1&&n<=113),open:op,cur:S_.cur||1,name:S_.name||'',why}))}catch(e){}}
+window.krugSnap=krugSnap;setTimeout(krugSnap,2500);setInterval(krugSnap,8000);addEventListener('pagehide',krugSnap);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')krugSnap()});
+let gch=0;try{gch=+(sessionStorage.getItem('iit-gch')||0);sessionStorage.removeItem('iit-gch')}catch(e){}
+if(gch>=1&&gch<=113){const S_=window.__S&&window.__S();if(S_&&S_.arch&&S_.path){S_.stage='map';setTimeout(()=>{try{if(!$('#map').classList.contains('on'))show('map');openSheet('c'+gch)}catch(e){}},1500)}}
+const m=$('#map');if(!m||$('#bk108'))return;const b=document.createElement('button');b.id='bk108';
+b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Кольцо 108</span>';
+b.style.cssText='position:absolute;left:14px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:0 15px 0 12px;display:flex;gap:8px;align-items:center;font:700 14px var(--ui);color:#ffd88a;background:rgba(14,19,34,.88);border:1px solid rgba(240,192,96,.5)';
+b.setAttribute('aria-label','Кольцо 108: главы на настоящем глобусе');b.onclick=()=>{krugSnap();location.href='krug/'};m.appendChild(b)})();
 /*MG25END*/</script></body>
 </html>
