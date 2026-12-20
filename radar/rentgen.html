@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Рентген Ра · 10 вопросов · РаДар</title>
+<meta name="description" content="10 вопросов, которые кажутся случайными, а на деле просвечивают 12 граней: страхи, самосаботаж, сброс и перегруз ответственности, деньги, границы. Отвечай голосом, видео или текстом, можно со считыванием по лицу.">
+<meta name="claude:search" content="Интерактивный тренажёр «Рентген Ра» системы РаДар Александра Ра: 10 провокационных вопросов, ответы голосом, видео или текстом, режим со считыванием лица камерой, разбор по 12 граням (страх провала, осуждения, проявленности, самосаботаж, сброс и избыток ответственности, контроль, самоценность, деньги, границы, прошлое, ясность пути), карточка для сторис, режим для прямых эфиров.">
+<meta property="og:title" content="Рентген Ра — 10 вопросов, которые видят тебя насквозь">
+<meta name="theme-color" content="#07080A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--fg:#F1EEE6;--mu:rgba(241,238,230,.6);--ln:rgba(241,238,230,.12);--cd:rgba(241,238,230,.045);--ac:#FFB21A;--acT:#FFB21A;--on:#07080A;--bad:#FF6A55;--ok:#7BE0A6;--ui:"Manrope",system-ui,sans-serif;--num:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#F3EFE6;--fg:#0C0D10;--mu:rgba(12,13,16,.62);--ln:rgba(12,13,16,.14);--cd:rgba(12,13,16,.045);--acT:#8A5A00;--bad:#C2361F;--ok:#1E8A50}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.04em;line-height:1.02}
+a{color:inherit}button{font:inherit;color:inherit}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;font:700 16px var(--ui);text-decoration:none;border:1px solid var(--ln);background:none;cursor:pointer;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.k{font-size:13px;color:var(--mu);font-weight:700;letter-spacing:.08em;text-transform:uppercase}.num{font-family:var(--num);letter-spacing:-.04em}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* шапка */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.nav .w{display:flex;align-items:center;gap:14px;min-height:60px}
+.lg{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.03em}.lg svg{width:28px;height:28px}
+.nav .sp{margin-left:auto}.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:none;cursor:pointer;display:grid;place-items:center;font-size:15px}
+.ib.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+
+/* старт */
+.hero{padding:clamp(28px,6vw,64px) 0 30px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.lg span,.nav .lnk{display:none}.nav .w{gap:8px}.ib{width:36px;height:36px}}
+.hero h1{font-size:clamp(44px,7.6vw,96px)}.hero h1 em{font-style:normal;color:var(--acT)}
+.hero p.l{font-size:clamp(17px,2vw,20px);color:var(--mu);max-width:40ch;margin:18px 0 24px}
+.heroviz{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto}
+.heroviz svg{width:100%;height:100%;overflow:visible}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{text-align:left;border:1px solid var(--ln);border-radius:24px;padding:20px;background:var(--cd);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s}
+.mode:hover{border-color:var(--ac);transform:translateY(-2px)}.mode b{font-size:22px;letter-spacing:-.03em}.mode span{color:var(--mu);font-size:15px}
+.mode.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}.mode.pri span{color:rgba(7,8,10,.7)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.tg{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;background:none}
+.tg[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.facets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:28px 0 60px}
+.facets div{border:1px solid var(--ln);border-radius:18px;padding:14px 16px}.facets b{display:block;font-size:16px}.facets span{font-size:14px;color:var(--mu)}
+.facets i{font-style:normal;font:700 13px var(--num);color:var(--acT)}
+
+/* экран вопроса */
+#app{max-width:880px;margin:0 auto;padding:18px 20px 40px}
+.prog{display:flex;gap:6px;margin:6px 0 18px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--ln);overflow:hidden;position:relative}
+.prog i.d{background:var(--ac)}.prog i.c::after{content:"";position:absolute;inset:0;background:var(--ac);transform-origin:left;animation:pg 1.2s ease-in-out infinite alternate}
+@keyframes pg{from{transform:scaleX(.15)}to{transform:scaleX(.85)}}
+.qcard{position:relative;border:1px solid var(--ln);border-radius:32px;padding:clamp(20px,4vw,40px);overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),var(--cd)}
+.qtop{display:flex;align-items:center;gap:16px}
+.qn{font:800 clamp(54px,9vw,96px)/.9 var(--num);letter-spacing:-.07em;color:var(--acT)}
+.qn small{font-size:.32em;color:var(--mu);letter-spacing:0}
+.glyph{width:clamp(84px,14vw,130px);height:clamp(84px,14vw,130px);margin-left:auto;flex:none}
+.glyph svg{width:100%;height:100%;overflow:visible}
+.glyph .dr{stroke-dasharray:var(--l,400);stroke-dashoffset:var(--l,400);animation:draw 1.6s cubic-bezier(.6,.1,.2,1) forwards}
+.glyph .orb{transform-origin:60px 60px;animation:spin 9s linear infinite}
+.glyph .pul{transform-origin:60px 60px;animation:pul 2.4s ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pul{50%{transform:scale(1.08);opacity:.6}}
+.qtag{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}.qtag span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mu)}
+.qt{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:20px 0 6px;min-height:2.2em}
+.qt .wd{display:inline-block;opacity:0;transform:translateY(14px);filter:blur(6px);animation:wd .5s forwards}
+@keyframes wd{to{opacity:1;transform:none;filter:none}}
+.host{margin-top:14px;padding:12px 14px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--ac) 60%,transparent);font-size:15px}
+.host b{color:var(--acT)}
+.ans{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+@media(max-width:620px){.ans{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:none;cursor:pointer;font-weight:700;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+textarea{width:100%;min-height:110px;resize:vertical;border-radius:18px;border:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 60%,transparent);color:inherit;font:500 18px/1.45 var(--ui);padding:14px 16px}
+.live{min-height:110px;border-radius:18px;border:1px solid var(--ln);padding:14px 16px;font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.live .im{color:var(--mu)}.live mark{background:color-mix(in srgb,var(--ac) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.mic{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mu);margin-top:8px}
+.mic i{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:pul 1s infinite}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.timer{width:92px;height:92px}.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cam{position:relative;width:200px;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--ln)}
+@media(max-width:620px){.side{flex-direction:row;justify-content:space-between}.cam{width:130px}}
+.cam video,.cam canvas,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .mir{transform:scaleX(-1)}
+.cam .rec{position:absolute;left:8px;top:8px;font:700 11px var(--num);background:rgba(7,8,10,.7);color:#fff;padding:3px 7px;border-radius:8px;display:flex;gap:5px;align-items:center}
+.cam .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF4B3E;animation:pul 1s infinite}
+.cam .chip{position:absolute;left:8px;right:8px;bottom:8px;font:700 12px var(--ui);background:rgba(7,8,10,.72);color:#fff;padding:6px 8px;border-radius:10px;text-align:center}
+.picks{margin-top:18px}.picks h3{font-size:18px;letter-spacing:-.02em;margin-bottom:10px}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:620px){.pk{grid-template-columns:minmax(0,1fr)}}
+.pk button{text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--ln);background:var(--cd);cursor:pointer;font-weight:600;font-size:16px;line-height:1.3;opacity:0;transform:translateY(12px);animation:wd .45s forwards;display:flex;gap:10px;align-items:flex-start}
+.pk button b{font:800 13px var(--num);color:var(--acT);margin-top:2px}
+.pk button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}.pk button[aria-pressed=true] b{color:var(--on)}
+.hon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.hon button{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:none;cursor:pointer;font:700 15px var(--num)}
+.hon button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.nextrow{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+.flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ac) 40%,transparent),transparent 60%);opacity:0;z-index:40}
+.flash.go{animation:fl .7s ease-out}@keyframes fl{20%{opacity:1}100%{opacity:0}}
+.cal{text-align:center;padding:30px 10px}.cal .cam{width:min(320px,80vw);margin:18px auto}.cal h2{font-size:clamp(28px,4vw,42px)}
+.cnt{font:800 64px var(--num);color:var(--acT)}
+
+/* результат */
+.filmbar{position:sticky;top:68px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border:1px solid var(--ln);margin:6px 0 14px}
+.rb{border:1px solid var(--ln);border-radius:26px;padding:clamp(16px,3vw,26px);margin:0 0 14px;background:var(--cd);opacity:0;transform:translateY(28px) scale(.985);filter:blur(6px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1),filter .7s,border-color .4s,box-shadow .4s;scroll-margin-top:140px}
+.rb.on{opacity:1;transform:none;filter:none}.rb.focus{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 20px 60px -24px color-mix(in srgb,var(--ac) 50%,transparent)}
+.rbh{display:flex;gap:14px;align-items:center;margin-bottom:14px}.rbh h3{font-size:clamp(22px,3.6vw,32px);margin-top:2px}
+.rbn{font:800 32px/1 var(--num);color:var(--acT);letter-spacing:-.06em;min-width:48px}
+.rb p{margin:8px 0}.rb .lead{font-size:clamp(18px,2.2vw,21px);font-weight:600}
+.box{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:15px;line-height:1.55}
+.box.a{background:color-mix(in srgb,var(--ac) 11%,transparent)}.box small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);font-weight:800;margin-bottom:3px}
+.box ul{margin:4px 0 0;padding-left:18px}.box li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--ui)}
+.bars .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px;font-weight:600}
+.bars .t{height:12px;border-radius:6px;background:color-mix(in srgb,var(--fg) 9%,transparent);overflow:hidden}.bars .t i{display:block;height:100%;border-radius:6px;transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.rb.on .bars .t i{transform:scaleX(1)}.bars b{font-family:var(--num);text-align:right}
+.qa{display:grid;gap:10px}.qa .it{border:1px solid var(--ln);border-radius:18px;padding:12px 14px}
+.qa .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.qa .hd b{font:800 14px var(--num);color:var(--acT)}.qa .hd span{font-weight:700}
+.qa .pick{margin-top:6px;font-size:14px}.qa .tx{margin-top:6px;font-size:15px;color:var(--mu);font-style:italic}
+.meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mu)}.meter .t{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--fg) 9%,transparent);overflow:hidden}.meter i{display:block;height:100%;border-radius:4px}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.cloud span{font-weight:800;letter-spacing:-.02em}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}.days div{border:1px solid var(--ln);border-radius:16px;padding:12px}.days b{font:800 13px var(--num);color:var(--acT)}.days p{margin:4px 0 0;font-size:14px}
+.cardp{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.cardp canvas{width:min(270px,70vw);border-radius:18px;border:1px solid var(--ln)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}.modal video{max-width:min(92vw,480px);max-height:80vh;border-radius:18px;background:#000}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}.toast.on{opacity:1}
+#load{position:fixed;inset:0;z-index:65;background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;text-align:center}#load .bar{width:min(320px,70vw);height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin:14px auto 0}#load #loadP{height:100%;width:0;background:var(--ac);transition:width .2s}
+
+/* эфир */
+body.air{font-size:19px}body.air .nav .lnk{display:none}
+body.air .qt{font-size:clamp(34px,5.4vw,60px)}
+body.vert #app{max-width:min(560px,calc((100vh - 70px) * .5625))}
+body.vert .ans{grid-template-columns:minmax(0,1fr)}body.vert .side{flex-direction:row;justify-content:space-between}body.vert .cam{width:140px}
+body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
+</style>
+</head>
+<body>
+<header class="nav"><div class="w">
+ <a class="lg" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар <span style="color:var(--mu);font-weight:600">· Рентген</span></a>
+ <span class="sp"></span>
+ <a class="btn sm lnk" href="./">← На РаДар</a>
+ <button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего">🔊</button>
+ <button class="ib" id="bAir" title="Режим эфира" aria-label="Режим эфира">●</button>
+ <button class="ib" id="bVert" title="Вертикальный кадр 9:16" aria-label="Вертикальный кадр">▯</button>
+ <button class="ib" id="bTh" title="Тема" aria-label="Тема">◐</button>
+</div></header>
+
+<main id="start">
+ <section class="hero"><div class="w">
+  <div>
+   <div class="k">Инструмент Александра Ра · РаДар</div>
+   <h1 style="margin-top:12px">10 вопросов.<br><em>12 граней.</em><br>Один рентген.</h1>
+   <p class="l">Вопросы кажутся случайными. На деле каждый бьёт в несколько точек сразу: страхи, самосаботаж, где ты скинул ответственность, а где тащишь чужую, деньги, границы, прошлое. Отвечай вслух, на видео или текстом.</p>
+   <div class="modes">
+    <button class="mode pri" data-m="simple"><b>Пройти рентген →</b><span>Голос, видео или текст. 7–10 минут.</span></button>
+    <button class="mode" data-m="face"><b>Со считыванием лица</b><span>Камера видит напряжение и искренность на каждом вопросе.</span></button>
+   </div>
+   <div class="opts" role="group" aria-label="Кто отвечает">
+    <button class="tg" id="rSelf" aria-pressed="true">Отвечаю сам</button>
+    <button class="tg" id="rHost" aria-pressed="false">Я ведущий — отвечает гость</button>
+    <button class="tg" id="tTimer" aria-pressed="true">⏱ Таймер 60 с</button>
+   </div>
+  </div>
+  <div class="heroviz" id="heroViz" aria-hidden="true"></div>
+ </div></section>
+ <section><div class="w">
+  <div class="k">Что просвечивает</div>
+  <div class="facets" id="facetList"></div>
+ </div></section>
+</main>
+
+<div id="app" class="hide"></div>
+
+<!-- сцена движка считывания (используется в режиме с лицом) -->
+<div id="stageHold" class="hide"><video id="vid" playsinline muted></video><img id="pic" class="hide" alt=""><canvas id="ov"></canvas><div id="empty"></div></div>
+<div id="load" class="hide"><div><div class="k" id="loadT">Загрузка…</div><div class="bar"><div id="loadP"></div></div></div></div>
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0, pct = x => Math.round((x || 0) * 100);
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const SB = location.pathname.includes('/radar/') ? '../scan/' : 'scan/';
+window.ME_BASE = SB;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); };
+const AC = '#FFB21A', BAD = '#FF6A55', OK = '#7BE0A6';
+
+/* ============ 12 ГРАНЕЙ ============ */
+const F = [
+ { k: 'fail', n: 'Страх провала', s: 'боюсь, что не получится', hi: 'Ты заранее проигрываешь в голове сценарий неудачи, и он решает за тебя. Начинаешь только то, в чём уверен. Новое откладывается «до готовности», которая не наступает.', lo: 'Ты спокойно пробуешь и не делаешь из ошибки трагедию. Это твоя скорость.', cost: 'Ты платишь упущенными шансами: в жизни остаётся только то, что безопасно.', pr: ['Каждый день делай одно маленькое действие, где можно облажаться публично.', 'Запиши худший сценарий и план, что сделаешь, если он случится. Страх уменьшается, когда у него есть план.', 'Спроси себя: «Что я потеряю, если не попробую вообще?»'], ask: 'Что бы ты начал завтра, если бы провал был просто опытом?' },
+ { k: 'judge', n: 'Страх осуждения', s: 'что скажут люди', hi: 'Чужое мнение у тебя громче собственного. Ты фильтруешь слова, решения и даже желания через «а как это выглядит». Внутри живёт строгий зритель, и ты играешь для него.', lo: 'Мнение других для тебя — информация, а не приговор.', cost: 'Ты живёшь чужую жизнь в своём теле и копишь раздражение.', pr: ['Сделай одну вещь «для себя», не объясняя её никому.', 'Выпиши, чьё именно мнение тебя держит. Обычно это 2–3 человека, а не «все».', 'Публикуй или говори то, что думаешь, без часа редактуры.'], ask: 'Если бы никто никогда не узнал — что бы ты выбрал?' },
+ { k: 'shine', n: 'Страх проявиться', s: 'боюсь быть заметным', hi: 'Ты держишь себя на средней громкости. Успех пугает не меньше провала: станешь виден, начнут сравнивать, завидовать, ждать большего. Проще быть «удобным».', lo: 'Ты не боишься занимать место и быть видимым.', cost: 'Твои способности работают на четверть, а признание получают другие.', pr: ['Расскажи о своём результате без «да это ерунда».', 'Выйди в эфир или запиши видео о том, что умеешь лучше всего.', 'Замечай, где ты принижаешь себя словами, и убирай эти слова.'], ask: 'Кем бы ты стал, если бы перестал прятаться?' },
+ { k: 'delay', n: 'Самосаботаж', s: 'откладываю и тяну', hi: 'Ты знаешь, что делать, но не делаешь. Откладывание защищает от боли: пока не начал, нельзя проиграть. Отсюда вечное «с понедельника» и вина вечером.', lo: 'Ты быстро переводишь решение в действие.', cost: 'Годы уходят в подготовку. Энергия тратится на внутреннюю борьбу, а не на дело.', pr: ['Правило 2 минут: начни главное дело и сделай его хотя бы 2 минуты.', 'Одна главная задача в день — до обеда, до телефона.', 'Найди, от какого чувства ты убегаешь, когда откладываешь.'], ask: 'Что ты откладываешь дольше всего — и чего на самом деле боишься в этом?' },
+ { k: 'blame', n: 'Сброс ответственности', s: 'виноваты обстоятельства', hi: 'В твоих историях главные решения принимают другие: начальник, партнёр, страна, деньги. Это снимает вину, но вместе с ней забирает и силу: если виноваты они, то и изменить можешь не ты.', lo: 'Ты признаёшь свою часть и действуешь.', cost: 'Ты отдаёшь руль. Жизнь едет, но не туда, куда хочешь ты.', pr: ['В каждой жалобе находи «мою долю — 10%» и что с ней сделать.', 'Замени «он/она меня…» на «я позволил…».', 'Одна ситуация в неделю, где ты меняешь что-то сам, не дожидаясь других.'], ask: 'Что в твоей ситуации зависит только от тебя?' },
+ { k: 'over', n: 'Гиперответственность', s: 'тащу всё сам', hi: 'Ты взял на себя больше, чем твоё: чужие задачи, чувства, решения. «Если не я, то кто». Отдыхать стыдно, просить помощи — слабость. Снаружи надёжность, внутри усталость.', lo: 'Ты различаешь, что твоё, а что нет.', cost: 'Выгорание и окружение, которое привыкло, что ты всё решишь.', pr: ['Отдай одну задачу другому и не переделывай её.', 'Перед «да» спроси себя: «Это точно моё?»', 'Запланируй отдых как встречу, которую нельзя отменить.'], ask: 'Что ты несёшь, хотя это не твоё?'},
+ { k: 'ctrl', n: 'Контроль', s: 'не доверяю, проверяю', hi: 'Тебе спокойно, только когда всё под контролем. Ты ищешь подвох, перепроверяешь, сложно делегировать и сложно расслабиться. Под контролем часто прячется тревога.', lo: 'Ты умеешь доверять процессу и людям.', cost: 'Ты сам ограничиваешь масштаб: нельзя вырасти, контролируя всё лично.', pr: ['Делегируй задачу с результатом, а не с инструкцией.', 'Один день без проверок того, что сделали другие.', 'Назови тревогу, которая стоит за желанием контролировать.'], ask: 'Что случится, если ты отпустишь это на неделю?' },
+ { k: 'worth', n: 'Право хотеть', s: 'кто я такой, чтобы…', hi: 'Внутри звучит «я недостаточно хорош». Ты хочешь меньше, чем можешь, просишь меньше, чем стоишь, и радуешься меньше, чем заслужил. Цели выбираешь «по силам», а не по желанию.', lo: 'Ты чувствуешь, что имеешь право хотеть большего.', cost: 'Жизнь меньше, чем ты сам.', pr: ['Каждый вечер записывай 3 вещи, которые ты сделал хорошо.', 'Сформулируй желание без «но»: «я хочу…» и точка.', 'Подними цену или планку в одном месте на 20%.'], ask: 'Чего бы ты хотел, если бы точно имел на это право?' },
+ { k: 'money', n: 'Деньги', s: 'деньги = напряжение', hi: 'С деньгами у тебя сложные отношения: стыдно просить, страшно брать больше, подозрительно, когда легко. Часто это семейный сценарий: «деньги тяжело достаются» или «богатые плохие».', lo: 'Деньги для тебя — нормальный обмен ценностью.', cost: 'Ты отказываешься от дохода, который уже мог бы быть твоим.', pr: ['Назови цену вслух, не оправдываясь.', 'Запиши 3 фразы о деньгах, которые слышал в детстве. Какие из них ещё работают?', 'Прими одну оплату или подарок, просто сказав «спасибо».'], ask: 'Какую сумму ты бы попросил, если бы не было стыдно?' },
+ { k: 'bound', n: 'Границы', s: 'не умею сказать «нет»', hi: 'Ты соглашаешься, когда хочешь отказать. Терпишь, когда надо остановить. Потом злишься — на других и на себя. Люди чувствуют, что с тобой можно.', lo: 'Твои «да» и «нет» честные.', cost: 'Твоё время, энергия и самоуважение уходят на чужое.', pr: ['Одно спокойное «нет» в день без объяснений.', 'Фраза-пауза: «Я подумаю и отвечу завтра».', 'Замечай, где ты злишься — там нарушена граница.'], ask: 'Кому тебе давно пора сказать «нет»?' },
+ { k: 'past', n: 'Якорь прошлого', s: 'держит старое', hi: 'Часть энергии осталась там: в старой обиде, ошибке, отношениях, в желании что-то доказать. Ты едешь вперёд, глядя в зеркало заднего вида.', lo: 'Ты извлёк уроки и отпустил.', cost: 'Ты реагируешь на сегодняшних людей так, будто это вчерашние.', pr: ['Напиши письмо тому, кого не отпустил. Не отправляй.', 'Найди в старой истории один подарок: чему она тебя научила.', 'Перестань доказывать. Выбери одно дело просто потому, что хочешь.'], ask: 'Что из прошлого ты всё ещё несёшь, хотя оно уже закончилось?' },
+ { k: 'aim', n: 'Ясность пути', s: 'не понимаю, куда', hi: 'Ты много двигаешься, но направление размыто. Цели либо чужие, либо слишком общие. Отсюда ощущение бега по кругу и вопрос «а зачем».', lo: 'Ты знаешь, куда идёшь, и это даёт энергию.', cost: 'Силы распыляются, а результат не складывается в картину.', pr: ['Опиши свой обычный день через 3 года — по часам.', 'Вычеркни 2 дела, которые не ведут туда.', 'Спроси 3 близких людей, в чём ты, по их мнению, сильнее всего.'], ask: 'Если бы у тебя был только один год — что бы ты успел сделать?' }
+];
+const FI = Object.fromEntries(F.map((f, i) => [f.k, i]));
+// маркеры в словах ответа
+const MK = {
+ fail: /боюсь|страшн|не получ|провал|ошиб|облаж|не справ|неудач/, judge: /что скажут|подумают|осуд|стыд|мнени|засмеют|неудобн|как это выгляд|люди скаж/,
+ shine: /заметн|на виду|публичн|выдел|завид|слав|известн|высовыв/, delay: /потом|когда-нибудь|завтра|отклад|не успева|позже|когда будет время|лень|с понедельника|руки не доход/,
+ blame: /из-за|виноват|обстоятельств|не дали|не дает|не даёт|если бы не|они меня|он меня|она меня|заставил/, over: /должен|должна|надо|обязан|всё на мне|все на мне|кроме меня|тащу|сам все|сам всё|если не я/,
+ ctrl: /контрол|проверя|не доверя|подвох|сам сделаю|план|гарант/, worth: /не достоин|не заслуж|кто я такой|недостаточно|не стою|не умею|не так хорош|не могу себе позвол/,
+ money: /деньг|денег|заработ|доход|дорого|цен|долг|зарплат/, bound: /не могу отказ|сказать нет|соглаша|неудобно отказ|терплю|молчу|обид|не умею отказ/,
+ past: /раньше|тогда|в детстве|прошл|до сих пор|помню|родител|бывш|мама|папа|отец|мать/, aim: /не знаю|не понимаю|запутал|зачем|смысл|куда идти|потерял/
+};
+
+/* ============ 10 ВОПРОСОВ ============ */
+// w: веса граней для варианта (минус = опора/свобода)
+const Q = [
+ { g: 'mask', t: 'Если бы завтра все забыли, кто ты, — что бы ты сделал первым?', host: 'Проверяет, кем человек себя считает без ролей и чьих ожиданий боится. Слушай, кого он упоминает: если других людей, их мнение для него важнее своего.', fu: 'А что мешает сделать это, пока тебя помнят?',
+   o: [['Наконец сделал бы то, что откладываю годами', { judge: .8, delay: .6, shine: .5 }], ['Ничего бы не менял — я и так живу по-своему', { judge: -.4, aim: -.3 }], ['Растерялся бы: не понимаю, кто я без своих ролей', { aim: .9, over: .5, worth: .5 }], ['Выдохнул бы: наконец никому ничего не должен', { over: .9, bound: .7 }]] },
+ { g: 'net', t: 'Что бы ты сделал, если бы точно знал, что провала не будет?', host: 'Здесь виден страх провала и то, есть ли у человека настоящая мечта. Пауза и «не знаю» говорят о проблеме с ясностью пути, а не со страхом.', fu: 'Какой самый маленький шаг к этому можно сделать на этой неделе?',
+   o: [['Запустил бы своё дело или большой проект', { fail: .8, delay: .5, money: .3 }], ['Сказал бы одному человеку правду', { bound: .7, judge: .6 }], ['То же, что сейчас — меня не страх держит', { fail: -.4 }], ['Честно — не знаю', { aim: .9, worth: .4 }]] },
+ { g: 'scale', t: 'Вспомни, когда что-то пошло не по плану. Кто был виноват?', host: 'Главный вопрос про ответственность: сбрасывает ли человек её на других или забирает всю себе. Слушай местоимения: «они», «он» — сброс, «я должен был» — перегруз.', fu: 'А какая часть была твоей — честно, в процентах?',
+   o: [['Обстоятельства или другие люди', { blame: .9 }], ['Только я — надо было всё проконтролировать', { over: .8, ctrl: .7 }], ['Все понемногу — разобрали и пошли дальше', { blame: -.3, over: -.3 }], ['Стараюсь об этом не вспоминать', { past: .8, fail: .5 }]] },
+ { g: 'voice', t: 'Какую фразу ты чаще всего говоришь себе в голове?', host: 'Внутренний голос — прямой доступ к самоценности. Обрати внимание на тон: человек говорит о себе как о друге или как о подчинённом?', fu: 'Чьим голосом звучит эта фраза?',
+   o: [['«Надо собраться», «я должен»', { over: .8, delay: .4 }], ['«А вдруг не получится»', { fail: .9 }], ['«Кто я такой, чтобы…»', { worth: .9, shine: .6 }], ['«Всё будет, я справлюсь»', { worth: -.4, fail: -.3 }]] },
+ { g: 'coins', t: 'Тебе предлагают в 3 раза больше денег за то, что ты уже делаешь. Первая мысль?', host: 'Денежный сценарий и самоценность. Первая реакция — самая честная: смотри на лицо в первую секунду, а не на объяснение.', fu: 'Какую сумму ты бы назвал, если бы не было стыдно?',
+   o: [['Где подвох?', { ctrl: .7, money: .6 }], ['Я столько не стою', { worth: .9, money: .8 }], ['Наконец-то, давно пора', { money: -.4, worth: -.4 }], ['А справлюсь ли? Это же ответственность', { fail: .6, over: .6, shine: .5 }]] },
+ { g: 'mirror', t: 'Чего ты не прощаешь другим, но регулярно делаешь сам?', host: 'Проекция. То, что сильнее всего раздражает в других, обычно и есть слепое пятно. Хороший момент спросить о самосаботаже.', fu: 'Что ты сказал бы себе, если бы был своим лучшим другом?',
+   o: [['Опаздываю и откладываю', { delay: .9, blame: .3 }], ['Не держу слово, данное себе', { delay: .7, worth: .5 }], ['Лезу контролировать и поучать', { ctrl: .9, over: .5 }], ['Молчу, когда надо сказать', { bound: .9, judge: .6 }]] },
+ { g: 'film', t: 'Если бы твоя жизнь была фильмом — на какой сцене ты сейчас застрял?', host: 'Метафора снимает защиту. Человек часто говорит здесь честнее, чем на прямой вопрос. Слушай глаголы: «жду», «готовлюсь», «бегу».', fu: 'Что должно произойти, чтобы началась следующая сцена?',
+   o: [['Флешбэк — всё ещё прокручиваю прошлое', { past: .9 }], ['Подготовка к главному — уже очень долго', { delay: .9, fail: .5 }], ['Погоня — бегу, но не помню куда', { aim: .8, over: .6 }], ['Кульминация — я в лучшем моменте', { aim: -.4, delay: -.4 }]] },
+ { g: 'ladder', t: 'Кому ты до сих пор что-то доказываешь?', host: 'Якорь прошлого и чужое одобрение. Если человек долго молчит или усмехается — попал. Можно мягко спросить: «А что будет, когда докажешь?»', fu: 'Что изменится, когда ты наконец докажешь?',
+   o: [['Родителям', { past: .8, worth: .6, judge: .5 }], ['Бывшим и тем, кто в меня не верил', { past: .7, judge: .7 }], ['Себе', { over: .6, worth: .4 }], ['Никому — уже отпустил', { judge: -.4, past: -.4 }]] },
+ { g: 'shield', t: 'Когда тебя просят о том, чего ты не хочешь, — что ты делаешь?', host: 'Границы. Сравни ответ с лицом: «спокойно отказываю» с напряжением в губах — частый случай.', fu: 'Вспомни последний раз, когда согласился, а хотел отказать. Что ты потерял?',
+   o: [['Соглашаюсь, а потом злюсь', { bound: .9, blame: .4 }], ['Соглашаюсь — если не я, то кто', { over: .9, bound: .5 }], ['Придумываю отговорку', { judge: .7, bound: .5 }], ['Спокойно говорю «нет»', { bound: -.5 }]] },
+ { g: 'peak', t: 'Представь: ты на пике. Что ты потеряешь, когда туда дойдёшь?', host: 'Самый глубокий вопрос: скрытая выгода оставаться внизу. Если человек сразу говорит «ничего» — переспроси. Ответ «близких» или «себя» объясняет многие тормоза.', fu: 'А есть способ дойти и не потерять это?',
+   o: [['Близких — начнут завидовать и отдалятся', { shine: .9, judge: .6 }], ['Свободу — станет больше ответственности', { over: .6, ctrl: .5, shine: .5 }], ['Ничего — только выиграю', { shine: -.5, money: -.3 }], ['Себя — стану не тем', { shine: .7, aim: .6, worth: .4 }]] }
+];
+
+/* ============ ГЛИФЫ ВОПРОСОВ ============ */
+const GL = {
+ mask: '<circle class="dr" cx="60" cy="56" r="30" style="--l:190"/><path class="dr" d="M48 50q4-4 8 0M64 50q4-4 8 0M50 70q10 6 20 0" style="--l:80"/><path class="dr" d="M54 100v-8q6-4 12 0v8" style="--l:40"/>',
+ net: '<path class="dr" d="M20 40q40-34 80 0" style="--l:120"/><path class="dr" d="M20 40l40 40 40-40M40 30l20 50 20-50" style="--l:260"/><circle class="pul" cx="60" cy="92" r="8"/>',
+ scale: '<path class="dr" d="M60 22v74M36 96h48M24 40h72" style="--l:220"/><path class="dr" d="M24 40l-12 26h24zM96 40l-12 26h24z" style="--l:160"/><circle class="pul" cx="60" cy="22" r="5"/>',
+ voice: '<path class="dr" d="M40 92V74q-20-8-20-30 0-24 34-24 34 0 34 26 0 16-8 22l6 14-16-4" style="--l:300"/><path class="dr" d="M46 46h28M46 56h18" style="--l:60"/>',
+ coins: '<ellipse class="dr" cx="60" cy="86" rx="26" ry="8" style="--l:120"/><ellipse class="dr" cx="60" cy="70" rx="26" ry="8" style="--l:120"/><ellipse class="dr" cx="60" cy="54" rx="26" ry="8" style="--l:120"/><path class="dr" d="M34 54v32M86 54v32" style="--l:70"/><text x="60" y="34" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor" class="pul">×3</text>',
+ mirror: '<ellipse class="dr" cx="60" cy="52" rx="26" ry="34" style="--l:200"/><path class="dr" d="M60 86v18M44 104h32" style="--l:50"/><path class="dr" d="M48 40l10-10M50 56l20-20" style="--l:50"/>',
+ film: '<rect class="dr" x="18" y="30" width="84" height="60" rx="8" style="--l:300"/><path class="dr" d="M30 30v60M90 30v60" style="--l:120"/><path class="dr" d="M52 48l18 12-18 12z" style="--l:70"/>',
+ ladder: '<path class="dr" d="M40 104L52 18M80 104L68 18" style="--l:180"/><path class="dr" d="M42 88h36M45 68h30M48 48h24M50 30h20" style="--l:120"/><circle class="pul" cx="60" cy="12" r="5"/>',
+ shield: '<path class="dr" d="M60 16l34 12v26q0 30-34 48-34-18-34-48V28z" style="--l:260"/><path class="dr" d="M46 60h28" style="--l:30"/>',
+ peak: '<path class="dr" d="M10 100l34-52 14 20 18-36 34 68z" style="--l:280"/><path class="dr" d="M76 32V12l14 6-14 6" style="--l:50"/>'
+};
+const glyph = g => `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acT)"><circle class="orb" cx="60" cy="60" r="56" stroke-opacity=".25" stroke-dasharray="2 9"/>${GL[g]}</svg>`;
+
+/* ============ РАДАР 12 ГРАНЕЙ ============ */
+function radar12(vals, o = {}) {
+  const mob = innerWidth < 640, FS = mob ? .043 : .029, MG = mob ? .3 : .16; const S = o.size || 520, c = S / 2, R = S * .34, n = 12, pt = (i, r) => [c + Math.sin(i / n * 2 * Math.PI) * r, c - Math.cos(i / n * 2 * Math.PI) * r];
+  let g = '';
+  for (const lv of [.25, .5, .75, 1]) g += `<polygon points="${F.map((_, i) => pt(i, R * lv).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-opacity="${lv === 1 ? .28 : .1}"/>`;
+  F.forEach((f, i) => { const [x, y] = pt(i, R); g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".1"/>`; });
+  if (o.sweep) g += `<g style="transform-origin:${c}px ${c}px;animation:spin 6s linear infinite"><path d="M${c} ${c}L${c} ${c - R}A${R} ${R} 0 0 1 ${pt(1.2, R).join(' ')}z" fill="${AC}" fill-opacity=".16"/></g>`;
+  if (vals) {
+    const P = vals.map((v, i) => pt(i, R * (.08 + .92 * clamp(v, 0, 1))));
+    g += `<g class="rpoly" style="transform-origin:${c}px ${c}px"><polygon points="${P.map(p => p.join(',')).join(' ')}" fill="${AC}" fill-opacity=".22" stroke="${AC}" stroke-width="2.5" stroke-linejoin="round"/>${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${vals[i] > .6 ? 6 : 4}" fill="${vals[i] > .6 ? BAD : AC}" ${vals[i] > .6 ? `style="animation:pul 1.4s ${i * .1}s infinite;transform-origin:${p[0]}px ${p[1]}px"` : ''}/>`).join('')}</g>`;
+  }
+  F.forEach((f, i) => { const [x, y] = pt(i, R + S * .09), an = x < c - 8 ? 'end' : x > c + 8 ? 'start' : 'middle'; const hot = vals && vals[i] > .6;
+    g += `<text x="${x}" y="${y}" font-size="${S * FS}" font-weight="${hot ? 800 : 600}" text-anchor="${an}" dominant-baseline="central" fill="${hot ? BAD : 'currentColor'}" fill-opacity="${hot ? 1 : .75}">${esc(f.n)}</text>${vals ? `<text x="${x}" y="${y + S * FS * 1.25}" font-size="${S * FS * .9}" font-family="JetBrains Mono,monospace" font-weight="700" text-anchor="${an}" dominant-baseline="central" fill="${hot ? BAD : AC}">${pct(vals[i])}%</text>` : ''}`; });
+  return `<svg viewBox="${-S * MG} ${-S * .06} ${S * (1 + 2 * MG)} ${S * 1.12}" class="viz" role="img" aria-label="Радар 12 граней">${g}</svg>`;
+}
+
+/* ============ СОСТОЯНИЕ ============ */
+const ST = { mode: 'simple', role: 'self', timer: true, voice: LS.get('rg-voice', true), i: 0, ans: [], input: 'voice', rec: null, chunks: [], recT0: 0, blob: null, stream: null, engine: false, tmr: null };
+const say = (txt, cb) => { if (!ST.voice || !window.speechSynthesis || !txt) { cb && cb(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.02; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; u.onend = () => cb && cb(); u.onerror = () => cb && cb(); speechSynthesis.speak(u); } catch (e) { cb && cb(); } };
+const sayP = txt => new Promise(r => say(txt, r));
+function syncBtns() { $('#bVoice').classList.toggle('on', ST.voice); $('#bAir').classList.toggle('on', document.body.classList.contains('air')); $('#bVert').classList.toggle('on', document.body.classList.contains('vert')); }
+$('#bVoice').onclick = () => { ST.voice = !ST.voice; LS.set('rg-voice', ST.voice); if (!ST.voice) try { speechSynthesis.cancel(); } catch (e) {} syncBtns(); };
+$('#bAir').onclick = () => { document.body.classList.toggle('air'); syncBtns(); toast(document.body.classList.contains('air') ? 'Режим эфира: крупный шрифт. Пробел — дальше, 1–4 — вариант.' : 'Обычный режим'); };
+$('#bVert').onclick = () => { document.body.classList.toggle('vert'); syncBtns(); };
+const root = document.documentElement; try { const t = LS.get('rg-theme', null); if (t) root.dataset.theme = t; } catch (e) {}
+$('#bTh').onclick = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; LS.set('rg-theme', root.dataset.theme); };
+const qs = new URLSearchParams(location.search); if (qs.has('air')) document.body.classList.add('air'); if (qs.has('vert')) document.body.classList.add('vert'); syncBtns();
+const tgl = (a, b) => { a.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-pressed', 'false'); };
+$('#rSelf').onclick = () => { ST.role = 'self'; tgl($('#rSelf'), $('#rHost')); };
+$('#rHost').onclick = () => { ST.role = 'host'; tgl($('#rHost'), $('#rSelf')); };
+$('#tTimer').onclick = e => { ST.timer = !ST.timer; e.currentTarget.setAttribute('aria-pressed', ST.timer); };
+
+/* старт: превью */
+$('#heroViz').innerHTML = radar12(null, { sweep: true });
+(function demo() { const v = F.map(() => Math.random() * .8 + .1); const hv = $('#heroViz'); if (!hv || $('#start').classList.contains('hide')) return; hv.innerHTML = radar12(v, { sweep: true }); setTimeout(demo, 2600); })();
+$('#facetList').innerHTML = F.map((f, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i><b>${f.n}</b><span>${f.s}</span></div>`).join('');
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => begin(b.dataset.m));
+
+/* ============ ДВИЖОК (лицо, речь) ============ */
+function loadEngine() { if (window.ME) return Promise.resolve(true); return new Promise(ok => { const s = document.createElement('script'); s.src = SB + 'core.js'; s.onload = () => { ME.hooks.toast = toast; ME.hooks.note = () => {}; ok(true); }; s.onerror = () => { toast('Не удалось загрузить движок считывания'); ok(false); }; document.head.appendChild(s); }); }
+const nowT = () => window.ME ? ME.now() : performance.now();
+function sttStart(onupd) { if (!window.ME || !ME.stt.ok) return false; ME.stt.onupdate = onupd; return ME.stt.start(); }
+
+async function begin(mode) {
+  ST.mode = mode; ST.i = 0; ST.ans = []; ST.blob = null;
+  await loadEngine();
+  $('#start').classList.add('hide'); $('#app').classList.remove('hide'); scrollTo(0, 0);
+  if (mode === 'face') return calib();
+  intro();
+}
+function intro() {
+  $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${ST.role === 'host' ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${ST.role === 'host' ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
+   <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${ST.role === 'host' ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами — голосом, на видео или текстом. Потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
+   <div class="tabs" role="tablist" style="max-width:460px;margin:0 auto 18px">${[['voice', '🎙 Голос'], ['video', '🎥 Видео'], ['text', '⌨ Текст']].map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
+   <button class="btn pri" id="go" style="min-width:240px">Начать — вопрос 1 →</button></div>`;
+  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); });
+  $('#go').onclick = async () => { if (ST.input === 'video') { const ok = await camSimple(); if (!ok) { ST.input = 'voice'; toast('Камера недоступна — продолжаем голосом'); } } show(0); };
+}
+async function camSimple() {
+  try { ST.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: true }); startRec(ST.stream); return true; } catch (e) { return false; }
+}
+function startRec(stream) {
+  try { const mt = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; ST.rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}); ST.chunks = []; ST.rec.ondataavailable = e => e.data.size && ST.chunks.push(e.data); ST.rec.onstop = () => { ST.blob = new Blob(ST.chunks, { type: ST.rec.mimeType || 'video/webm' }); }; ST.rec.start(1000); ST.recT0 = nowT(); } catch (e) { ST.rec = null; }
+}
+async function stopAll() { if (ST.rec && ST.rec.state !== 'inactive') { await new Promise(r => { const old = ST.rec.onstop; ST.rec.onstop = e => { old && old(e); r(); }; try { ST.rec.stop(); } catch (e) { r(); } setTimeout(r, 2500); }); } if (ST.stream) ST.stream.getTracks().forEach(t => t.stop()); ST.stream = null; if (window.ME) { try { ME.stt.stop(); } catch (e) {} if (ST.mode === 'face') try { ME.stop(); } catch (e) {} } }
+
+/* калибровка в режиме лица */
+async function calib() {
+  $('#app').innerHTML = `<div class="qcard cal"><div class="k">Шаг 1 из 2 · калибровка</div><h2 style="margin-top:10px">${ST.role === 'host' ? 'Наведи камеру на гостя' : 'Посмотри в камеру спокойно'}</h2><p style="color:var(--mu)">8 секунд система запоминает норму лица: как ${ST.role === 'host' ? 'он моргает, смотрит и держит' : 'ты моргаешь, смотришь и держишь'} лицо. С ней будем сравнивать каждый ответ.</p><div class="cam" id="calCam"></div><div class="cnt num" id="cnt">—</div><div class="tabs" style="max-width:380px;margin:10px auto"><button data-f="user" aria-selected="${ST.role !== 'host'}">Фронтальная</button><button data-f="environment" aria-selected="${ST.role === 'host'}">Основная</button></div><button class="btn pri" id="calGo">Включить камеру</button></div>`;
+  const hold = $('#stageHold'); $('#calCam').append(ME.vid, ME.ov); ME.vid.play().catch(() => {});
+  let facing = ST.role === 'host' ? 'environment' : 'user';
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { facing = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); });
+  $('#calGo').onclick = async () => {
+    $('#calGo').disabled = true;
+    const ok = await ME.startCam(facing); if (!ok) { $('#calGo').disabled = false; return; }
+    ST.engine = true;
+    startRec(ME.X.STREAM);
+    say('Замри и смотри в камеру восемь секунд.');
+    const t0 = ME.now(); let k = 8; $('#cnt').textContent = k;
+    const iv = setInterval(() => { k--; $('#cnt').textContent = Math.max(0, k); if (k <= 0) { clearInterval(iv); const S = ME.X.S; S.cal = { t0, t1: ME.now(), done: true }; const okF = S.frames.filter(f => f.ok).length / Math.max(1, S.frames.length); if (okF < .4) toast('Лицо видно плохо — добавь света'); ST.input = 'voice'; show(0); } }, 1000);
+  };
+}
+
+/* ============ ЭКРАН ВОПРОСА ============ */
+function show(i) {
+  ST.i = i; const q = Q[i], A = ST.ans[i] = ST.ans[i] || { pick: null, hon: null, text: '', words: [] }; A.t1 = null;
+  const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  const face = ST.mode === 'face', vid = face || (ST.input === 'video' && ST.stream);
+  const tags = [...new Set(q.o.flatMap(o => Object.entries(o[1]).filter(([, w]) => w > 0).map(([k]) => k)))].slice(0, 4);
+  $('#app').innerHTML = `<div class="prog">${Q.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>
+  <div class="qcard"><div class="qtop"><div class="qn">${String(i + 1).padStart(2, '0')}<small>/10</small></div><div class="glyph">${glyph(q.g)}</div></div>
+   <div class="qtag">${tags.map(k => `<span>${F[FI[k]].n}</span>`).join('')}</div>
+   <div class="qt" id="qt">${q.t.split(' ').map((w, j) => `<span class="wd" style="animation-delay:${.25 + j * .07}s">${esc(w)}</span> `).join('')}</div>
+   ${ST.role === 'host' || document.body.classList.contains('air') ? `<div class="host"><b>Ведущему:</b> ${esc(q.host)}<br><b>Уточни:</b> «${esc(q.fu)}»</div>` : ''}
+   <div class="ans"><div>
+     ${ST.mode === 'face' ? '' : `<div class="tabs" role="tablist">${[['voice', '🎙 Голос'], ['video', '🎥 Видео'], ['text', '⌨ Текст']].map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>`}
+     <div id="ansBox"></div></div>
+    <div class="side">${ST.timer ? `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="8"/><circle id="tmr" cx="50" cy="50" r="44" fill="none" stroke="${AC}" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/><text x="50" y="50" transform="rotate(90 50 50)" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="800" font-family="JetBrains Mono" fill="currentColor" id="tmrT">60</text></svg></div>` : ''}
+     ${vid ? `<div class="cam" id="qCam"><span class="rec">REC</span>${face ? '<div class="chip" id="faceChip">считываю…</div>' : ''}</div>` : ''}</div></div>
+   <div class="picks" id="picks"></div>
+   <div class="nextrow"><button class="btn sm" id="back" ${i === 0 ? 'disabled' : ''}>← Назад</button><button class="btn pri" id="done">Ответил →</button></div>
+  </div>`;
+  if (vid) { const cam = $('#qCam'); if (face) { cam.prepend(ME.vid, ME.ov); ME.vid.play().catch(() => {}); } else { const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.autoplay = true; v.className = 'mir'; v.srcObject = ST.stream; cam.prepend(v); } }
+  document.querySelectorAll('#app [data-in]').forEach(b => b.onclick = async () => { const k = b.dataset.in; if (k === 'video' && !ST.stream) { if (!await camSimple()) { toast('Камера недоступна'); return; } } ST.input = k; saveText(); show(i); });
+  $('#back').onclick = () => { saveText(); finishSeg(); show(i - 1); };
+  $('#done').onclick = () => toPicks();
+  renderAnsBox();
+  A.t0 = nowT(); A.seg = face ? { kind: 'q', t0: A.t0, text: q.t } : null;
+  if (face && ME.X.S) ME.X.S.segs.push(A.seg);
+  say(q.t, () => { A.tq = nowT(); });
+  startTimer();
+}
+function renderAnsBox() {
+  const A = ST.ans[ST.i], box = $('#ansBox');
+  if (ST.input === 'text' && ST.mode !== 'face') { box.innerHTML = `<textarea id="ta" placeholder="Напиши первое, что пришло в голову…">${esc(A.text)}</textarea>`; setTimeout(() => $('#ta') && $('#ta').focus(), 400); try { ME.stt.stop(); } catch (e) {} return; }
+  box.innerHTML = `<div class="live" id="live" aria-live="polite"><span class="im">Говори — слова появятся здесь…</span></div><div class="mic" id="mic"></div><details style="margin-top:8px"><summary class="k" style="cursor:pointer">или допиши текстом</summary><textarea id="ta" style="margin-top:8px;min-height:70px" placeholder="Дополнение к ответу">${esc(A.extra || '')}</textarea></details>`;
+  const t0 = nowT();
+  const on = sttStart(() => { const ws = ME.stt.words.filter(w => w.t >= t0 - 500); A.words = ws; const txt = ws.map(w => w.text).join(' '); const L = $('#live'); if (!L) return; L.innerHTML = (txt ? markAns(txt) : '') + (ME.stt.interim ? ` <span class="im">${esc(ME.stt.interim)}</span>` : '') || '<span class="im">Говори — слова появятся здесь…</span>'; });
+  $('#mic').innerHTML = on ? '<i></i> Слушаю. Говори свободно.' : 'Распознавание речи недоступно в этом браузере — допиши ответ текстом ниже или просто отвечай вслух и выбери вариант.';
+  if (!on) { const d = box.querySelector('details'); if (d) d.open = true; }
+}
+const markAns = txt => { let h = esc(txt); for (const k in MK) h = h.replace(new RegExp('(' + MK[k].source + ')', 'gi'), '<mark>$1</mark>'); return h; };
+function saveText() { const A = ST.ans[ST.i]; if (!A) return; const ta = $('#ta'); if (ta) { if (ST.input === 'text' && ST.mode !== 'face') A.text = ta.value; else A.extra = ta.value; } }
+function startTimer() {
+  clearInterval(ST.tmr); if (!ST.timer) return; const T = 60, t0 = Date.now();
+  ST.tmr = setInterval(() => { const left = Math.max(0, T - (Date.now() - t0) / 1000), c = $('#tmr'), tt = $('#tmrT'); if (!c) { clearInterval(ST.tmr); return; } c.style.strokeDashoffset = 276.5 * (1 - left / T); c.style.stroke = left < 10 ? BAD : AC; tt.textContent = Math.ceil(left); if (left <= 0) { clearInterval(ST.tmr); if (!$('#picks').innerHTML) toPicks(); } }, 250);
+}
+function finishSeg() {
+  const A = ST.ans[ST.i]; if (!A || A.t1) return; A.t1 = nowT();
+  if (ST.mode === 'face' && A.seg) { A.seg.ta = A.t1; try { ME.scoreSeg(A.seg); } catch (e) {} const fr = ME.inWin(A.t0, A.t1).filter(f => f.ok), cal = ME.X.S.cal, base = cal ? ME.inWin(cal.t0, cal.t1).filter(f => f.ok) : [];
+    A.tension = clamp((mean(fr.map(f => f.st || 0)) - mean(base.map(f => f.st || 0))) * 4 + .3, 0, 1); A.sinc = A.seg.p != null ? 1 - A.seg.p : null; A.avert = mean(fr.map(f => f.av || 0)); A.lat = A.seg.lat; A.joy = mean(fr.map(f => f.e ? f.e[0] : 0)); }
+}
+function toPicks() {
+  saveText(); finishSeg(); clearInterval(ST.tmr);
+  const q = Q[ST.i], A = ST.ans[ST.i], P = $('#picks');
+  P.innerHTML = `<h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3><div class="pk">${q.o.map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
+   ${ST.mode !== 'face' ? `<div class="hon"><span>${ST.role === 'host' ? 'Насколько вопрос задел гостя?' : 'Насколько трудно было ответить честно?'}</span>${[1, 2, 3, 4, 5].map(v => `<button data-h="${v}" aria-pressed="${A.hon === v}">${v}</button>`).join('')}</div>` : ''}`;
+  P.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const nb = $('#done'); nb.textContent = ST.i === 9 ? 'Получить рентген →' : 'Следующий вопрос →'; nb.disabled = A.pick == null; nb.onclick = next;
+  const tryAuto = () => { nb.disabled = A.pick == null; if (A.pick != null && (ST.mode === 'face' || A.hon != null)) { clearTimeout(ST.auto); ST.auto = setTimeout(next, 900); } };
+  P.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { A.pick = +b.dataset.p; P.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
+  P.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { A.hon = +b.dataset.h; P.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
+  if (ST.mode === 'face') { const ch = $('#faceChip'); if (ch && A.sinc != null) ch.textContent = `напряжение ${pct(A.tension)}% · искренность ${pct(A.sinc)}%`; }
+}
+function next() { clearTimeout(ST.auto); const A = ST.ans[ST.i]; if (A.pick == null) return; if (ST.i < 9) show(ST.i + 1); else result(); }
+document.addEventListener('keydown', e => {
+  if ($('#app').classList.contains('hide') || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+  if (/^[1-5]$/.test(e.key)) { const b = $(`#picks [data-p="${+e.key - 1}"]`); if (b) b.click(); }
+  if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); const d = $('#done'); if (d && !d.disabled) d.click(); }
+});
+
+/* ============ РАСЧЁТ ============ */
+function compute() {
+  const raw = new Array(12).fill(0), pos = new Array(12).fill(0), hits = {}, charge = [];
+  ST.ans.forEach((A, i) => {
+    const ch = ST.mode === 'face' ? clamp(.35 * (A.tension ?? .4) + .45 * (A.sinc != null ? 1 - A.sinc : .4) + .2 * (A.avert || 0) + (A.lat > 2500 ? .15 : 0), 0, 1) : ((A.hon || 3) - 1) / 4;
+    charge[i] = ch; const mul = .55 + .9 * ch;
+    const o = Q[i].o[A.pick]; if (o) for (const [k, w] of Object.entries(o[1])) { const j = FI[k]; if (w > 0) raw[j] += w * mul; else pos[j] += -w; }
+    const txt = ((A.words || []).map(w => w.text).join(' ') + ' ' + (A.text || '') + ' ' + (A.extra || '')).toLowerCase();
+    A.full = txt.trim();
+    for (const k in MK) { const m = txt.match(new RegExp(MK[k].source, 'g')); if (m) { raw[FI[k]] += Math.min(2, m.length) * .22; (hits[k] = hits[k] || []).push(...m.slice(0, 3)); } }
+  });
+  const maxP = F.map((f, j) => Q.reduce((s, q) => s + Math.max(0, ...q.o.map(o => o[1][f.k] || 0)), 0) * 1.45 + .4);
+  const v = raw.map((r, j) => clamp((r - pos[j] * .5) / maxP[j] * 1.5, 0, 1));
+  return { v, charge, hits };
+}
+
+/* ============ РЕЗУЛЬТАТ ============ */
+async function result() {
+  clearInterval(ST.tmr); $('#done').disabled = true; $('#done').textContent = 'Считаю рентген…'; await stopAll();
+  const R = compute(), v = R.v, ord = v.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]);
+  const top = ord.slice(0, 3).map(x => x[1]), low = ord.slice(-3).reverse().map(x => x[1]), free = 1 - mean(v);
+  const H = LS.get('rg-hist', []), prev = H[H.length - 1]; H.push({ at: Date.now(), v: v.map(x => +x.toFixed(2)), free }); LS.set('rg-hist', H.slice(-20));
+  const blk = [];
+  const f0 = F[top[0]], who = ST.role === 'host' ? 'гостя' : 'тебя';
+  // 1
+  blk.push({ k: 'рентген', t: `Свобода ${pct(free)}%`, say: `Рентген готов. Индекс свободы — ${pct(free)} процентов. Главный тормоз — ${f0.n}.`,
+    h: `<div class="two"><div>${radar12(v)}</div><div><p class="lead">Главный тормоз у ${who} — <b style="color:var(--bad)">${f0.n.toLowerCase()}</b>. Следом идут «${F[top[1]].n.toLowerCase()}» и «${F[top[2]].n.toLowerCase()}».</p><p>Чем дальше точка от центра, тем сильнее эта грань сейчас держит. Красные точки — выше 60%.</p><div class="bars">${ord.slice(0, 5).map(([x, i]) => `<div class="r"><span>${F[i].n}</span><div class="t"><i style="width:${pct(x)}%;background:${x > .6 ? BAD : AC}"></i></div><b>${pct(x)}</b></div>`).join('')}</div></div></div>` });
+  // 2 главный тормоз
+  top.slice(0, 2).forEach((j, n) => { const f = F[j]; blk.push({ k: n ? 'второй тормоз' : 'главный тормоз', t: f.n, say: `${n ? 'Второй тормоз' : 'Главный тормоз'} — ${f.n}. ${f.hi.split('.')[0]}.`,
+    h: `<p class="lead">${esc(f.hi)}</p><div class="box"><small>во что это обходится</small>${esc(f.cost)}</div><div class="box"><small>как это прозвучало в ответах</small>${esc(evid(j))}</div><div class="box a"><small>что делать</small><ul>${f.pr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><small>вопрос, который стоит задать себе</small>«${esc(f.ask)}»</div>` }); });
+  // 3 ответственность
+  { const b = v[FI.blame], o = v[FI.over], d = o - b, ang = clamp(d * 28, -22, 22), st = Math.abs(d) < .12 ? (b + o > .9 ? 'Раскачивает в обе стороны' : 'Баланс') : d > 0 ? 'Перегруз: тащишь чужое' : 'Сброс: руль у других';
+    blk.push({ k: 'ответственность', t: st, say: `Ответственность. ${st}.`,
+      h: `<div class="two"><svg viewBox="0 0 320 200" class="viz"><path d="M160 40v130M110 176h100" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g style="transform-origin:160px 40px;transform:rotate(${ang}deg);transition:transform 1.4s"><path d="M40 40h240" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M40 40l-26 56h52zM280 40l-26 56h52z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="${86 - b * 30}" r="${10 + b * 22}" fill="${BAD}" fill-opacity=".85"/><circle cx="280" cy="${86 - o * 30}" r="${10 + o * 22}" fill="${AC}" fill-opacity=".9"/></g><text x="40" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">сброс ${pct(b)}%</text><text x="280" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">перегруз ${pct(o)}%</text><circle cx="160" cy="40" r="7" fill="currentColor"/></svg>
+      <div><p class="lead">${d > .12 ? 'Ты берёшь больше, чем твоё. Окружение привыкает, что ты решишь, а ты устаёшь и злишься, что никто не помогает.' : d < -.12 ? 'Ты часто объясняешь происходящее действиями других. Это защищает от вины, но и лишает силы: менять можешь только ты.' : b + o > .9 ? 'Ты то тащишь всё на себе, то обвиняешь других. Это одна и та же качель: и там, и там нет спокойного «вот моя часть».' : 'Ты различаешь, что твоё, а что нет. Это редкое и ценное качество.'}</p><div class="box a"><small>практика</small>${d > .12 ? 'Перед каждым «да» спрашивай: «Это точно моя задача?» Одну вещь в неделю отдавай и не переделывай.' : d < -.12 ? 'В каждой жалобе ищи «мои 10%». Что из этого ты можешь изменить сегодня?' : b + o > .9 ? 'Пиши по вечерам: «что было моим, что чужим». Через неделю качель станет меньше.' : 'Используй это: ты можешь быть тем, кто наводит ясность в команде и отношениях.'}</div></div></div>` }); }
+  // 4 страхи
+  { const tr = ['fail', 'judge', 'shine'].map(k => [k, v[FI[k]]]), mx = tr.slice().sort((a, b) => b[1] - a[1])[0];
+    const P = [[160, 30], [40, 210], [280, 210]], C = [160, 150], pts = tr.map(([, x], i) => [C[0] + (P[i][0] - C[0]) * (.15 + .85 * x), C[1] + (P[i][1] - C[1]) * (.15 + .85 * x)]);
+    blk.push({ k: 'треугольник страхов', t: `Сильнее всего — ${F[FI[mx[0]]].n.toLowerCase()}`, say: `Треугольник страхов. Сильнее всего — ${F[FI[mx[0]]].n}.`,
+      h: `<div class="two"><svg viewBox="0 0 320 250" class="viz"><polygon points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${BAD}" fill-opacity=".28" stroke="${BAD}" stroke-width="2.5"/>${tr.map(([k, x], i) => `<text x="${P[i][0]}" y="${P[i][1] + (i ? 26 : -14)}" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${F[FI[k]].n} · ${pct(x)}%</text>`).join('')}</svg>
+      <div><p>Три страха, которые чаще всего останавливают: <b>не получится</b> (провал), <b>что скажут</b> (осуждение) и <b>станешь заметным</b> (проявленность). Их форма — твоя личная схема тормоза.</p><p class="lead">${mx[1] < .3 ? 'Страхи сейчас не главное, что тебя держит. Смотри на другие грани.' : mx[0] === 'fail' ? 'Ты боишься не попробовать и проиграть, а самого проигрыша. Нужна безопасная среда для маленьких ошибок.' : mx[0] === 'judge' ? 'Твой главный зритель — чужое мнение. Ты сам себе цензор.' : 'Самый хитрый страх: ты боишься успеха и того, что он изменит отношения.'}</p></div></div>` }); }
+  // 5 карта вопросов
+  blk.push({ k: 'карта вопросов', t: `Сильнее всего задел вопрос ${R.charge.indexOf(Math.max(...R.charge)) + 1}`, say: `Сильнее всего задел вопрос номер ${R.charge.indexOf(Math.max(...R.charge)) + 1}.`,
+    h: `${chargeChart(R.charge)}<div class="qa" style="margin-top:12px">${ST.ans.map((A, i) => `<div class="it"><div class="hd"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(Q[i].t)}</span></div><div class="pick">→ ${esc(Q[i].o[A.pick][0])}</div>${A.full ? `<div class="tx">«${esc(A.full.slice(0, 220))}${A.full.length > 220 ? '…' : ''}»</div>` : ''}<div class="meter">заряд<div class="t"><i style="width:${pct(R.charge[i])}%;background:${R.charge[i] > .6 ? BAD : AC}"></i></div>${pct(R.charge[i])}%${A.sinc != null ? ` · искренность ${pct(A.sinc)}%` : ''}${ST.blob && A.t1 ? ` · <button class="btn sm" data-play="${i}" style="min-height:30px;padding:0 10px">▶ ответ</button>` : ''}</div></div>`).join('')}</div>`,
+    m: ST.mode === 'face' ? 'Заряд вопроса считается по лицу: напряжение против твоей нормы, вероятность неискренности, уход взгляда и задержка перед ответом.' : 'Заряд — насколько трудно было ответить честно. Чем выше заряд, тем сильнее этот вопрос влияет на итог.' });
+  // 6 слова
+  { const ws = Object.entries(R.hits).flatMap(([k, a]) => a.map(x => [x, k])), cnt = {}; ws.forEach(([x, k]) => { const key = x + '|' + k; cnt[key] = (cnt[key] || 0) + 1; });
+    const all = ST.ans.map(a => a.full).join(' '), n = (all.match(/[а-яёa-z]+/gi) || []).length;
+    if (n > 5) blk.push({ k: 'слова', t: `${n} слов — и что в них спрятано`, say: 'Теперь слова. Вот что выдали твои формулировки.',
+      h: `<div class="cloud">${Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([key, c]) => { const [w, k] = key.split('|'); return `<span style="font-size:${15 + c * 6}px;color:${v[FI[k]] > .55 ? 'var(--bad)' : 'var(--acT)'}" title="${F[FI[k]].n}">${esc(w)}</span>`; }).join('') || '<span class="k">маркеров не найдено — ответы спокойные</span>'}</div>
+      <div class="bars" style="margin-top:12px">${Object.entries(R.hits).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([k, a]) => `<div class="r"><span>${F[FI[k]].n}</span><div class="t"><i style="width:${Math.min(100, a.length * 20)}%;background:${AC}"></i></div><b>${a.length}</b></div>`).join('')}</div>`,
+      m: 'Подсвечены слова-маркеры: «должен» и «надо» — перегруз, «потом» и «завтра» — откладывание, «из-за» и «они» — сброс ответственности, «боюсь» — страх, «не знаю» — размытый путь.' }); }
+  // 7 опоры
+  blk.push({ k: 'опоры', t: 'Где ты уже свободен', say: `Опоры. Здесь ты уже свободен: ${low.map(j => F[j].n).join(', ')}.`,
+    h: `<div class="days">${low.map(j => `<div><b>${pct(1 - v[j])}% свободы</b><p style="font-weight:800;font-size:17px;margin-top:4px">${F[j].n}</p><p>${esc(F[j].lo)}</p></div>`).join('')}</div>`, m: 'Опоры — грани, где тебя ничего не держит. Через них проще всего вытаскивать остальные: делай сложное, опираясь на то, что получается легко.' });
+  // 8 7 дней
+  { const pl = [F[top[0]].pr[0], F[top[1]].pr[0], F[top[0]].pr[1], F[top[2]].pr[0], F[top[1]].pr[1], F[top[0]].pr[2], 'Пройди рентген ещё раз и сравни радар с этим.'];
+    blk.push({ k: '7 дней', t: 'План на неделю', say: 'План на семь дней — по одному действию в день.', h: `<div class="days">${pl.map((x, d) => `<div><b>День ${d + 1}</b><p>${esc(x)}</p></div>`).join('')}</div>` }); }
+  // 9 динамика
+  if (prev) { const d = v.map((x, j) => x - prev.v[j]), big = d.map((x, j) => [x, j]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, 4);
+    blk.push({ k: 'динамика', t: `Свобода ${free >= prev.free ? '▲' : '▼'} ${Math.abs(pct(free - prev.free))}`, say: 'Сравнение с прошлым рентгеном.', h: `<div class="bars">${big.map(([x, j]) => `<div class="r"><span>${F[j].n}</span><div class="t"><i style="width:${Math.min(100, Math.abs(x) * 200)}%;background:${x < 0 ? OK : BAD}"></i></div><b>${x > 0 ? '+' : ''}${pct(x)}</b></div>`).join('')}</div>`, m: 'Зелёным — грани, которые ослабли с прошлого раза, красным — которые выросли. Рентген сохраняется только на этом устройстве.' }); }
+  // 10 карточка
+  blk.push({ k: 'карточка', t: 'Сохрани и поделись', say: 'Финал. Сохрани карточку для сторис.', h: `<div class="cardp"><canvas id="card" width="1080" height="1920"></canvas><div style="flex:1;min-width:220px"><p class="lead">Карточка 9:16 для сторис и эфира.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn pri" id="dlCard">Скачать карточку</button>${ST.blob ? '<button class="btn" id="dlVid">Скачать видео ответов</button>' : ''}<button class="btn" id="again">Пройти ещё раз</button><a class="btn" href="./">На РаДар</a></div><div class="box" style="margin-top:14px"><small>для ведущего</small>Скажи в эфире: «Свобода ${pct(free)}%. Главный тормоз — ${esc(f0.n.toLowerCase())}. Вопрос на подумать: ${esc(f0.ask)}»</div></div></div>` });
+
+  $('#app').innerHTML = `<div class="filmbar"><button class="btn pri sm" id="fm">▶ Смотреть как фильм</button><button class="btn sm" id="fmAll">Показать всё</button><span class="k" style="margin-left:auto">${blk.length} глав</span></div>` + blk.map((b, i) => `<section class="rb" id="rb${i}"><div class="rbh"><span class="rbn">${String(i + 1).padStart(2, '0')}</span><div><div class="k">${esc(b.k)}</div><h3>${b.t}</h3></div></div>${b.h}${b.m ? `<div class="box"><small>как читать</small>${b.m}</div>` : ''}</section>`).join('');
+  const els = [...document.querySelectorAll('.rb')]; els.forEach((e, i) => setTimeout(() => e.classList.add('on'), 200 + i * 500));
+  scrollTo(0, 0); drawCard(v, free, top);
+  $('#dlCard').onclick = () => { const c = $('#card'); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rentgen-ra.png'; a.click(); }); };
+  if ($('#dlVid')) $('#dlVid').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(ST.blob); a.download = 'rentgen-otvety.' + (/mp4/.test(ST.blob.type) ? 'mp4' : 'webm'); a.click(); };
+  $('#again').onclick = () => location.reload();
+  document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playAns(+b.dataset.play));
+  $('#fmAll').onclick = () => { film(false); els.forEach(e => e.classList.add('on')); };
+  $('#fm').onclick = () => film(!ST.film);
+  ST.blk = blk; setTimeout(() => say(blk[0].say), 400);
+}
+function evid(j) {
+  const k = F[j].k, out = [];
+  ST.ans.forEach((A, i) => { const w = Q[i].o[A.pick][1][k]; if (w > 0) out.push(`в вопросе ${i + 1} — «${Q[i].o[A.pick][0]}»`); });
+  return out.length ? 'Это видно по выбору: ' + out.slice(0, 3).join('; ') + '.' : 'Это прозвучало скорее в словах, чем в выборе вариантов.';
+}
+function chargeChart(c) {
+  const W = 640, H = 170, bw = W / 10;
+  return `<svg viewBox="0 0 ${W} ${H}" class="viz">${c.map((x, i) => { const h = 12 + x * (H - 50); return `<rect x="${i * bw + 8}" y="${H - 24 - h}" width="${bw - 16}" height="${h}" rx="10" fill="${x > .6 ? BAD : AC}" fill-opacity="${.45 + x * .55}"/><text x="${i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="13" font-weight="800" font-family="JetBrains Mono" fill="currentColor" fill-opacity=".7">${i + 1}</text><text x="${i * bw + bw / 2}" y="${H - 32 - h}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${pct(x)}</text>`; }).join('')}</svg>`;
+}
+function playAns(i) {
+  const A = ST.ans[i]; if (!ST.blob) return; const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<video controls playsinline></video>'; document.body.append(m);
+  const v = m.querySelector('video'); v.src = URL.createObjectURL(ST.blob); const s = Math.max(0, (A.t0 - ST.recT0) / 1000), e = (A.t1 - ST.recT0) / 1000;
+  v.onloadedmetadata = () => { v.currentTime = s; v.play().catch(() => {}); }; v.ontimeupdate = () => { if (v.currentTime > e + .5) v.pause(); };
+  m.onclick = ev => { if (ev.target === m) { v.pause(); m.remove(); } };
+}
+async function film(on) {
+  ST.film = on; $('#fm').textContent = on ? '■ Стоп' : '▶ Смотреть как фильм'; if (!on) { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.rb.focus').forEach(x => x.classList.remove('focus')); return; }
+  const tok = ST.ftok = Symbol();
+  for (let i = 0; i < ST.blk.length; i++) { if (ST.ftok !== tok || !ST.film) return; const e = $('#rb' + i); e.classList.add('on'); document.querySelectorAll('.rb.focus').forEach(x => x.classList.remove('focus')); e.classList.add('focus'); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); const t0 = Date.now(); await sayP(ST.blk[i].say); const left = 3500 - (Date.now() - t0); if (left > 0) await new Promise(r => setTimeout(r, left)); }
+  film(false);
+}
+function drawCard(v, free, top) {
+  const c = $('#card'); if (!c) return; const x = c.getContext('2d'), W = 1080, H = 1920;
+  const g = x.createRadialGradient(W, 0, 100, W, 0, 1400); g.addColorStop(0, '#3a2706'); g.addColorStop(1, '#07080A'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#FFB21A'; x.font = '800 44px Manrope, sans-serif'; x.fillText('РАДАР · РЕНТГЕН РА', 80, 140);
+  x.fillStyle = '#F1EEE6'; x.font = '800 120px Manrope, sans-serif'; x.fillText('Свобода', 80, 300); x.fillStyle = '#FFB21A'; x.font = '800 220px JetBrains Mono, monospace'; x.fillText(pct(free) + '%', 70, 520);
+  const cx = W / 2, cy = 1020, R = 330, pt = (i, r) => [cx + Math.sin(i / 12 * 2 * Math.PI) * r, cy - Math.cos(i / 12 * 2 * Math.PI) * r];
+  x.strokeStyle = 'rgba(241,238,230,.18)'; x.lineWidth = 2; for (const lv of [.33, .66, 1]) { x.beginPath(); for (let i = 0; i <= 12; i++) { const p = pt(i % 12, R * lv); i ? x.lineTo(...p) : x.moveTo(...p); } x.stroke(); }
+  x.beginPath(); v.forEach((val, i) => { const p = pt(i, R * (.08 + .92 * val)); i ? x.lineTo(...p) : x.moveTo(...p); }); x.closePath(); x.fillStyle = 'rgba(255,178,26,.28)'; x.fill(); x.strokeStyle = '#FFB21A'; x.lineWidth = 6; x.stroke();
+  x.font = '700 26px Manrope, sans-serif'; x.fillStyle = 'rgba(241,238,230,.8)'; F.forEach((f, i) => { const p = pt(i, R + 60); x.textAlign = p[0] < cx - 10 ? 'right' : p[0] > cx + 10 ? 'left' : 'center'; x.fillText(f.n, p[0], p[1] + 8); }); x.textAlign = 'left';
+  x.fillStyle = '#F1EEE6'; x.font = '800 54px Manrope, sans-serif'; x.fillText('Тормоза:', 80, 1500);
+  top.forEach((j, n) => { x.fillStyle = n ? '#F1EEE6' : '#FF6A55'; x.font = '700 50px Manrope, sans-serif'; x.fillText(`${n + 1}. ${F[j].n} · ${pct(v[j])}%`, 80, 1580 + n * 72); });
+  x.fillStyle = 'rgba(241,238,230,.55)'; x.font = '600 34px Manrope, sans-serif'; x.fillText('ra-dar.club · 10 вопросов, 12 граней', 80, 1850);
+}
+})();
+</script>
+</body>
+</html>

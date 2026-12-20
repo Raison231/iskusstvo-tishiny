@@ -195,19 +195,19 @@ async function withProgress(txt, fn) {
   try { return await fn(); } finally { clearInterval(iv); if (P) P.style.width = '100%'; setTimeout(() => showLoad(false), 200); }
 }
 ME.ensureFM = () => FM_P || (FM_P = withProgress('Загружаю модель лица…', async () => {
-  if (typeof FaceMesh !== 'function') await loadScript('mp/face_mesh.js');
-  if (!window.MP_ASSETS) await loadScript('mp/assets.js');
+  if (typeof FaceMesh !== 'function') await loadScript((window.ME_BASE || '') + 'mp/face_mesh.js');
+  if (!window.MP_ASSETS) await loadScript((window.ME_BASE || '') + 'mp/assets.js');
   const BL = blobsOf(window.MP_ASSETS);
-  FM = new FaceMesh({ locateFile: f => BL[f] || (/\.(data|binarypb)$/.test(f) ? EMPTY : 'mp/' + f) });
+  FM = new FaceMesh({ locateFile: f => BL[f] || (/\.(data|binarypb)$/.test(f) ? EMPTY : (window.ME_BASE || '') + 'mp/' + f) });
   FM.setOptions({ maxNumFaces: 2, refineLandmarks: true, minDetectionConfidence: .5, minTrackingConfidence: .5, selfieMode: false });
   FM.onResults(r => { _faces = r.multiFaceLandmarks || []; });
   await FM.initialize(); return true;
 }).catch(e => { FM_P = null; toast('Модель лица не загрузилась: ' + (e.message || e)); return false; }));
 ME.ensurePose = () => PS_P || (PS_P = withProgress('Загружаю модель тела…', async () => {
-  if (typeof Pose !== 'function') await loadScript('mpp/pose.js');
-  if (!window.MPP_ASSETS) await loadScript('mpp/assets.js');
+  if (typeof Pose !== 'function') await loadScript((window.ME_BASE || '') + 'mpp/pose.js');
+  if (!window.MPP_ASSETS) await loadScript((window.ME_BASE || '') + 'mpp/assets.js');
   const BL = blobsOf(window.MPP_ASSETS);
-  PS = new Pose({ locateFile: f => BL[f] || (/\.(data|binarypb|tflite)$/.test(f) ? EMPTY : 'mpp/' + f) });
+  PS = new Pose({ locateFile: f => BL[f] || (/\.(data|binarypb|tflite)$/.test(f) ? EMPTY : (window.ME_BASE || '') + 'mpp/' + f) });
   PS.setOptions({ modelComplexity: 0, smoothLandmarks: true, minDetectionConfidence: .5, minTrackingConfidence: .5, selfieMode: false });
   PS.onResults(r => { _pose = r.poseLandmarks || null; });
   await PS.initialize(); return true;
