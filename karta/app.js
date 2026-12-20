@@ -77,6 +77,10 @@
       if (l.type === 'fill-extrusion') { l.paint = { ...l.paint, 'fill-extrusion-color': '#3a3f4f' } }
     }
   }
+  const glOk = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })()
+  if (!glOk) {
+    const b = document.querySelector('#boot p'); if (b) b.textContent = 'Этому браузеру не хватает WebGL для 3D-карты. Открой в Chrome или Safari и включи аппаратное ускорение.'
+  }
   const map = new maplibregl.Map({ container: 'map', style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#07080c' } }] }, center: [31.134, 29.979], zoom: 2, maxPitch: 85, attributionControl: { compact: true }, hash: false, fadeDuration: 150 })
   window.__map = map
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showZoom: false }), 'bottom-right')
