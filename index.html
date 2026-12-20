@@ -5619,5 +5619,26 @@ const m=$('#map');if(!m||$('#bk108'))return;const b=document.createElement('butt
 b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Кольцо 108</span>';
 b.style.cssText='position:absolute;left:14px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:3;min-height:44px;border-radius:22px;padding:0 15px 0 12px;display:flex;gap:8px;align-items:center;font:700 14px var(--ui);color:#ffd88a;background:rgba(14,19,34,.88);border:1px solid rgba(240,192,96,.5)';
 b.setAttribute('aria-label','Кольцо 108: главы на настоящем глобусе');b.onclick=()=>{krugSnap();location.href='krug/'};m.appendChild(b)})();
+/* ---------- Вход через главное меню: сохранения, перенос, продолжение с места ---------- */
+(function(){
+const hasTrace=()=>{try{const S_=window.__S&&window.__S();if(S_&&S_.arch)return true;if(heroes().length)return true;return Object.keys(localStorage).some(k=>/^iit-(slot|hero|backup)-/.test(k))}catch(e){return false}};
+/* 2. Меню: «Сохранения» доступны всегда, перенос на другое устройство */
+if(typeof renderMenu==='function'){const _rm=renderMenu;renderMenu=function(){_rm.apply(this,arguments);try{const m=$('#menuUi');const ld=m.querySelector('[data-m="load"]');if(ld){const nb=ld.cloneNode(true);nb.removeAttribute('disabled');nb.classList.remove('dis');const bb=nb.querySelector('b'),sm=nb.querySelector('small');if(bb){bb.textContent='Сохранения и перенос';if(sm)sm.textContent='продолжить, ячейки, файл с другого устройства'}else nb.textContent='💾 Сохранения и перенос';nb.onclick=()=>{try{chime(520)}catch(e){}saves16()};ld.replaceWith(nb)}
+const S_=window.__S();if(!(S_&&S_.arch&&S_.path)&&!m.querySelector('.mnew26')){const n=document.createElement('div');n.className='glass mnew26';n.style.cssText='margin:14px auto 0;max-width:420px;padding:14px 16px;text-align:left;font-size:14px;line-height:1.5';n.innerHTML='<b>Уже играл раньше?</b><br><span class="mute">Сохранения живут в браузере, где ты играл: на телефоне в приложении с главного экрана, на компьютере — в том же браузере. Открой игру там, или нажми «Сохранения и перенос» → «Загрузить из файла», если скачал файл сохранения.</span>';const mm=m.querySelector('.mm');mm&&mm.after(n)}
+const f=m.querySelector('.mfoot');if(f)f.textContent='Макс · «Искусство тишины» · 108 глав · сохранения в этом браузере, перенос — через файл'}catch(e){}}}
+/* 3. Экран сохранений: на телефоне файл можно сразу отправить (Telegram, заметки, AirDrop) */
+if(typeof saves16==='function'){const _sv=saves16;saves16=async function(){await _sv.apply(this,arguments);try{const b=$('#svEx');if(!b||b.dataset.sh)return;b.dataset.sh=1;const old=b.onclick;b.textContent='Скачать или отправить сохранение';b.onclick=async()=>{const S_=window.__S();if(!S_||!S_.arch){toast('Пока нечего сохранять — начни путь или загрузи файл');return}
+try{const data=JSON.stringify({game:'iskusstvo-tishiny',v:16,t:Date.now(),state:S_,heroes:(()=>{const o={};heroes().forEach(h=>{try{o[h.id]=JSON.parse(localStorage.getItem('iit-hero-'+h.id))}catch(e){}});return o})()});const name=`iskusstvo-tishiny-${(S_.name||'hero').replace(/[^a-zа-яё0-9]/gi,'')}-${new Date().toISOString().slice(0,10)}.json`;const file=new File([data],name,{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Сохранение «Искусство тишины»',text:'Открой игру на другом устройстве → Сохранения и перенос → Загрузить из файла'});return}}catch(e){if(e&&e.name==='AbortError')return}
+old&&old()}}catch(e){}}}
+/* 1. Главное меню всегда первым: вместо автозапуска пролога; меню на старте перерисовываем свежей версией */
+let go=false;try{go=sessionStorage.getItem('iit-go')==='1'}catch(e){}
+if(!go&&$('#promo')&&$('#promo').classList.contains('on')){try{showMenu()}catch(e){}}
+else if($('#menuS')&&$('#menuS').classList.contains('on')){try{renderMenu()}catch(e){}}
+/* 4. «Продолжить» возвращает туда, где закончил: глава, комната или точка карты */
+if(typeof enterGame==='function'){const _eg=enterGame;enterGame=function(){const S_=window.__S();const pos=S_&&typeof S_.pos==='string'?S_.pos:'';
+if(S_&&S_.stage==='room'&&(pos==='src'||pos.startsWith('r:'))){$('#flash').style.opacity=1;setTimeout(()=>{$('#flash').style.opacity=0;try{show('map');openRoom(pos==='src'?'src':pos.slice(2))}catch(e){show('map')}ACHLOCK=false;setTimeout(()=>{try{dailyCheck();miraTick()}catch(e){}},900)},600);return}
+_eg.apply(this,arguments);if(S_&&S_.stage!=='chap'&&pos){setTimeout(()=>{try{if($('#map').classList.contains('on'))toast('📍 Ты здесь: '+nodeName(pos))}catch(e){}},1500)}}}
+})();
 /*MG25END*/</script></body>
 </html>
