@@ -422,3 +422,100 @@
 
   root.GEO = { R, PHI, rad, deg, norm360, norm180, axisDiff, dirDiff, dist, bearing, dest, xtrack, circlePath, gcPath, splitDateline, antipode, droot, dmsLat, dmsLon, RATIOS, ANGLES, matchRatio, matchAngle, sunCoords, subsolar, sunPos, riseAz, skyEvents, sunDatesForAz, solsticeOf, terminator, analyzeRing, minRect, triangle, findPatterns, baseline, bucket, clusterize, idsz, idszBestRoll, EPS }
 })(typeof self !== 'undefined' ? self : globalThis)
+
+// ---------- ритм меридианов и параллелей: широкие полосы, «торы», шаги ----------
+;(function (G) {
+  'use strict'
+  // pts: [{id, ll, cl}] — места; key 0 = долгота (меридианы), 1 = широта (параллели)
+  function rhythmLines(pts, o = {}) {
+    const key = o.key || 0, tol = o.tol ?? 0.5, minN = o.minN ?? 3, minSpan = o.minSpan ?? 300
+    if (pts.some(p => p.cl == null)) G.clusterize(pts)
+    // одно «место» = одна точка (первая встреченная)
+    const reps = [], seen = new Set()
+    for (const p of pts) if (!seen.has(p.cl)) { seen.add(p.cl); reps.push(p) }
+    const s = reps.slice().sort((a, b) => a.ll[key] - b.ll[key])
+    const cand = []
+    for (const p of s) {
+      const x = p.ll[key], mem = s.filter(q => Math.abs(q.ll[key] - x) <= tol)
+      if (mem.length < minN) continue
+      let span = 0
+      for (let i = 0; i < mem.length; i++) for (let j = i + 1; j < mem.length; j++) span = Math.max(span, G.dist(mem[i].ll, mem[j].ll))
+      if (span < minSpan) continue
+      const c = mem.reduce((t, q) => t + q.ll[key], 0) / mem.length
+      cand.push({ c, n: mem.length, ids: mem.map(q => q.id), span, spread: Math.max(...mem.map(q => Math.abs(q.ll[key] - c))) })
+    }
+    cand.sort((a, b) => b.n - a.n || a.spread - b.spread)
+    const lines = []
+    for (const c of cand) if (!lines.some(l => Math.abs(l.c - c.c) < tol * 1.2)) lines.push(c)
+    return lines.sort((a, b) => a.c - b.c)
+  }
+  function rhythmFind(lines, o = {}) {
+    const tol = o.tol ?? 0.5, out = []
+    // торы: левая — центр — правая на равном расстоянии
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) for (let k = j + 1; k < lines.length; k++) {
+      const L = lines[i], C = lines[j], Rr = lines[k], a = C.c - L.c, b = Rr.c - C.c
+      if (a < 1.5 || b < 1.5 || a > 20 || b > 20) continue
+      const err = Math.abs(a - b)
+      if (err <= tol) out.push({ type: 'torus', lines: [L, C, Rr], half: (a + b) / 2, err, n: L.n + C.n + Rr.n, score: L.n + C.n * 1.5 + Rr.n - err * 2 })
+    }
+    // ровный шаг: 4+ линий через равные промежутки
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const step = lines[j].c - lines[i].c
+      if (step < 1.5 || step > 25) continue
+      const seq = [lines[i], lines[j]]
+      let next = lines[j].c + step
+      for (;;) { const m = lines.find(l => Math.abs(l.c - next) <= tol); if (!m) break; seq.push(m); next = m.c + step }
+      if (seq.length >= 4) out.push({ type: 'step', lines: seq, step, err: 0, n: seq.reduce((t, l) => t + l.n, 0), score: seq.length * 3 + seq.reduce((t, l) => t + l.n, 0) * 0.3 })
+    }
+    // золотое деление: три линии, отрезки в φ
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) for (let k = j + 1; k < lines.length; k++) {
+      const a = lines[j].c - lines[i].c, b = lines[k].c - lines[j].c
+      if (a < 1 || b < 1 || a + b > 40) continue
+      const r = Math.max(a, b) / Math.min(a, b)
+      if (Math.abs(r - G.PHI) / G.PHI < 0.02) out.push({ type: 'gold', lines: [lines[i], lines[j], lines[k]], ratio: r, n: lines[i].n + lines[j].n + lines[k].n, score: (lines[i].n + lines[j].n + lines[k].n) * 0.6 })
+    }
+    // убираем вложенные шаги
+    return out.sort((a, b) => b.score - a.score)
+  }
+  // сколько таких линий и торов дал бы «перемешанный» мир
+  function rhythmBaseline(pts, o = {}, runs = 20, seed = 7) {
+    let s = seed
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
+    if (pts.some(p => p.cl == null)) G.clusterize(pts)
+    const t = { lines: 0, torus: 0, step: 0, gold: 0, maxN: 0 }
+    for (let r = 0; r < runs; r++) {
+      const mv = new Map()
+      for (const p of pts) if (!mv.has(p.cl)) mv.set(p.cl, [rnd() * 360, 150 + rnd() * 450])
+      const fake = pts.map(p => { const [b, km] = mv.get(p.cl); return { id: p.id, cl: p.cl, ll: G.dest(p.ll, b, km) } })
+      const L = rhythmLines(fake, o), F = rhythmFind(L, o)
+      t.lines += L.length; t.maxN += Math.max(0, ...L.map(l => l.n))
+      for (const f of F) t[f.type]++
+    }
+    for (const k in t) t[k] /= runs
+    return t
+  }
+  // полосы вокруг центральной линии
+  function bandMembers(objs, key, center, offsets, tol) {
+    const out = []
+    for (const off of [0, ...offsets.flatMap(o => [-o, o])]) {
+      const line = center + off
+      const mem = objs.map(d => ({ d, dv: key === 0 ? G.norm180(d.ll[0] - line) : d.ll[1] - line })).filter(m => Math.abs(m.dv) <= tol).sort((a, b) => Math.abs(a.dv) - Math.abs(b.dv))
+      out.push({ off, line, mem })
+    }
+    return out
+  }
+  // проверка сетки ИДСЗ: сколько объектов ближе R км к узлу против случайно повёрнутой сетки
+  function idszTest(objs, grid, R = 400, runs = 60, seed = 3) {
+    const nodes = g => [...g.ico, ...g.dod, ...g.mid]
+    const count = g => { const N = nodes(g); return objs.filter(o => N.some(v => G.dist(o.ll, v.ll) <= R)).length }
+    const real = count(grid)
+    let s = seed, sum = 0, ge = 0
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
+    for (let r = 0; r < runs; r++) {
+      const pin = [rnd() * 360 - 180, G.deg(Math.asin(2 * rnd() - 1))], g = G.idsz(pin, rnd() * 72), c = count(g)
+      sum += c; if (c >= real) ge++
+    }
+    return { real, exp: sum / runs, p: (ge + 1) / (runs + 1), R }
+  }
+  Object.assign(G, { rhythmLines, rhythmFind, rhythmBaseline, bandMembers, idszTest })
+})(typeof self !== 'undefined' ? self.GEO : globalThis.GEO)

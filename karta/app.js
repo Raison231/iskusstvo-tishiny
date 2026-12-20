@@ -38,7 +38,8 @@
     view: ls.get('view', '3d'), base: ls.get('base', 'liberty'), tab: 'find', sel: null, card: null, tool: null, tp: [],
     lay: Object.assign({ obj: true, labels: true, bld: true, terrain: true, idsz: false, arcade: false, patlines: false, night: false, light: true, rays: true }, ls.get('lay', {})),
     date: new Date(), play: false, merTol: 0.12, lineTol: 0.05, nature: false, matF: null, typeF: null, q: '',
-    found: [], base0: null, prog: 0, scan: null, streets: null, bsel: null, token: ls.get('mbt', ''), roll: null, pin: 'giza', corridor: 8
+    found: [], base0: null, prog: 0, scan: null, streets: null, bsel: null, token: ls.get('mbt', ''), roll: null, pin: 'giza', corridor: 8,
+    rk: 0, rc: 37.5, roffs: [5], rtol: 0.6, rhy: null, idszT: null
   }
   const GJ = {} // текущие данные оверлеев (переживают смену подложки)
 
@@ -105,9 +106,12 @@
       map.addLayer({ id: 'k-bld', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, paint: { 'fill-extrusion-color': S.base === 'dark' ? '#3a3f4f' : '#d9d2c4', 'fill-extrusion-opacity': 0.85, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol())
     }
     if (!map.getSource('dem')) map.addSource('dem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Рельеф: Mapzen / AWS Terrain Tiles' })
-    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel'].forEach(id => addSrc(id))
+    ;['k-night', 'k-idsz', 'k-idszp', 'k-arc', 'k-pat', 'k-focus', 'k-focusp', 'k-user', 'k-userp', 'k-sky', 'k-scan', 'k-scanv', 'k-scana', 'k-street', 'k-obj', 'k-sel', 'k-band', 'k-bandt'].forEach(id => addSrc(id))
     const L = (o) => { if (!map.getLayer(o.id)) map.addLayer(o) }
     L({ id: 'k-night', type: 'fill', source: 'k-night', paint: { 'fill-color': '#020410', 'fill-opacity': 0.45 } })
+    L({ id: 'k-band-f', type: 'fill', source: 'k-band', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['match', ['get', 'role'], 'center', '#e2b552', '#5fd0bf'], 'fill-opacity': ['match', ['get', 'role'], 'center', 0.13, 0.09] } })
+    L({ id: 'k-band-l', type: 'line', source: 'k-band', filter: ['!=', ['geometry-type'], 'Polygon'], paint: { 'line-color': ['match', ['get', 'role'], 'center', '#ffd27a', 'ring', '#b49cf5', '#5fd0bf'], 'line-width': ['match', ['get', 'role'], 'center', 2.4, 'ring', 1.6, 1.8], 'line-opacity': 0.9, 'line-dasharray': ['match', ['get', 'role'], 'ring', ['literal', [2, 2]], ['literal', [1, 0]]] } })
+    L({ id: 'k-band-t', type: 'symbol', source: 'k-bandt', layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#ffe3a1', 'text-halo-color': '#07080c', 'text-halo-width': 2 } })
     L({ id: 'k-idsz-l', type: 'line', source: 'k-idsz', paint: { 'line-color': ['match', ['get', 'k'], 'ico', '#e2b552', '#5fd0bf'], 'line-width': ['match', ['get', 'k'], 'ico', 1.6, 1.1], 'line-opacity': 0.75, 'line-dasharray': [2, 1.5] } })
     L({ id: 'k-idsz-p', type: 'circle', source: 'k-idszp', paint: { 'circle-radius': ['match', ['get', 'k'], 'ico', 6, 'dod', 5, 3], 'circle-color': ['match', ['get', 'k'], 'ico', '#e2b552', 'dod', '#5fd0bf', '#9b9488'], 'circle-stroke-color': '#07080c', 'circle-stroke-width': 1.5 } })
     L({ id: 'k-idsz-t', type: 'symbol', source: 'k-idszp', filter: ['!=', ['get', 'k'], 'edge'], layout: { 'text-field': ['get', 'id'], 'text-font': FONT, 'text-size': 11, 'text-offset': [0, 1.2] }, paint: { 'text-color': '#ece6da', 'text-halo-color': '#07080c', 'text-halo-width': 1.4 } })
@@ -520,13 +524,96 @@
     return `<button class="it" data-p="${i}"><b>${esc(patTitle(f))}</b><small>${esc(patSub(f))}</small>${tags}${rarity(f)}</button>`
   }
 
+  // ───────────── ритм меридианов и параллелей ─────────────
+  const RPRE = [
+    { n: 'Тор 32 · 37,5 · 42', k: 0, c: 37.5, o: [5], t: 0.6 },
+    { n: '37–38 и шаг 1°', k: 0, c: 37.5, o: [1, 2, 3, 4, 5], t: 0.35 },
+    { n: 'Меридиан Гизы ± 5°', k: 0, c: 31.134, o: [5, 10], t: 0.5 },
+    { n: 'Пояс 40–43° с.ш.', k: 1, c: 41.5, o: [1.5], t: 0.6 },
+    { n: 'Параллель 30° ± 9°', k: 1, c: 30, o: [9, 18], t: 0.6 }
+  ]
+  const axisName = k => k === 0 ? 'меридиан' : 'параллель'
+  const degTxt = (v, k) => `${fmt(Math.abs(v), 2)}° ${k === 0 ? (v >= 0 ? 'в.д.' : 'з.д.') : (v >= 0 ? 'с.ш.' : 'ю.ш.')}`
+  function renderBands(fly) {
+    const k = S.rk, c = S.rc, t = S.rtol, feats = [], labs = []
+    const lines = [0, ...S.roffs.flatMap(o => [-o, o])].map(off => ({ off, v: c + off }))
+    const refLat = map.getCenter().lat
+    for (const l of lines) {
+      const role = l.off === 0 ? 'center' : 'edge'
+      if (k === 0) {
+        feats.push(Poly([[l.v - t, -82], [l.v + t, -82], [l.v + t, 82], [l.v - t, 82], [l.v - t, -82]], { role }), ML([[[l.v, -82], [l.v, 0], [l.v, 82]]], { role }))
+        labs.push(Pt([l.v, Math.max(-70, Math.min(72, refLat + 9))], { label: `${fmt(l.v, 2)}°` }))
+      } else {
+        const row = []; for (let x = -180; x <= 180; x += 10) row.push([x, l.v])
+        feats.push(Poly([[-180, l.v - t], [180, l.v - t], [180, l.v + t], [-180, l.v + t], [-180, l.v - t]], { role }), ML([row], { role }))
+        labs.push(Pt([map.getCenter().lng + 12, l.v], { label: `${fmt(l.v, 2)}°` }))
+      }
+    }
+    // тор на карте: кольца вокруг центральной линии (сечение тора сверху)
+    for (const o of S.roffs) for (const r of [o - t, o + t]) {
+      if (r <= 0) continue
+      const ring = []
+      for (let a = 0; a <= 360; a += 4) { const A = G.rad(a); ring.push(k === 0 ? [c + r * Math.cos(A), refLat + r * 0.62 * Math.sin(A)] : [map.getCenter().lng + r * 1.6 * Math.cos(A), c + r * Math.sin(A)]) }
+      feats.push(ML([ring], { role: 'ring' }))
+    }
+    setSrc('k-band', FC(feats)); setSrc('k-bandt', FC(labs))
+    if (fly) { const span = Math.max(...S.roffs, 2) + 3; map.flyTo(k === 0 ? { center: [c, refLat], zoom: Math.max(2, Math.min(5, Math.log2(360 / span / 4) + 1)), padding: pad(), duration: 1400 } : { center: [map.getCenter().lng, c], zoom: 2.6, padding: pad(), duration: 1400 }) }
+  }
+  function clearBands() { setSrc('k-band', FC()); setSrc('k-bandt', FC()) }
+  function runRhythm() {
+    const pts = patternPts(), o = { key: S.rk, tol: S.rtol }
+    const lines = G.rhythmLines(pts.map(p => ({ ...p })), o)
+    S.rhy = { key: S.rk, tol: S.rtol, lines, found: G.rhythmFind(lines, o), base: null }
+    renderPanel()
+    setTimeout(() => { if (S.rhy && S.rhy.key === o.key && S.rhy.tol === o.tol) { S.rhy.base = G.rhythmBaseline(pts.map(p => ({ ...p })), o, 16); if (!S.card && S.tab === 'rhy') renderPanel() } }, 40)
+  }
+  function torusSvg(bands) {
+    const k = S.rk, maxO = Math.max(...S.roffs, 1), W = 340, H = 150, cx = W / 2, sx = (W / 2 - 26) / (maxO + S.rtol)
+    const X = off => cx + off * sx
+    let g = `<ellipse cx="${cx}" cy="${H / 2}" rx="${maxO * sx}" ry="${H / 2 - 18}" fill="none" stroke="#b49cf5" stroke-dasharray="3 3" opacity=".6"/>`
+    g += `<ellipse cx="${cx}" cy="${H / 2}" rx="${Math.max(4, (maxO - S.rtol * 2) * sx)}" ry="${H / 2 - 40}" fill="none" stroke="#b49cf5" opacity=".35"/>`
+    for (const b of bands) {
+      const x = X(b.off), w = Math.max(2, S.rtol * 2 * sx)
+      g += `<rect x="${x - w / 2}" y="14" width="${w}" height="${H - 28}" fill="${b.off === 0 ? '#e2b552' : '#5fd0bf'}" opacity=".18" rx="3"/><line x1="${x}" x2="${x}" y1="10" y2="${H - 10}" stroke="${b.off === 0 ? '#ffd27a' : '#5fd0bf'}" stroke-width="${b.off === 0 ? 2 : 1.4}"/>`
+      g += `<text x="${x}" y="${H - 1}" fill="#ece6da" font-size="11" text-anchor="middle">${fmt(b.line, 1)}°</text><circle cx="${x}" cy="${H / 2}" r="${6 + Math.min(14, b.mem.length * 2.2)}" fill="${b.off === 0 ? '#e2b552' : '#5fd0bf'}" opacity=".85"/><text x="${x}" y="${H / 2 + 4}" fill="#07080c" font-size="12" font-weight="700" text-anchor="middle">${b.mem.length}</text>`
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:8px auto" role="img" aria-label="Схема полос: ${k === 0 ? 'меридианы' : 'параллели'}">${g}</svg>`
+  }
+  function tabRhy() {
+    const k = S.rk, bands = G.bandMembers(DATA.filter(d => S.nature || d.t !== 'nature'), k, S.rc, S.roffs, S.rtol)
+    const R = S.rhy && S.rhy.key === k && S.rhy.tol === S.rtol ? S.rhy : null
+    let h = `<p class="lead">Широкие полосы: всё, что стоит на одной ${k === 0 ? 'долготе' : 'широте'} с допуском до градуса. Центральная линия и симметричные края — «тор» на карте: ${k === 0 ? '32 · 37,5 · 42' : '40 · 41,5 · 43'} и любые свои.</p>
+      <div class="chips"><button data-rk="0" class="${k === 0 ? 'on' : ''}">Меридианы</button><button data-rk="1" class="${k === 1 ? 'on' : ''}">Параллели</button></div>
+      <div class="chips">${RPRE.map((p, i) => `<button data-rp="${i}">${esc(p.n)}</button>`).join('')}</div>
+      <div class="row" style="flex-wrap:nowrap"><label style="flex:1"><span class="sec" style="display:block">Центр, °</span><input id="rc" type="number" step="0.1" value="${S.rc}"></label><label style="flex:1"><span class="sec" style="display:block">Шаги от центра, °</span><input id="ro" type="text" inputmode="decimal" value="${S.roffs.join(', ')}"></label></div>
+      <div class="sec">Ширина полосы: ± ${fmt(S.rtol, 2)}° (≈ ${km(S.rtol * 111.2 * (k === 0 ? Math.cos(G.rad(45)) : 1))}${k === 0 ? ' на 45° широты' : ''})</div><input type="range" id="rt" min="0.1" max="1" step="0.05" value="${S.rtol}">
+      ${torusSvg(bands)}
+      <div class="btns"><button data-act="bshow">Показать на карте</button><button data-act="bclear">Убрать полосы</button></div>`
+    for (const b of bands) {
+      h += `<div class="sec">${b.off === 0 ? 'Центр' : (b.off < 0 ? (k === 0 ? 'Запад' : 'Юг') : (k === 0 ? 'Восток' : 'Север')) + ' ' + (b.off > 0 ? '+' : '−') + fmt(Math.abs(b.off), 2) + '°'} · ${degTxt(b.line, k)} · корень ${G.droot(Math.round(Math.abs(b.line)))} · ${b.mem.length}</div>`
+      h += b.mem.length ? b.mem.map(m => `<button class="it" data-o="${m.d.id}"><b>${esc(m.d.n)}</b><small>${esc(m.d.c)} · Δ ${m.dv >= 0 ? '+' : '−'}${fmt(Math.abs(m.dv), 3)}° ≈ ${km(Math.abs(m.dv) * 111.2 * (k === 0 ? Math.cos(G.rad(m.d.ll[1])) : 1))}</small></button>`).join('') : '<p class="note">В этой полосе объектов базы нет.</p>'
+    }
+    h += `<div class="sec" style="margin-top:18px">Автопоиск ритма · допуск ± ${fmt(S.rtol, 2)}°</div>
+      <p class="note">Движок сам ищет ${k === 0 ? 'меридианы' : 'параллели'}, где сходятся 3+ разных места, и между ними — торы (центр ровно посередине двух краёв), ровный шаг и золотое деление.</p>
+      <button class="big on" data-act="rrun">Найти ритм ${k === 0 ? 'меридианов' : 'параллелей'}</button>`
+    if (R) {
+      const cnt = t => R.found.filter(f => f.type === t).length, b = R.base
+      h += `<div class="stat"><div><b>${R.lines.length}</b><small>линий${b ? `<br>случайно ≈ ${fmt(b.lines, 1)}` : ''}</small></div><div><b>${cnt('torus')}</b><small>торов${b ? `<br>случайно ≈ ${fmt(b.torus, 1)}` : ''}</small></div><div><b>${cnt('step')}</b><small>ровных шагов${b ? `<br>случайно ≈ ${fmt(b.step, 1)}` : ''}</small></div></div>`
+      h += b ? `<p class="note">${R.lines.length > b.lines * 1.5 || cnt('torus') > b.torus * 1.5 ? 'Совпадений заметно больше, чем в случайном мире — сюда стоит копать.' : 'Столько же даёт и случайный мир при таком допуске. Сузь полосу или ищи совпадения с точными датами и углами.'} Самая плотная линия собирает ${Math.max(0, ...R.lines.map(l => l.n))} мест, случайно ≈ ${fmt(b.maxN, 1)}.</p>` : '<p class="note">Сравниваю со случайным миром…</p>'
+      h += `<div class="sec">Линии · ${R.lines.length}</div>` + R.lines.map((l, i) => `<button class="it" data-rl="${i}"><b>${degTxt(l.c, k)} · ${l.n} места</b><small>${l.ids.map(nm).join(' · ')} · разброс ±${fmt(l.spread, 2)}°</small></button>`).join('')
+      const T = { torus: 'Тор', step: 'Ровный шаг', gold: 'Золотое деление' }
+      if (R.found.length) h += `<div class="sec">Ритмы · ${R.found.length}</div>` + R.found.slice(0, 30).map((f, i) => `<button class="it" data-rf="${i}"><b>${T[f.type]}: ${f.lines.map(l => fmt(l.c, 2) + '°').join(' · ')}</b><small>${f.type === 'torus' ? `центр посередине, радиус ${fmt(f.half, 2)}°, асимметрия ${fmt(f.err, 2)}°` : f.type === 'step' ? `шаг ${fmt(f.step, 2)}°, линий ${f.lines.length}` : `отношение ${fmt(f.ratio, 3)} ≈ φ`} · мест ${f.n}</small></button>`).join('')
+    }
+    return h
+  }
+
   // ───────────── панель ─────────────
   function renderFindIfOpen() { if (!S.card && S.tab === 'find') renderPanel() }
   function renderPanel() {
     $$('#tabs button').forEach(b => b.classList.toggle('on', !S.card && b.dataset.tab === S.tab))
     const B = $('#body')
     if (S.card) { B.innerHTML = S.card.obj ? objCard(BY.get(S.card.obj)) : S.card.html; B.scrollTop = 0; bindBody(); return }
-    B.innerHTML = ({ find: tabFind, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
+    B.innerHTML = ({ find: tabFind, rhy: tabRhy, obj: tabObj, scan: tabScan, sky: tabSky, layers: tabLayers, method: tabMethod }[S.tab])()
     bindBody()
   }
   function tabFind() {
@@ -538,7 +625,7 @@
       <div class="chips">${TOURS.map(t => `<button data-tour="${t.id}">${esc(t.n)}</button>`).join('')}</div>
       <div class="stat">${st('mer', 'меридианы')}${st('line', 'линии')}${st('tri', 'треугольники')}</div>
       ${e4 != null ? `<p class="note">Линий через 4+ разных места: <b style="color:var(--ink)">${lines4}</b>, в случайном мире ≈ ${fmt(e4, 1)}${lines4 > e4 * 2 ? ` — в ${fmt(lines4 / Math.max(e4, 0.1), 1)} раза больше случайного` : ''}.</p>` : `<div id="prog" class="meter"><i style="width:${S.prog * 100}%"></i></div><p class="note">Проверяю находки на случайность…</p>`}
-      <div class="sec">Допуск меридиана: ${fmt(S.merTol, 2)}° (≈ ${km(S.merTol * 111.2 * 0.75)})</div><input type="range" id="mtol" min="0.03" max="0.4" step="0.01" value="${S.merTol}">
+      <div class="sec">Допуск меридиана: ${fmt(S.merTol, 2)}° (≈ ${km(S.merTol * 111.2 * 0.75)})</div><input type="range" id="mtol" min="0.03" max="1" step="0.01" value="${S.merTol}">
       <div class="sec">Допуск линии: ${fmt(S.lineTol, 2)}% длины</div><input type="range" id="ltol" min="0.01" max="0.2" step="0.01" value="${S.lineTol}">
       <label class="tog"><input type="checkbox" id="nat" ${S.nature ? 'checked' : ''}><span>Учитывать природные узлы<small>Кайлас, Арарат, Улуру, Йонагуни</small></span></label>
       <label class="tog"><input type="checkbox" data-lay="patlines" ${S.lay.patlines ? 'checked' : ''}><span>Все линии находок на карте</span></label>
@@ -618,6 +705,8 @@
       ${t('idsz', 'Сетка ИДСЗ', '12 + 20 + 30 узлов, вершина на Гизе')}${t('arcade', 'Аркада из твоей базы', 'классические привязки узлов')}${t('patlines', 'Линии находок')}${t('night', 'Ночь на планете')}${t('light', 'Свет зданий от солнца')}
       ${S.lay.idsz ? `<div class="sec">Ось сетки</div><div class="chips"><button data-pin="giza" class="${S.pin === 'giza' ? 'on' : ''}">Вершина: Гиза</button><button data-pin="north" class="${S.pin === 'north' ? 'on' : ''}">Вершина: 58,28° с.ш. 31,72° в.д.</button></div>
       <div class="sec">Поворот вокруг оси: ${fmt(S.roll ?? 0, 1)}°</div><input type="range" id="roll" min="0" max="72" step="0.5" value="${S.roll ?? 0}">
+      <button class="big" data-act="idszt">Проверить сетку на случайность</button>
+      ${S.idszT ? `<p class="note">Ближе ${S.idszT.R} км к узлу этой сетки стоят <b style="color:var(--ink)">${S.idszT.real}</b> объектов из ${DATA.length}. У случайно повёрнутой сетки — в среднем ${fmt(S.idszT.exp, 1)}. Такая или лучше выходит случайно в ${fmt(S.idszT.p * 100)}% поворотов${S.idszT.p < 0.05 ? ' — это редкость' : ''}.</p>` : ''}
       <p class="note">Поворот подобран так, чтобы вершины легли как можно ближе к узлам Аркады. Математически точный икосаэдр не может пройти через все классические привязки сразу — двигай и смотри, что совпадает.</p>` : ''}`
   }
   function tabMethod() {
@@ -629,6 +718,7 @@
       <p class="fact">Здания: контур из OpenStreetMap упрощается, меряется каждый угол, ищутся правильные многоугольники, круги, пропорции φ, √2, √3, 4:3, 9:4 и ось — по минимальному описанному прямоугольнику.</p>
       <p class="fact">Небо: азимуты восхода и заката для солнцестояний, равноденствий и лунных стояний с учётом рефракции; свет 3D-зданий — по реальному положению солнца.</p>
       <p class="fact">Числа: у каждого угла и расстояния считается цифровой корень — ось 3-6-9 и кольцо 1-2-4-8-7-5. Углы пентаграммы 36, 72, 108, 144 все сворачиваются в 9.</p>
+      <p class="fact">Ритм: широкие полосы до ±1°. Ищутся линии, где сходятся 3+ разных места, и между ними торы (центр ровно посередине краёв), ровный шаг и деление в φ.</p>
       <div class="sec">Проверка на случайность</div>
       <p class="note">Каждое место целиком сдвигается в случайную сторону на 150–600 км — плотность регионов сохраняется, точные совпадения рушатся. Так 10 раз. «В случайном мире ≈ N» — сколько таких находок получилось бы без замысла. Если находок заметно больше — стоит копать.</p>
       <div class="sec">Данные</div>
@@ -666,9 +756,17 @@
       if (a === 'scanhere') scanArea('sacred')
       if (a === 'scanall') scanArea('all')
       if (a === 'streets') scanStreets()
+      if (a === 'bshow') renderBands(true)
+      if (a === 'bclear') clearBands()
+      if (a === 'rrun') runRhythm()
+      if (a === 'idszt') { b.textContent = 'Считаю…'; setTimeout(() => { if (!GRID) renderIdsz(); S.idszT = G.idszTest(DATA, GRID, 400, 80); renderPanel() }, 30) }
       if (a === 'raysc') { const c = map.getCenter(); rayOrigin = [c.lng, c.lat]; S.lay.rays = true; layerVis(); renderSky() }
     })
     $$('[data-b]', B).forEach(b => b.onclick = () => selBuilding(b.dataset.b, true))
+    $$('[data-rk]', B).forEach(b => b.onclick = () => { S.rk = +b.dataset.rk; S.rc = S.rk === 0 ? 37.5 : 41.5; S.roffs = S.rk === 0 ? [5] : [1.5]; renderBands(true); renderPanel() })
+    $$('[data-rp]', B).forEach(b => b.onclick = () => { const p = RPRE[+b.dataset.rp]; S.rk = p.k; S.rc = p.c; S.roffs = p.o.slice(); S.rtol = p.t; renderBands(true); renderPanel() })
+    $$('[data-rl]', B).forEach(b => b.onclick = () => { const l = S.rhy.lines[+b.dataset.rl]; S.rc = +l.c.toFixed(3); renderBands(false); fitTo(l.ids.map(id => BY.get(id).ll), 5); setSrc('k-focusp', FC(l.ids.map(id => Pt(BY.get(id).ll, { label: nm(id) })))); renderPanel() })
+    $$('[data-rf]', B).forEach(b => b.onclick = () => { const f = S.rhy.found[+b.dataset.rf], C = f.type === 'torus' ? f.lines[1].c : f.lines[0].c; S.rc = +C.toFixed(3); S.roffs = f.type === 'torus' ? [+f.half.toFixed(2)] : f.lines.slice(1).map(l => +(l.c - C).toFixed(2)); renderBands(true); const ids = f.lines.flatMap(l => l.ids); setSrc('k-focusp', FC(ids.map(id => Pt(BY.get(id).ll, { label: nm(id) })))); renderPanel() })
     $('[data-bclear]', B) && ($('[data-bclear]', B).onclick = () => { S.bsel = null; renderScan(); renderPanel() })
     $$('[data-sp]', B).forEach(b => b.onclick = () => { const f = S.scan.found[+b.dataset.sp], P = f.ids.map(id => S.scan.items.find(x => x.id === id).a.c); setSrc('k-focus', FC([ML(f.type === 'tri' ? [[...P, P[0]]] : [P], { col: f.type === 'tri' ? '#5fd0bf' : '#e2b552', w: 3 })])); setSrc('k-focusp', FC(P.map((p, i) => Pt(p, { label: f.type === 'tri' ? fmt(f.angs[i], 1) + '°' : '' })))); fitTo(P, 18) })
     $$('[data-st]', B).forEach(b => b.onclick = () => { const s = S.streets.list[+b.dataset.st]; fitTo([s.a, s.z], 17); rayOrigin = s.a; S.lay.rays = true; layerVis(); renderSky() })
@@ -679,7 +777,14 @@
     on('nat', 'onchange', e => { S.nature = e.target.checked; runPatterns() })
     on('corr', 'onchange', e => { S.corridor = +e.target.value; if (S.lastLine) toolLine(...S.lastLine) })
     on('roll', 'oninput', e => { S.roll = +e.target.value; renderIdsz(); const s = $('.sec:last-of-type', B) })
-    on('roll', 'onchange', () => renderPanel())
+    on('roll', 'onchange', () => { S.idszT = null; renderPanel() })
+    on('rc', 'onchange', e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (isFinite(v)) { S.rc = v; renderBands(true); renderPanel() } })
+    on('ro', 'onchange', e => {
+      const toks = String(e.target.value).split(/[;\s]+/).flatMap(t => (t.match(/,/g) || []).length > 1 ? t.split(',') : [t])
+      const v = toks.map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x > 0 && x <= 60)
+      if (v.length) { S.roffs = [...new Set(v)].sort((a, b) => a - b); renderBands(true); renderPanel() }
+    })
+    on('rt', 'onchange', e => { S.rtol = +e.target.value; renderBands(false); renderPanel() })
     on('tok', 'onchange', e => { S.token = e.target.value.trim(); ls.set('mbt', S.token); delete styleCache.mapbox; if (S.token) applyBase('mapbox'); renderPanel() })
     on('dt', 'onchange', e => { const v = new Date(e.target.value); if (!isNaN(v)) { S.date = v; renderSky(); renderPanel() } })
     on('tod', 'oninput', e => { const m = +e.target.value, d = new Date(S.date); d.setHours(Math.floor(m / 60), m % 60, 0, 0); S.date = d; renderSky() })
