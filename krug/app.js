@@ -100,6 +100,7 @@
     else act += `<button class="pri grow" id="cGo">${s === 'done' ? 'Перечитать в игре' : 'Войти в главу'}</button>`
     act += `<button id="cNext" aria-label="Следующая глава">${next} ▶</button>`
     $('#cAct').innerHTML = act
+    try { window.KRUG2 && KRUG2.card(n, s) } catch (e) { console.warn(e) }
     $('#cPrev').onclick = () => select(prev, { fly: true })
     $('#cNext').onclick = () => select(next, { fly: true })
     if ($('#cGo')) $('#cGo').onclick = () => goGame(n)
@@ -117,7 +118,7 @@
     const e = $('#err'); e.style.display = 'block'; e.innerHTML = esc(msg) + '<br><br><button class="pri" id="errL">Открыть главы списком</button>'
     $('#errL').onclick = () => { $('#boot').classList.add('off'); toggleList(true) }
   }
-  if (!MAPOK) { noMap('На этом устройстве браузер не даёт рисовать 3D-глобус (нет WebGL). Главы и их места можно смотреть списком.'); window.__krug = { select, st }; return }
+  if (!MAPOK) { noMap('На этом устройстве браузер не даёт рисовать 3D-глобус (нет WebGL). Главы и их места можно смотреть списком.'); window.__krug = { select, st, BY, TITLES, LAY, layerOf, goGame, esc, sel: () => SEL }; return }
 
   /* ---------- геометрия слоёв ---------- */
   const FC = f => ({ type: 'FeatureCollection', features: f })
@@ -166,7 +167,7 @@
   }
   function gPoints() {
     const f = []
-    ROWS.forEach(r => { const n = r[0], s = st(n); f.push(F({ type: 'Point', coordinates: [BY[n].lon, BY[n].lat] }, { n, s, c: col(n), x: n > RING ? 1 : 0, label: s === 'lock' ? String(n) : n + ' · ' + BY[n].place, num: String(n) })) })
+    ROWS.forEach(r => { const n = r[0], s = st(n); f.push(F({ type: 'Point', coordinates: [BY[n].lon, BY[n].lat] }, { n, s, c: col(n), x: n > RING ? 1 : 0, L: layerOf(n), label: s === 'lock' ? String(n) : n + ' · ' + BY[n].place, num: String(n) })) })
     return FC(f)
   }
   let RAYS = false
@@ -199,7 +200,8 @@
     ]
   }
   const map = new maplibregl.Map({ container: 'map', style, center: [BY[home].lon - 70, 18], zoom: innerWidth < 760 ? 0.35 : 1.05, maxPitch: 70, attributionControl: { compact: true }, fadeDuration: 200, renderWorldCopies: false })
-  window.__krug = { map, select, st }
+  const API = { map, select, st, BY, TITLES, LAY, layerOf, secA, anti, droot, col, home: () => home, goGame, toast, FC, F, arc, setRays, RING, W, L0, DONE, OPEN, esc, dm, lonTxt, latTxt, sel: () => SEL, guest, stopSpin: () => { spin = false } }
+  window.__krug = API
   let bootDone = false
   const bootFail = setTimeout(() => { if (!bootDone) { $('#boot').classList.add('off') } }, 9000)
   map.on('error', e => { const m = String(e && e.error && e.error.message || ''); if (/webgl|context/i.test(m)) noMap('Не получилось запустить 3D-глобус: ' + m) })
@@ -231,6 +233,7 @@
     map.addLayer({ id: 'pts-num', type: 'symbol', source: 'pts', minzoom: 1.6, layout: { 'text-field': ['get', 'num'], 'text-font': FONTB, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.6, 9, 5, 12], 'text-offset': [0, -1.25], 'text-allow-overlap': false, 'text-padding': 1 }, paint: { 'text-color': sCase('#ffe3a1', '#ffffff', '#8f94a6'), 'text-halo-color': '#05060b', 'text-halo-width': 1.4 } })
     map.addLayer({ id: 'pts-lab', type: 'symbol', source: 'pts', minzoom: 3.2, filter: ['!=', ['get', 's'], 'lock'], layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 12.5, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#ece6da', 'text-halo-color': '#05060b', 'text-halo-width': 1.6 } })
     updSel()
+    try { window.KRUG2 && KRUG2.ready(API) } catch (e) { console.warn(e) }
     map.once('idle', start)
     setTimeout(() => { if (!bootDone) start() }, 4500)
   })
@@ -313,7 +316,7 @@
     $('#boot').classList.add('off')
     requestAnimationFrame(loop)
     const deep = +String(location.hash || '').replace('#', '')
-    if (deep && BY[deep]) { spin = false; setTimeout(() => select(deep), 700); markSeen(); return }
+    if (deep && BY[deep]) { spin = false; if (fresh.length && !guest) return setTimeout(() => revealQueue(fresh.slice(-6), fresh.length, deep), 900); setTimeout(() => select(deep), 700); markSeen(); return }
     if (fresh.length && !guest) return setTimeout(() => revealQueue(fresh.slice(-6), fresh.length), 1200)
     setTimeout(() => {
       if (guest) toast('Нулевой меридиан — <b>Батуми</b>. 108 глав стоят по кругу через каждые 3°20′.', 5200)
@@ -323,12 +326,12 @@
     markSeen()
   }
   function markSeen() { ls.set('iit-krug-seen', [...new Set([...seen, ...DONE, ...OPEN])]) }
-  function revealQueue(list, total) {
+  function revealQueue(list, total, target) {
     spin = false
     toast(total > list.length ? `Над кольцом рассеялся туман: <b>${total}</b> новых меридианов` : `Открылись новые меридианы: <b>${list.join(', ')}</b>`, 3800)
     let i = 0
     const next = () => {
-      if (i >= list.length) { markSeen(); setTimeout(() => select(home, { dur: 3000 }), 600); return }
+      if (i >= list.length) { markSeen(); setTimeout(() => select(target || home, { dur: 3000 }), 600); return }
       const n = list[i++], lon = n <= RING ? secA(n) + W / 2 : BY[n].lon
       map.flyTo({ center: [lon, Math.max(-50, Math.min(55, BY[n].lat))], zoom: 1.7, pitch: 0, bearing: 0, duration: 2000, essential: true })
       setTimeout(() => sweep(lon, () => { toast(`${BY[n].emoji} Меридиан <b>${n}</b> открыт · ${esc(BY[n].place)}`, 2600); setTimeout(next, 1500) }), 2050)
