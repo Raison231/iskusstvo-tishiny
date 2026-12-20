@@ -113,7 +113,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}
 </aside>
 <div id="toast" class="glass"></div>
 
-<script>window.__kerr=[];addEventListener('error',e=>{__kerr.push(e.message);var b=document.querySelector('#boot p');if(b)b.textContent='Ошибка: '+e.message});setTimeout(()=>{var b=document.getElementById('boot');if(b&&!b.classList.contains('off')&&!__kerr.length)b.classList.add('off')},9000)</script>
+<script>window.__kerr=[];addEventListener('error',e=>{__kerr.push(e.message);var b=document.querySelector('#boot p');if(b)b.textContent=/WebGL/i.test(e.message||'')?'Этому браузеру недоступна графика WebGL — 3D-карта не запустится. Открой ссылку в Chrome или Safari на телефоне или компьютере и включи аппаратное ускорение.':'Ошибка: '+String(e.message).slice(0,160)});setTimeout(()=>{var b=document.getElementById('boot');if(b&&!b.classList.contains('off')&&!__kerr.length)b.classList.add('off')},9000)</script>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="geo.js"></script>
 <script src="data.js"></script>
