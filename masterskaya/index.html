@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Мастерская Тишины · Искусство тишины</title>
+<meta name="description" content="Собирай механизмы на доске: цепи, лампы, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Настоящая физика, 13 уровней и песочница.">
+<meta name="theme-color" content="#0b0e16">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e16;--pan:rgba(20,24,36,.82);--line:rgba(255,255,255,.1);--ink:#eef0f5;--mute:#8f95a7;--gold:#f2c464;--cu:#e0925a;--teal:#5fd0bf;--red:#ff7a6b;--vio:#b49cf5;
+--sans:Inter,-apple-system,system-ui,sans-serif;--disp:Unbounded,Inter,system-ui,sans-serif;--serif:Lora,Georgia,serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:600 14px var(--sans);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer;transition:transform .12s,background .2s,border-color .2s,color .2s,box-shadow .2s}
+button:active{transform:scale(.95)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pri{background:linear-gradient(135deg,#ffe0a0,#f2c464 50%,#e9a84a);color:#2a1a04;border-color:transparent;box-shadow:0 6px 18px rgba(242,196,100,.25)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}.screen.on{display:flex}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
+/* ---------- главное меню ---------- */
+#home{overflow:auto;background:radial-gradient(ellipse at 20% -10%,rgba(242,196,100,.13),transparent 50%),radial-gradient(ellipse at 100% 30%,rgba(180,156,245,.1),transparent 45%),var(--bg)}
+.hwrap{max-width:980px;margin:0 auto;padding:calc(18px + var(--st)) 16px calc(30px + var(--sb));width:100%}
+.htop{display:flex;align-items:center;gap:10px;margin-bottom:14px}.htop a{color:var(--mute);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px;min-height:44px}
+.htop .sp{flex:1}.htop .tot{font:700 14px var(--sans);color:var(--gold);padding:8px 12px;border-radius:999px;background:rgba(242,196,100,.1)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin:8px 0 22px}
+.hero h1{font-size:clamp(30px,7vw,52px);line-height:1;background:linear-gradient(120deg,#fff 10%,#f2c464 55%,#e0925a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);font:15.5px/1.55 var(--serif);margin:12px 0 0;max-width:560px}
+.hero .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cog{width:150px;height:150px;animation:spin 30s linear infinite;opacity:.9}@keyframes spin{to{transform:rotate(360deg)}}
+.chap{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.chap b{font:700 18px var(--disp)}.chap span{color:var(--mute);font-size:13px}.chap a{margin-left:auto;font-size:12.5px;color:var(--mute);text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.lv{position:relative;text-align:left;min-height:112px;padding:14px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));overflow:hidden;animation:pop .45s both}
+.lv::before{content:"";position:absolute;inset:auto -30px -40px auto;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.12;filter:blur(8px)}
+.lv i{font:700 12px var(--sans);color:var(--c);font-style:normal}.lv b{font:700 15.5px var(--sans);line-height:1.25}.lv .st{font-size:15px;letter-spacing:2px;color:#5b6070}.lv .st em{font-style:normal;color:var(--gold)}
+.lv.lock{opacity:.45}.lv.lock b::after{content:" 🔒";font-size:12px}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+/* ---------- игровой экран ---------- */
+#play{background:var(--bg)}
+#bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) 10px 6px;flex:none}
+#bar .ttl{flex:1;display:flex;flex-direction:column;line-height:1.15}#bar .ttl small{color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}#bar .ttl b{font:700 16px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px;flex:none}.ib svg{width:20px;height:20px}
+#goals{display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto;flex:none;scrollbar-width:none}#goals::-webkit-scrollbar{display:none}
+.gl{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;white-space:nowrap;color:#cfd3de}
+.gl i{width:16px;height:16px;border-radius:50%;border:1.5px solid #5b6070;display:grid;place-items:center;font-style:normal;font-size:10px;flex:none;position:relative;overflow:hidden}
+.gl i u{position:absolute;left:0;bottom:0;width:100%;background:var(--teal);opacity:.55;text-decoration:none}
+.gl.ok{border-color:rgba(95,208,191,.6);color:#bff3ea}.gl.ok i{background:var(--teal);border-color:var(--teal);color:#062}
+.gl.warn{border-color:rgba(255,122,107,.6);color:#ffc8c0}
+#main{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+#boardWrap{flex:1;position:relative;min-width:0;display:grid;place-items:center;padding:4px 8px}
+#cv{display:block;touch-action:none;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.07)}
+#mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-size:12.5px;background:rgba(0,0,0,.55);border:1px solid var(--line);color:#dfe3ec;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}#mode.on{opacity:1}
+#acts{display:flex;gap:8px;padding:6px 10px calc(8px + var(--sb));flex:none;align-items:center}
+#acts .run{flex:1.4;font:700 15px var(--sans);display:flex;gap:8px;align-items:center;justify-content:center}
+#acts .tg{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;padding:0 8px;font-size:13px}
+#acts .tg.on{background:rgba(224,146,90,.2);border-color:var(--cu);color:#ffd2b0}
+#acts .tg.on.mt{background:rgba(95,208,191,.16);border-color:var(--teal);color:#bff3ea}
+#acts svg{width:18px;height:18px;flex:none}
+#tray{order:2;flex:none;display:flex;gap:8px;overflow-x:auto;padding:4px 10px 2px;scrollbar-width:none;scroll-snap-type:x proximity}#tray::-webkit-scrollbar{display:none}
+.it{flex:none;width:86px;overflow:hidden;min-height:84px;padding:6px 4px 7px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:3px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));scroll-snap-align:start;position:relative}
+.it canvas{width:44px;height:44px}.it span{font:600 10.5px/1.15 var(--sans);text-align:center;color:#cfd3de;max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.it em{position:absolute;top:5px;right:6px;font:700 10.5px var(--sans);font-style:normal;color:var(--gold);background:rgba(0,0,0,.4);padding:1px 6px;border-radius:999px}
+.it.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,196,100,.35) inset;background:rgba(242,196,100,.1)}.it.zero{opacity:.35}
+.catT{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 9.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#5c6274;padding:0 2px}
+/* ---------- инспектор ---------- */
+#insp{position:absolute;z-index:6;left:8px;right:8px;bottom:8px;max-height:58%;overflow:auto;border-radius:22px;padding:14px 14px 12px;background:var(--pan);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(calc(100% + 20px));transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;visibility:hidden;pointer-events:none}
+#insp.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#insp h3{font-size:17px;display:flex;align-items:center;gap:8px}#insp .cat{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#insp p{margin:8px 0 0;font:14px/1.55 var(--serif);color:#d7dae3}#insp .real{margin-top:8px;padding:9px 11px;border-radius:14px;background:rgba(224,146,90,.08);border:1px solid rgba(224,146,90,.25);font:13px/1.5 var(--sans);color:#f0cdb2}
+#insp .real b{color:var(--cu)}
+.cfg{margin-top:10px}.cfg label{display:block;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;padding:0 11px;font-size:13px;border-radius:12px}.chips button.on{background:var(--gold);color:#2a1a04;border-color:var(--gold)}
+.irow{display:flex;gap:8px;margin-top:12px}.irow button{flex:1}
+#insX{position:absolute;right:10px;top:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:12px;display:grid;place-items:center}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.meter div{padding:8px 9px;border-radius:13px;background:rgba(95,208,191,.07);border:1px solid rgba(95,208,191,.22)}.meter small{display:block;font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#7fb8ae}.meter b{font:700 16px var(--sans);font-variant-numeric:tabular-nums}
+#scope{width:100%;height:96px;margin-top:8px;border-radius:12px;background:#06110f;border:1px solid rgba(95,208,191,.25)}
+.slots{display:block;width:180px;height:180px;margin:10px auto 0}
+/* ---------- модальные окна ---------- */
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(4,6,12,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal.on{display:grid;animation:fade .3s}@keyframes fade{from{opacity:0}}
+.mbox{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:26px;padding:22px;background:linear-gradient(170deg,#1b2131,#121621);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .4s}
+.mbox h2{font-size:24px;margin:6px 0 10px}.mbox .k{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mbox p{font:15px/1.6 var(--serif);color:#d7dae3;margin:0 0 12px}.mbox ul{padding:0;margin:0 0 14px;list-style:none;display:flex;flex-direction:column;gap:6px}.mbox li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px}
+.mbox .row{display:flex;gap:8px;flex-wrap:wrap}.mbox .row>*{flex:1}
+.bigstars{font-size:46px;letter-spacing:8px;text-align:center;margin:6px 0 10px}.bigstars span{display:inline-block;color:#3a3f4d;animation:star .5s both}.bigstars span.on{color:var(--gold);text-shadow:0 0 24px rgba(242,196,100,.6)}
+@keyframes star{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ach{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}.ach .e{font-size:26px;filter:grayscale(1);opacity:.4}.ach b{font-size:13.5px}.ach small{color:var(--mute);font-size:12px;line-height:1.35}
+.ach.on{border-color:rgba(242,196,100,.5);background:rgba(242,196,100,.07)}.ach.on .e{filter:none;opacity:1}
+#toast{position:fixed;z-index:40;left:50%;top:calc(12px + var(--st));transform:translate(-50%,-140%);display:flex;gap:10px;align-items:center;padding:10px 16px 10px 12px;border-radius:18px;background:rgba(24,28,40,.95);border:1px solid rgba(242,196,100,.45);box-shadow:0 14px 40px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.9,.2,1.2);max-width:92vw}
+#toast.on{transform:translate(-50%,0)}#toast .e{font-size:26px}#toast small{display:block;color:var(--gold);font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase}#toast b{font-size:14px}
+@media(min-width:900px){
+ #main{flex-direction:row;gap:10px;padding:0 10px}
+ #tray{order:-1;flex-direction:column;width:200px;flex:none;overflow-y:auto;overflow-x:hidden;padding:4px 0 12px;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}
+ .it{width:auto}
+ .catT{grid-column:1/-1;writing-mode:horizontal-tb;transform:none;padding:8px 4px 0}
+ #insp{position:relative;left:auto;right:auto;bottom:auto;width:320px;max-height:none;flex:none;transform:none;display:none;align-self:stretch;margin-bottom:10px}
+ #insp.on{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- главное меню -->
+<section id="home" class="screen on">
+  <div class="hwrap">
+    <div class="htop"><a href="../" id="toGame"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>В игру</a><span class="sp"></span><span class="tot" id="totStars">★ 0</span></div>
+    <div class="hero"><div><h1>Мастерская<br>Тишины</h1><p>Доска, медь и законы природы. Собирай цепи, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Всё считается по-настоящему: закон Ома, тепло, свет, резонанс.</p><div class="bt"><button class="pri" id="hContinue">Продолжить</button><button id="hSand">Песочница</button><button id="hAch">Достижения</button></div></div>
+      <svg class="cog" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset="1" stop-color="#e0925a"/></linearGradient></defs><g fill="none" stroke="url(#cg)" stroke-width="2.2"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="8"/><path id="tth" d=""/></g></svg></div>
+    <div id="chaps"></div>
+  </div>
+</section>
+<!-- игровой экран -->
+<section id="play" class="screen">
+  <div id="bar">
+    <button class="ib" id="bHome" aria-label="Меню уровней"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="ttl"><small id="lvCh"></small><b id="lvT"></b></div>
+    <button class="ib" id="bHint" aria-label="Подсказка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+    <button class="ib" id="bInfo" aria-label="Задание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    <button class="ib" id="bClear" aria-label="Очистить доску"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  </div>
+  <div id="goals"></div>
+  <div id="main">
+    <div id="tray" aria-label="Детали"></div>
+    <div id="boardWrap"><canvas id="cv" aria-label="Монтажная доска"></canvas><div id="mode"></div></div>
+    <aside id="insp" aria-live="polite"></aside>
+  </div>
+  <div id="acts">
+    <button class="tg" id="bWire" aria-label="Провода"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.8" fill="currentColor"/><circle cx="20" cy="18" r="1.8" fill="currentColor"/></svg>Провод</button>
+    <button class="tg mt" id="bMeter" aria-label="Мультиметр"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8v4H8zM9 15h.01M15 15h.01M12 18h.01"/></svg>Метр</button>
+    <button class="tg" id="bFast" aria-label="Ускорение">×1</button>
+    <button class="pri run" id="bRun"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Запуск</span></button>
+  </div>
+</section>
+<div class="modal" id="mIntro"><div class="mbox" id="mIntroB"></div></div>
+<div class="modal" id="mWin"><div class="mbox" id="mWinB"></div></div>
+<div class="modal" id="mAch"><div class="mbox" id="mAchB"></div></div>
+<div id="toast"><span class="e"></span><span><small>Достижение</small><b></b></span></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
