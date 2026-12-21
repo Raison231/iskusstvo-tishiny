@@ -27,7 +27,7 @@
     session: () => LSg('ra-user', null), tok: () => (LSg('ra-user', null) || {}).token || '',
     mine: () => LSg('ra-mine', []),
     async auth(kind, data) { const r = await call('POST', '/api/auth/' + kind, { ...data, claim: RA.mine() }); LSs('ra-user', r); LSs('rc-token', r.token); return r.user; },
-    async profile() { if (!RA.tok()) return null; try { const m = await call('GET', '/api/me', null, RA.tok()); LSs('ra-user', { token: RA.tok(), user: m }); return m; } catch (e) { if (e.status === 401) LSs('ra-user', null); return (LSg('ra-user', null) || {}).user || null; } },
+    async profile() { if (!RA.tok()) return null; try { const m = await call('GET', '/api/me', null, RA.tok()); LSs('ra-user', { token: RA.tok(), user: m }); return m; } catch (e) { if (e.status === 401) { LSs('ra-user', null); try { localStorage.removeItem('rc-token'); } catch (x) {} } return (LSg('ra-user', null) || {}).user || null; } },
     u: (m, p, d) => call(m, p, d, RA.tok()),
     logout() { RA.u('POST', '/api/me/logout').catch(() => {}); LSs('ra-user', null); try { localStorage.removeItem('rc-token'); } catch (e) {} },
     async news() { try { const n = await call('GET', '/api/news', null, null, 6000); LSs('ra-news', n); return n; } catch (e) { return LSg('ra-news', []); } },
@@ -64,5 +64,25 @@
 .ra-sheet{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.ra-sp{width:min(520px,100%);max-height:80vh;overflow:auto;background:#111013;color:#F3F0EA;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));font-family:Manrope,system-ui,sans-serif}
 @media(min-width:700px){.ra-sheet{align-items:center}.ra-sp{border-radius:24px}}.ra-sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:20px}.ra-sh button{background:none;border:1px solid rgba(255,255,255,.15);color:inherit;width:36px;height:36px;border-radius:50%;cursor:pointer}
 .ra-nw{display:block;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin:8px 0;text-decoration:none;color:inherit}.ra-nw i{font-style:normal;font:800 10px system-ui;background:#FF4B3E;color:#fff;padding:2px 6px;border-radius:6px;margin-right:6px}.ra-nw span,.ra-nw small{display:block;opacity:.65;font-size:13px;margin-top:2px}`; document.head.append(st); }
+  /* единый аккаунт: один токен на сайт и кабинет. Источник правды — ra-user; кабинетный rc-token всегда равен ему. */
+  (function syncToken() {
+    const s = LSg('ra-user', null), c = LSg('rc-token', '');
+    if (s && s.token) { if (c !== s.token) LSs('rc-token', s.token); }
+    else if (c) LSs('ra-user', { token: c, user: { login: '', name: '' } });
+  })();
+  /* перенос кабинета, сохранённого только в браузере (старый локальный режим), в аккаунт на сервере */
+  RA.migrateLocalCab = async () => {
+    try {
+      const sess = LSg('rc-session', ''), users = LSg('rc-users', {}), loc = sess && users[sess]; if (!RA.tok() || !loc || !loc.data) return false;
+      const me = await call('GET', '/api/cab/me', null, RA.tok()), srv = (me && me.user) || {}, sp = srv.profile || {}, lp = loc.data.profile || {};
+      const has = v => v != null && v !== '' && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+      const merged = { ...srv }; Object.entries(loc.data).forEach(([k, v]) => { if (k !== 'profile' && k !== 'login' && !has(merged[k]) && has(v)) merged[k] = v; });
+      merged.profile = { ...sp }; Object.entries(lp).forEach(([k, v]) => { if (!has(merged.profile[k]) && has(v)) merged.profile[k] = v; });
+      if (JSON.stringify(merged) !== JSON.stringify(srv)) await call('PUT', '/api/cab/me', { data: merged }, RA.tok());
+      try { localStorage.removeItem('rc-session'); localStorage.setItem('rc-users-backup', JSON.stringify(users)); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  };
+  setTimeout(() => { if (RA.tok() && LSg('rc-session', '')) RA.migrateLocalCab().then(ok => { if (ok && /cabinet/.test(location.pathname)) location.reload(); }); }, 600);
   setTimeout(() => RA.flush().catch(() => {}), 1500);
 })();

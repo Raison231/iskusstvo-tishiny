@@ -89,6 +89,19 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:16px;background:var(--cd);border:1px solid var(--ln);margin-bottom:12px}.seg3 button{min-height:42px;border:0;border-radius:12px;background:none;font-weight:800;font-size:13px;cursor:pointer;color:var(--mu)}.seg3 button.on{background:var(--fg);color:var(--bg)}
 .li.ra-me{border-color:color-mix(in srgb,#E8C27A 45%,transparent);background:linear-gradient(110deg,color-mix(in srgb,#E8C27A 10%,transparent),transparent 60%)}.li .av{width:46px;height:46px;font-size:16px}
 .nw{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;border:1px solid var(--ln);background:var(--cd)}.nw b{display:block}.nw span{font-size:13px;color:var(--mu)}
+
+/* навигация: слева на компьютере, 5 кнопок + меню на телефоне */
+.tabs .nlg{display:none}
+@media(max-width:899px){.tabs button:not(.m5){display:none}.tabs button span:not(.bd){font-size:11px}}
+@media(min-width:900px){#appW{padding-left:236px}.tabs{width:236px;grid-auto-rows:auto;padding:18px 12px;gap:2px}.tabs .nlg{display:block;font:800 20px var(--ui);letter-spacing:-.03em;padding:6px 12px 18px}.tabs .nlg small{display:block;font:700 11px var(--ui);color:var(--mu);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+ .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;border-radius:14px;font-size:14px}.tabs button:hover{background:var(--cd)}.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--ac) 12%,transparent)}.tabs button.mo{display:none}.tabs svg{width:20px;height:20px;flex:none}.tabs .bd{position:static;margin-left:auto}}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mgrid button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:16px;border-radius:20px;border:1px solid var(--ln);background:var(--cd);cursor:pointer}.mgrid svg{width:26px;height:26px;color:var(--acT)}.mgrid b{font-size:15px}.mgrid small{color:var(--mu);font-size:12px}
+.ag{display:grid;gap:12px}@media(min-width:1100px){.ag{grid-template-columns:repeat(2,minmax(0,1fr))}.ag .wide{grid-column:span 2}}
+.ag .card{margin:0}.ag h3{font-size:17px;margin:4px 0 2px}.ag .note{font-size:13px;color:var(--mu);margin:2px 0 10px}
+.post{border:1px solid var(--ln);border-radius:20px;padding:14px;background:var(--cd);margin-bottom:10px}.post img{width:100%;border-radius:14px;margin:10px 0;max-height:360px;object-fit:cover}.post .meta{font-size:12px;color:var(--mu);display:flex;gap:10px;flex-wrap:wrap}
+.pf{display:grid;gap:10px}.pf .li{align-items:flex-start}
+.ustat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.ustat div{border:1px solid var(--ln);border-radius:14px;padding:8px;text-align:center}.ustat b{display:block;font:800 20px var(--num)}.ustat span{font-size:11px;color:var(--mu)}
+@media(min-width:900px){.pg{max-width:1180px}}
 </style>
 </head>
 <body>
@@ -108,19 +121,33 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--
   <section class="pg hide" data-p="stats"></section>
   <section class="pg hide" data-p="packs"></section>
   <section class="pg hide" data-p="more"></section>
+  <section class="pg hide" data-p="wall"></section>
+  <section class="pg hide" data-p="followers"></section>
+  <section class="pg hide" data-p="products"></section>
+  <section class="pg hide" data-p="team"></section>
+  <section class="pg hide" data-p="access"></section>
+  <section class="pg hide" data-p="menu"></section>
  </main>
  <nav class="tabs" role="tablist">
-  <button data-t="live" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4M3.5 3.5a12 12 0 000 17M20.5 3.5a12 12 0 010 17"/></svg>Эфир<span class="bd hide" id="bdLive"></span></button>
-  <button data-t="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M16 4a4 4 0 010 8M22 21a7 7 0 00-4-6.3"/></svg>Люди</button>
-  <button data-t="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Аналитика</button>
-  <button data-t="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7"/></svg>Пакеты</button>
-  <button data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Ещё</button>
- </nav>
+ <div class="nlg">РаДар <small>кабинет Ра</small></div>
+ <button data-t="live" class="m5" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4"/></svg><span>Пульт эфира</span><span class="bd hide" id="bdLive">0</span></button>
+ <button data-t="wall" class="m5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Стена</span></button>
+ <button data-t="people" class="m5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M16 4a4 4 0 010 8M22 21a7 7 0 00-4-6.3"/></svg><span>Люди</span></button>
+ <button data-t="followers" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Подписчики</span></button>
+ <button data-t="stats" class="m5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Аналитика</span></button>
+ <button data-t="packs" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7"/></svg><span>Пакеты тестов</span></button>
+ <button data-t="products" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg><span>Продукты</span></button>
+ <button data-t="team" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Команда и роли</span></button>
+ <button data-t="access" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg><span>Доступ и пароли</span><span class="bd hide" id="bdAcc">0</span></button>
+ <button data-t="more" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Сайт и настройки</span></button>
+ <button data-t="menu" class="m5 mo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Меню</span></button>
+</nav>
 </div>
 <div class="toast" id="toast"></div><div class="flash" id="flash"></div>
 <script src="packs.js"></script>
 <script src="ra-api.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="ra-emblem.js"></script>
 <script>
 (() => {
 'use strict';
@@ -148,7 +175,7 @@ $('#lf').onsubmit = async e => { e.preventDefault(); const api2 = $('#lApi').val
   catch (x) { $('#lErr').textContent = x.status === 401 || x.status === 429 ? x.message : 'Сервер недоступен. Проверь адрес сервера ниже.'; } $('#lBtn').disabled = false; };
 
 /* ---------- навигация ---------- */
-const TITLES = { live: 'Пульт эфира', people: 'Люди', stats: 'Аналитика', packs: 'Пакеты', more: 'Ещё' };
+const TITLES = { live: 'Пульт эфира', people: 'Люди', stats: 'Аналитика', packs: 'Пакеты тестов', more: 'Сайт и настройки', wall: 'Стена Александра', followers: 'Подписчики', products: 'Продукты', team: 'Команда и роли', access: 'Доступ и пароли', menu: 'Все разделы' };
 $$('.tabs [data-t]').forEach(b => b.onclick = () => go(b.dataset.t));
 function go(t) { ST.tab = t; $$('.tabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); $$('#pages [data-p]').forEach(p => p.classList.toggle('hide', p.dataset.p !== t)); $('#ttl').textContent = TITLES[t]; if (t === 'live') { ST.unread = 0; badge(); } RENDER[t](); scrollTo(0, 0); }
 const badge = () => { const b = $('#bdLive'); b.textContent = ST.unread; b.classList.toggle('hide', !ST.unread); };
@@ -292,6 +319,7 @@ RENDER.people = async () => {
   $('#more').onclick = () => load(false); load(true);
 };
 async function openUser(id) {
+  if (window.PULT && PULT.openUserFull) return PULT.openUserFull(id);
   let u; try { u = await api('GET', '/api/admin/users/' + id); } catch (e) { toast('Не загрузилось'); return; }
   const link = contactLink(u.contact);
   sheet(`<div class="row"><span class="av" style="background:${colorOf(u.login)};width:72px;height:72px;font-size:28px">${u.avatar ? `<img src="${esc(u.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc((u.name || u.login)[0].toUpperCase())}</span><div class="sp"><h2>${esc(u.name)}</h2><div style="color:var(--mu);font-size:14px">@${esc(u.login)}${u.city ? ' · ' + esc(u.city) : ''} · с ${new Date(u.at).toLocaleDateString('ru-RU')}</div><div style="margin-top:6px" id="uSt">${RA.badge(u.status)}</div></div><button class="btn sm" data-close>✕</button></div>
@@ -438,9 +466,11 @@ RENDER.more = () => {
     d.querySelector('#prS').onclick = async () => { try { await api('PUT', '/api/admin/profile', { name: d.querySelector('.pn').value.trim(), role: d.querySelector('.pr').value.trim(), bio: d.querySelector('.pb').value.trim(), avatar: av, links: { tg: d.querySelector('#lTg').value.trim(), cards: d.querySelector('#lCards').value.trim(), net: d.querySelector('#lNet').value.trim(), site: d.querySelector('#lSite').value.trim() } }); ST.pub = await RA.pub(); close(); toast('Профиль обновлён'); } catch (e) { toast(e.message); } }; });
 };
 
+window.PULT = { api, sheet, RENDER, go, esc, toast, ST, ago, hhmm, contactLink, contactIcon, colorOf, radar12, FN, pct, openResult, micFor, TITLES, AC, BAD, PAL, LS, shareLink, rc, bindRc, field };
 try { const t = LS.get('ra-admin-theme', null); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 if (TOK) boot(); else showLogin();
 })();
 </script>
+<script src="ra-pult-plus.js"></script>
 </body>
 </html>

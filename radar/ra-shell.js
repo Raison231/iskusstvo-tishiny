@@ -45,6 +45,7 @@
 .rs-f{display:block;margin:10px 0}.rs-f span{display:block;font:700 12.5px Manrope,system-ui,sans-serif;color:rgba(244,241,235,.55);margin-bottom:5px}.rs-f input{width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;border:1px solid rgba(244,241,235,.12);background:rgba(244,241,235,.04);color:#F4F1EB;font:600 16px Manrope,system-ui;padding:0 16px;outline:0}.rs-f input:focus{border-color:rgba(244,241,235,.45)}
 .rs-ck{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0;color:rgba(244,241,235,.8)}.rs-ck input{width:20px;height:20px;accent-color:#E8C27A}
 .rs-go{width:100%;min-height:54px;border-radius:999px;border:0;background:#F4F1EB;color:#0E0D11;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer;margin-top:6px}.rs-go:disabled{opacity:.5}
+.rs-lnk{display:block;margin:12px auto 0;background:none;border:0;color:rgba(244,241,235,.6);font:700 14px Manrope,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .rs-er{color:#FF6A55;font:700 13.5px Manrope,system-ui,sans-serif;min-height:1.3em;margin-top:4px}
 .rs-m{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));width:260px;background:#141217;color:#F4F1EB;border:1px solid rgba(244,241,235,.1);border-radius:20px;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rsU .22s;z-index:121}
 .rs-m a,.rs-m button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;border:0;background:none;color:inherit;font:700 14.5px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:left}.rs-m a:hover,.rs-m button:hover{background:rgba(244,241,235,.06)}.rs-m hr{border:0;border-top:1px solid rgba(244,241,235,.08);margin:6px 4px}
@@ -78,6 +79,7 @@
       document.body.classList.add('rs-pad');
     }
     countBell();
+    if (u && !u.login && !RAShell._fix) { RAShell._fix = 1; RA.profile().then(() => RAShell(ACTIVE, OPTS)); }
   }
   RAShell.href = HREF; RAShell.ava = ava; RAShell.ico = ico;
 
@@ -123,19 +125,42 @@
        <form id="rsF">${reg ? `<label class="rs-f"><span>Имя</span><input id="rsN" autocomplete="name" value="${esc(me0.name || '')}" placeholder="Как тебя зовут" required></label>` : ''}
         <label class="rs-f"><span>${reg ? 'Логин (латиница, цифры, _ .)' : 'Логин или почта'}</span><input id="rsL" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${reg ? 'например, maks_ra' : 'логин'}" required></label>
         <label class="rs-f"><span>Пароль</span><input id="rsP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="минимум 6 символов" required minlength="6"></label>
-        ${reg ? `<label class="rs-f"><span>Почта — для восстановления (необязательно)</span><input id="rsE" type="email" autocomplete="email" placeholder="you@mail.com"></label><label class="rs-ck"><input type="checkbox" id="rsFo" checked> Подписаться на Александра Ра</label>` : ''}
-        <div class="rs-er" id="rsEr"></div><button class="rs-go" id="rsGo">${reg ? 'Создать профиль' : 'Войти'}</button></form>`;
+        ${reg ? `<label class="rs-f"><span>Почта (необязательно)</span><input id="rsE" type="email" autocomplete="email" placeholder="you@mail.com"></label><label class="rs-f"><span>Контрольное слово — чтобы восстановить пароль самому</span><input id="rsW" autocomplete="off" placeholder="например, кличка первого питомца"></label><label class="rs-ck"><input type="checkbox" id="rsFo" checked> Подписаться на Александра Ра</label>` : ''}
+        <div class="rs-er" id="rsEr"></div><button class="rs-go" id="rsGo">${reg ? 'Создать профиль' : 'Войти'}</button>${reg ? '' : '<button type="button" class="rs-lnk" id="rsFg">Забыли пароль?</button>'}</form>`;
+      const fg = p.querySelector('#rsFg'); if (fg) fg.onclick = () => { d.remove(); RAShell.recover(p.querySelector('#rsL').value.trim()); };
       p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
       p.querySelector('#rsF').onsubmit = async e => {
         e.preventDefault(); const go = p.querySelector('#rsGo'), er = p.querySelector('#rsEr'); go.disabled = true; er.textContent = '';
         try {
           const data = { login: p.querySelector('#rsL').value.trim(), password: p.querySelector('#rsP').value };
           if (reg) Object.assign(data, { name: p.querySelector('#rsN').value.trim(), email: p.querySelector('#rsE').value.trim(), contact: me0.contact || '', followRa: p.querySelector('#rsFo').checked });
-          const u = await RA.auth(reg ? 'register' : 'login', data); d.remove();
+          const u = await RA.auth(reg ? 'register' : 'login', data);
+          const w = reg && p.querySelector('#rsW').value.trim(); if (w) await RA.u('PUT', '/api/me/secret', { password: data.password, word: w }).catch(() => {});
+          d.remove();
           if (done) done(u); else location.reload();
         } catch (x) { er.textContent = x.status ? x.message : 'Сервер недоступен, попробуй чуть позже'; go.disabled = false; }
       };
       setTimeout(() => { const f = p.querySelector('input'); if (f && matchMedia('(min-width:720px)').matches) f.focus(); }, 50);
+    };
+    draw();
+  };
+  /* восстановление доступа: сам по контрольному слову или заявкой Александру */
+  RAShell.recover = function (login0 = '') {
+    const d = sheet(''), p = d.querySelector('.rs-p'); let mode = 'word';
+    const draw = () => {
+      p.innerHTML = `<button class="rs-x" aria-label="Закрыть">✕</button><div class="rs-k">Восстановление доступа</div><h2>Забыли пароль?</h2>
+       <p>Пароли хранятся только в зашифрованном виде — их нельзя «прислать». Задай новый по контрольному слову или попроси Александра выдать временный.</p>
+       <div class="rs-seg"><button type="button" class="${mode === 'word' ? 'on' : ''}" data-m="word">Контрольное слово</button><button type="button" class="${mode === 'ask' ? 'on' : ''}" data-m="ask">Через Александра</button></div>
+       <form id="rsR"><label class="rs-f"><span>Логин или почта</span><input id="rL" value="${esc(login0)}" autocapitalize="off" autocomplete="username" required></label>
+       ${mode === 'word' ? `<label class="rs-f"><span>Контрольное слово</span><input id="rW" autocomplete="off" required></label><label class="rs-f"><span>Новый пароль</span><input id="rP" type="password" autocomplete="new-password" minlength="6" required></label>`
+        : `<label class="rs-f"><span>Куда прислать новый пароль: Telegram, WhatsApp или почта</span><input id="rC" placeholder="@username, +995… или почта" required></label>`}
+       <div class="rs-er" id="rEr"></div><button class="rs-go" id="rGo">${mode === 'word' ? 'Задать новый пароль' : 'Отправить заявку'}</button></form>`;
+      p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { login0 = p.querySelector('#rL').value; mode = b.dataset.m; draw(); });
+      p.querySelector('#rsR').onsubmit = async e => { e.preventDefault(); const er = p.querySelector('#rEr'), go = p.querySelector('#rGo'); er.textContent = ''; go.disabled = true; const login = p.querySelector('#rL').value.trim();
+        try {
+          if (mode === 'word') { const pw = p.querySelector('#rP').value; await RA.call('POST', '/api/auth/recover', { login, word: p.querySelector('#rW').value, password: pw }); await RA.auth('login', { login, password: pw }); d.remove(); raToast('Пароль изменён, ты вошёл'); setTimeout(() => location.reload(), 700); }
+          else { await RA.call('POST', '/api/auth/recover-request', { login, contact: p.querySelector('#rC').value.trim() }); p.innerHTML = `<button class="rs-x" aria-label="Закрыть">✕</button><h2>Заявка отправлена</h2><p>Александр выдаст временный пароль и пришлёт его туда, куда ты указал. После входа смени пароль и задай контрольное слово в настройках профиля.</p><button class="rs-go rs-x" style="float:none">Понятно</button>`; }
+        } catch (x) { er.textContent = x.status ? x.message : 'Сервер недоступен, попробуй позже'; go.disabled = false; } };
     };
     draw();
   };

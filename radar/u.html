@@ -33,23 +33,29 @@ const L = (new URLSearchParams(location.search).get('l') || '').toLowerCase().re
 if (L === 'ra') return location.replace('ra');
 const me = RA.session() && RA.session().user;
 if (me && me.login === L) return location.replace('account');
-let U; try { U = await RA.u('GET', '/api/u/' + encodeURIComponent(L)); } catch (e) { $('#main').innerHTML = `<div class="empty" style="padding:80px 10px"><h2>Профиль не найден</h2><p>Проверь ссылку или найди человека в поиске.</p><a class="btn pri" href="people">Найти людей</a></div>`; return; }
+let U, X = { links: [], offer: '', seek: '', skills: [] };
+try { U = await RA.u('GET', '/api/u/' + encodeURIComponent(L)); } catch (e) { try { const o = await RA.call('GET', '/api/users/' + encodeURIComponent(L)); U = { followers: 0, following: 0, likes: 0, ...o }; } catch (x) {} }
+RA.call('GET', '/api/u/' + encodeURIComponent(L) + '/extra').then(x => { X = x; if (U) draw(); }).catch(() => {});
+if (!U) { $('#main').innerHTML = `<div class="empty" style="padding:80px 10px"><h2>Профиль не найден</h2><p>Проверь ссылку или найди человека в поиске.</p><a class="btn pri" href="people">Найти людей</a></div>`; return; }
 document.title = (U.name || U.login) + ' · РаДар';
 const arch = U.arch, ec = arch ? RAEmblem.color(arch) : '#E8C27A', pct = x => x == null ? '—' : Math.round(x * 100) + '%';
 const ava = `<span class="ava">${U.avatar ? `<img src="${esc(U.avatar)}" alt="">` : esc((U.name || U.login)[0].toUpperCase())}</span>`;
-const draw = () => {
+function draw() {
   $('#main').innerHTML = `<section class="hero" style="--ec:${ec}"><div class="pic">${ava}${arch ? `<span class="emb">${RAEmblem(arch, 40)}</span>` : ''}</div>
    <h1>${esc(U.name || U.login)}</h1><div class="lg2">@${esc(U.login)}${U.city ? ' · ' + esc(U.city) : ''}${arch ? ' · ' + esc(arch) : ''}</div>
    <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${RA.badge(U.status)}${U.role === 'moderator' ? RA.badge('moderator') : ''}${(U.badges || []).map(b => `<span class="ra-st" style="--sc:#C9C2B6">${esc(b)}</span>`).join('')}</div>
    ${U.private ? '<p class="mu" style="margin-top:14px">🔒 Закрытый профиль</p>' : `${U.bio ? `<p class="bio">${esc(U.bio)}</p>` : ''}
    ${(U.tags || []).length ? `<div class="tagsel">${U.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+   ${X.offer || X.seek ? `<div style="display:grid;gap:8px;text-align:left;max-width:520px;margin:14px auto 0">${X.offer ? `<div class="card" style="padding:12px 14px"><div class="k">Предлагает</div><div style="margin-top:4px">${esc(X.offer)}</div></div>` : ''}${X.seek ? `<div class="card" style="padding:12px 14px"><div class="k">Ищет</div><div style="margin-top:4px">${esc(X.seek)}</div></div>` : ''}</div>` : ''}
+   ${X.skills.length ? `<div class="tagsel">${X.skills.map(t => `<span class="chip" style="border-color:color-mix(in srgb,var(--gold) 40%,transparent)">${esc(t)}</span>`).join('')}</div>` : ''}
+   ${X.links.length ? `<div class="act" style="margin-top:12px">${X.links.map(l => `<a class="btn sm" href="${esc(l.u)}" target="_blank" rel="noopener nofollow">${esc(l.t || 'Ссылка')} ↗</a>`).join('')}</div>` : ''}
    <div class="met"><div><b>${U.tests ?? 0}</b><span>тестов</span></div><div><b>${U.followers}</b><span>подписчики</span></div><div><b>${U.following}</b><span>подписки</span></div><div><b>${U.likes}</b><span>♥</span></div></div>`}
    <div class="act"><button class="btn ${U.iFollow ? '' : 'pri'}" id="fo">${U.iFollow ? '✓ Вы подписаны' : 'Подписаться'}</button><button class="btn lk${U.iLike ? ' on' : ''}" id="lk">♥ ${U.iLike ? 'Отмечено' : 'Отметить'}</button><a class="btn" href="${RAShell.href.cab}?u=${esc(U.login)}">✉ Написать</a></div></section>
    ${!U.private && (U.recent || []).length ? `<section class="sec"><div class="k" style="margin:6px 4px 10px">Последние тесты</div>${U.recent.map(r => `<a class="ri" href="test?p=${esc(r.pack)}">${r.arch ? RAEmblem(r.arch, 40, { still: 1 }) : '<span style="font-size:24px">✦</span>'}<div><b>${esc(r.pack_title || 'Тест')}</b><span>${esc(r.arch || '')} · ${new Date(r.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span></div><div class="f">${pct(r.free)}</div></a>`).join('')}</section>` : ''}
    <section class="sec" style="text-align:center;margin-bottom:30px"><a class="btn sm" href="tests">Пройти тест и сравниться</a></section>`;
   $('#fo').onclick = () => RAShell.need(async () => { try { const r = await RA.u('POST', '/api/me/follow2', { login: U.login, off: U.iFollow }); U.iFollow = !U.iFollow; U.followers = r.followers ?? U.followers; draw(); toast(U.iFollow ? 'Ты подписан' : 'Подписка отменена'); } catch (e) { toast(e.message); } });
   $('#lk').onclick = () => RAShell.need(async () => { try { const r = await RA.u('POST', '/api/me/like', { login: U.login, off: U.iLike }); U.iLike = !U.iLike; U.likes = r.likes; draw(); if (U.iLike) $('#lk').classList.add('pop'); } catch (e) { toast(e.message); } });
-};
+}
 draw();
 })();
 </script>

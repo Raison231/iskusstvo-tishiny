@@ -4,90 +4,161 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Александр Ра · автор системы «РаДар»</title>
-<meta name="description" content="Александр Ра — автор системы «РаДар»: диагностика и прогнозирование модели поведения человека. Тесты, инструменты, эфиры, сообщество.">
+<meta name="description" content="Александр Ра — автор системы «РаДар»: диагностика и прогнозирование модели поведения человека. Стена, тесты, инструменты, продукты, сообщество.">
 <meta name="theme-color" content="#0E0D11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ra-ui.css">
 <style>
-.cover{position:relative;height:clamp(150px,26vw,260px);border-radius:0 0 34px 34px;overflow:hidden;margin:0 -18px;isolation:isolate;color:var(--fg);
- background:radial-gradient(80% 120% at 85% 0%,#2A2433 0%,transparent 60%),radial-gradient(70% 110% at 0% 100%,#2B2218 0%,transparent 55%),linear-gradient(160deg,#141217,#0B0A0D)}
+main{padding-bottom:50px}
+.cover{position:relative;height:clamp(170px,28vw,300px);border-radius:0 0 36px 36px;overflow:hidden;margin:0 -18px;isolation:isolate;color:var(--gold);
+ background:radial-gradient(80% 120% at 85% 0%,#2E2638 0%,transparent 60%),radial-gradient(70% 110% at 0% 100%,#33261A 0%,transparent 55%),linear-gradient(160deg,#141217,#0A090C)}
 :root[data-theme=light] .cover{background:radial-gradient(80% 120% at 85% 0%,#E3DAF0 0%,transparent 60%),radial-gradient(70% 110% at 0% 100%,#F1E3CC 0%,transparent 55%),linear-gradient(160deg,#FBF9F5,#EDE8DF)}
 .cover svg{position:absolute;inset:0;width:100%;height:100%}
-.cover .gr{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");mix-blend-mode:overlay}
-.hd{display:flex;align-items:flex-end;gap:18px;margin-top:-58px;position:relative;padding:0 4px}
-.hd .ava{width:122px;height:122px;box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}.hd .ava>*{font-size:40px;border:4px solid var(--bg)}
-.hd .acts{margin-left:auto;display:flex;gap:8px;padding-bottom:6px}
-.nm{margin-top:16px;padding:0 4px}.nm h1{font-size:clamp(32px,6vw,52px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vf{width:28px;height:28px;flex:none}.nm .role{color:var(--mu);font-size:15px;margin-top:10px}.nm p{font-size:16px;max-width:60ch;margin:12px 0 0;color:color-mix(in srgb,var(--fg) 85%,transparent)}
-.stt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:22px 0;border-radius:22px;overflow:hidden;border:1px solid var(--ln);background:var(--ln)}
-.stt div{background:var(--bg);padding:16px 10px;text-align:center}.stt b{display:block;font:800 clamp(22px,4vw,30px) var(--num);letter-spacing:-.05em}.stt span{font-size:12px;color:var(--mu)}
-.cta{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px}.cta .btn{min-height:52px}
-.livebar{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;border:1px solid color-mix(in srgb,#FF4B3E 35%,transparent);background:color-mix(in srgb,#FF4B3E 6%,transparent);margin-top:16px}.livebar i{width:9px;height:9px;border-radius:50%;background:#FF4B3E;animation:lv 1.6s infinite;flex:none}@keyframes lv{50%{opacity:.3}}
-.hl{display:flex;gap:16px;overflow-x:auto;padding:22px 2px 8px;scrollbar-width:none}.hl::-webkit-scrollbar{display:none}
-.hi{flex:none;width:76px;text-align:center;font-size:12px;font-weight:700;color:var(--mu)}.hi .c{position:relative;width:70px;height:70px;border-radius:50%;padding:2.5px;background:linear-gradient(140deg,var(--iv0),var(--iv3));margin:0 auto 7px}
+.hd{display:flex;align-items:flex-end;gap:18px;margin-top:-64px;position:relative;padding:0 4px}
+.hd .ava{width:132px;height:132px;box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}.hd .ava>*{font-size:42px;border:4px solid var(--bg)}
+.nm{margin-top:14px;padding:0 4px}.nm h1{font-size:clamp(34px,6vw,56px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vf{width:30px;height:30px;flex:none}.nm .role{color:var(--mu);font-size:15px;margin-top:10px}.nm p{font-size:16px;max-width:62ch;margin:10px 0 0;color:color-mix(in srgb,var(--fg) 85%,transparent)}
+.stt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:20px 0;border-radius:22px;overflow:hidden;border:1px solid var(--ln);background:var(--ln)}
+.stt button{all:unset;cursor:pointer;background:var(--bg);padding:16px 8px;text-align:center}.stt b{display:block;font:800 clamp(22px,4vw,30px) var(--num);letter-spacing:-.05em}.stt span{font-size:12px;color:var(--mu)}
+.cta{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px}.cta .btn{min-height:54px}
+#fol.on{background:none;color:var(--fg);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.livebar{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;border:1px solid color-mix(in srgb,#FF4B3E 35%,transparent);background:color-mix(in srgb,#FF4B3E 6%,transparent);margin-top:14px}.livebar i{width:9px;height:9px;border-radius:50%;background:#FF4B3E;animation:lv 1.6s infinite;flex:none}@keyframes lv{50%{opacity:.3}}
+.hl{display:flex;gap:16px;overflow-x:auto;padding:22px 2px 6px;scrollbar-width:none}.hl::-webkit-scrollbar{display:none}
+.hi{flex:none;width:78px;text-align:center;font-size:12px;font-weight:700;color:var(--mu)}.hi .c{position:relative;width:72px;height:72px;border-radius:50%;padding:2.5px;background:conic-gradient(from 200deg,var(--gold),#fff5df,var(--gold),#6f5733,var(--gold));margin:0 auto 7px}
 .hi .c span{width:100%;height:100%;border-radius:50%;background:var(--ink2);display:grid;place-items:center;font-size:28px;border:3px solid var(--bg)}:root[data-theme=light] .hi .c span{background:#fff}
 .hi .c b{position:absolute;right:-2px;top:-2px;font:800 9px var(--ui);background:#FF4B3E;color:#fff;padding:2px 5px;border-radius:6px}
-.tb{display:flex;border-bottom:1px solid var(--ln);margin-top:10px;position:sticky;top:62px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);z-index:5}
-.tb button{flex:1;border:0;background:none;padding:15px 0;font-weight:800;font-size:14px;color:var(--mu);border-bottom:2px solid transparent;cursor:pointer}.tb button.on{color:var(--fg);border-color:var(--fg)}
-#tab{padding:16px 0 70px}
-.tool{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;border:1px solid var(--ln);background:var(--cd)}.tool i{font-style:normal;font-size:26px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 6%,transparent);flex:none}.tool b{display:block}.tool span{font-size:13px;color:var(--mu)}
-.lst{display:grid;gap:8px}
-.fi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;border:1px solid var(--ln);background:var(--cd)}.fi .ava{width:44px;height:44px;font-size:16px}.fi b{display:block}.fi span{font-size:13px;color:var(--mu)}.fi .f{margin-left:auto;font:800 18px var(--num)}
-@media(max-width:560px){.hd .acts{display:none}.cta{grid-template-columns:1fr 1fr}.cta .tgb{grid-column:span 2}}
+.tb{display:flex;gap:4px;margin:14px -18px 0;padding:8px 18px;position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:5;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.tb::-webkit-scrollbar{display:none}.tb button{flex:none;border:0;background:none;padding:10px 15px;border-radius:999px;font-weight:800;font-size:14px;color:var(--mu);cursor:pointer}.tb button.on{color:var(--bg);background:var(--fg)}.tb i{font-style:normal;font-size:11px;opacity:.7;margin-left:4px}
+#tab{padding:18px 0 30px}
+.wall{display:grid;gap:14px}@media(min-width:900px){.wall{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:start}.side{position:sticky;top:130px}}
+.post{border:1px solid var(--ln);border-radius:26px;background:var(--cd);overflow:hidden;animation:pin .5s cubic-bezier(.2,.8,.2,1) both}@keyframes pin{from{opacity:0;transform:translateY(14px)}}
+.post .ph{display:flex;gap:10px;align-items:center;padding:16px 16px 0}.post .ph .ava{width:42px;height:42px}.post .ph b{display:block;font-size:15px}.post .ph small{color:var(--mu);font-size:12.5px}
+.post .bd{padding:10px 16px 0}.post h3{font-size:22px;margin:4px 0 6px}.post .tx{white-space:pre-wrap;font-size:15.5px;line-height:1.55;margin:0}.post .tx.cut{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.post .more{background:none;border:0;color:var(--gold);font-weight:800;padding:4px 0;cursor:pointer}
+.post img{display:block;width:100%;max-height:520px;object-fit:cover;margin-top:12px}
+.post .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 16px 0;padding:12px 14px;border-radius:16px;border:1px solid var(--ln);font-weight:800}
+.post .ft{display:flex;gap:6px;align-items:center;padding:12px 10px 12px 12px}.post .ft .sp{flex:1}.post .ft small{color:var(--mu);font-size:12.5px;padding-right:6px}
+.likeb{display:inline-flex;gap:6px;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:none;font-weight:800;cursor:pointer}.likeb.on{background:#FF4B6E;border-color:#FF4B6E;color:#fff}.likeb.pop{animation:pp .45s}@keyframes pp{50%{transform:scale(1.18)}}
+.kd{font:800 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:7px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.side .card{margin-bottom:12px}.fi{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}.fi .ava{width:36px;height:36px;font-size:14px}.fi b{display:block;font-size:14px}.fi span{font-size:12px;color:var(--mu)}.fi .f{margin-left:auto;font:800 15px var(--num)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.tl{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:28px;border:1px solid var(--ln);min-height:210px;overflow:hidden;isolation:isolate;background:var(--ink2);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s;transform-style:preserve-3d}
+:root[data-theme=light] .tl{background:#fff}
+.tl::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 90% at var(--mx,100%) var(--my,0%),color-mix(in srgb,var(--pc) 30%,transparent),transparent 62%);transition:background .2s}
+.tl:hover{border-color:color-mix(in srgb,var(--pc) 55%,transparent)}
+.tl .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent)}
+.tl h3{font-size:23px}.tl p{margin:0;color:var(--mu);font-size:14px;line-height:1.45}.tl .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:14px}.tl .go i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--bg);transition:transform .3s}.tl:hover .go i{transform:translateX(4px) rotate(-45deg)}
+.tl .tg{position:absolute;right:16px;top:16px}.tl .pr{font:800 22px var(--num);letter-spacing:-.04em}
+.tl.big{grid-column:1/-1;min-height:180px;flex-direction:row;align-items:center;gap:18px}@media(max-width:640px){.tl.big{flex-direction:column;align-items:flex-start}}
+.pp{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+@media(max-width:560px){.cta{grid-template-columns:1fr 1fr}.cta .tgb{grid-column:span 2}.hd .ava{width:112px;height:112px}}
 </style>
 </head>
 <body>
 <header id="nav"></header>
 <main class="wrap">
- <div class="cover"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".14"><circle cx="330" cy="40" r="40"/><circle cx="330" cy="40" r="80"/><circle cx="330" cy="40" r="120"/><circle cx="330" cy="40" r="160"/></g><path d="M330 40L330 -120A160 160 0 0 1 468 -40z" fill="currentColor" fill-opacity=".05"><animateTransform attributeName="transform" type="rotate" from="0 330 40" to="360 330 40" dur="18s" repeatCount="indefinite"/></path></svg><div class="gr"></div></div>
- <div class="hd"><span class="ava au" id="ava"><span>Ра</span></span><div class="acts"><a class="btn sm" href="tests">Все тесты</a></div></div>
+ <div class="cover"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".16"><circle cx="330" cy="40" r="40"/><circle cx="330" cy="40" r="80"/><circle cx="330" cy="40" r="120"/><circle cx="330" cy="40" r="160"/><circle cx="330" cy="40" r="200"/></g><path d="M330 40L330 -120A160 160 0 0 1 468 -40z" fill="currentColor" fill-opacity=".07"><animateTransform attributeName="transform" type="rotate" from="0 330 40" to="360 330 40" dur="18s" repeatCount="indefinite"/></path><g fill="currentColor"><circle cx="250" cy="70" r="2"><animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/></circle><circle cx="370" cy="120" r="2.4"><animate attributeName="opacity" values="0;1;0" dur="4s" begin="1s" repeatCount="indefinite"/></circle><circle cx="300" cy="150" r="1.6"><animate attributeName="opacity" values="0;1;0" dur="3.5s" begin="2s" repeatCount="indefinite"/></circle></g></svg></div>
+ <div class="hd"><span class="ava au" id="ava"><span>Ра</span></span></div>
  <div class="nm"><h1><span id="nm">Александр Ра</span><svg class="vf" viewBox="0 0 24 24" aria-label="Подтверждён"><path d="M12 1.5l2.6 2.1 3.3-.4 1 3.2 3 1.5-.9 3.2 1.7 2.9-2.6 2.1-.1 3.4-3.3.6-1.7 2.9-3-1.4-3 1.4-1.7-2.9-3.3-.6-.1-3.4L.4 14l1.7-2.9-.9-3.2 3-1.5 1-3.2 3.3.4z" fill="#E8C27A"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#0E0D11" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h1>
   <div style="margin-top:10px"><span class="ra-st" style="--sc:#E8C27A">✦ Автор системы «РаДар»</span></div>
   <div class="role" id="rl"></div><p id="bio"></p></div>
- <div class="stt"><div><b id="sT">—</b><span>прохождений</span></div><div><b id="sF">—</b><span>подписчиков</span></div><div><b id="sP">—</b><span>тестов</span></div><div><b id="sU">—</b><span>в сообществе</span></div></div>
- <div class="cta"><button class="btn pri" id="fol">Подписаться</button><a class="btn" href="tests">Пройти тест</a><a class="btn tgb" id="tg" target="_blank">✈︎ Telegram</a></div>
+ <div class="stt"><button data-go="wall"><b id="sW">—</b><span>постов</span></button><button data-go="people"><b id="sF">—</b><span>подписчиков</span></button><button data-go="tests"><b id="sT">—</b><span>прохождений</span></button><button data-go="people"><b id="sU">—</b><span>в сообществе</span></button></div>
+ <div class="cta"><button class="btn pri" id="fol">Подписаться</button><a class="btn" href="tests">Пройти тест</a><a class="btn tgb" id="tg" target="_blank" rel="noopener">✈︎ Telegram</a></div>
  <div id="liveB"></div>
  <div class="hl" id="hl"></div>
- <div class="tb"><button data-t="tests" class="on">Тесты</button><button data-t="tools">Инструменты</button><button data-t="feed">Лента</button><button data-t="people">Сообщество</button></div>
+ <nav class="tb" id="tb"></nav>
  <div id="tab"></div>
 </main>
-<script src="packs.js"></script><script src="ra-api.js"></script><script src="ra-shell.js"></script>
+<script src="packs.js"></script><script src="ra-api.js"></script><script src="ra-shell.js"></script><script src="ra-emblem.js"></script>
 <script>
 (() => {
-const $ = s => document.querySelector(s), esc = raEsc, toast = raToast; let PUB = null, feed = [], TAB = 'tests';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = raEsc, toast = raToast;
+let PUB = null, POSTS = null, FEED = [], ME = null, TAB = (location.hash || '#wall').slice(1);
 RAShell('ra');
-const followed = () => { const s = RA.session(); return !!(s && s.user && (s.user.follows || []).includes('ra')) || JSON.parse(localStorage.getItem('ra-followed') || 'false'); };
+const linkify = t => esc(t).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="text-decoration:underline">$1</a>');
+const ago = t => { const d = (Date.now() - t) / 1000; return d < 3600 ? Math.max(1, Math.floor(d / 60)) + ' мин назад' : d < 86400 ? Math.floor(d / 3600) + ' ч назад' : new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
+const raAva = (s = '') => (PUB && PUB.profile && PUB.profile.avatar) ? `<img src="${esc(PUB.profile.avatar)}" alt="">` : `<span style="font-size:${s}">Ра</span>`;
+const followed = () => ME ? (ME.follows || []).includes('ra') : JSON.parse(localStorage.getItem('ra-followed') || 'false');
+const KIND = { post: '', live: 'Эфир', tip: 'Совет', offer: 'Предложение' };
+const tg = () => (PUB && PUB.profile && PUB.profile.links && PUB.profile.links.tg) || 'https://t.me/radar_cena';
+const DEF_PROD = [{ em: '🧬', n: 'Разбор по дате рождения', d: 'Четыре числа личности, сильные стороны, тормоза и прогноз на год', tag: 'Хит' }, { em: '💞', n: 'Разбор пары', d: 'Совместимость, как вы спорите и на чём строить союз' }, { em: '🎯', n: 'Личная консультация', d: 'Час с Александром: запрос, разбор, план действий', tag: 'Премиум' }, { em: '🏢', n: 'Диагностика команды', d: 'Профайлинг сотрудников и кандидатов для бизнеса' }, { em: '🎓', n: 'Обучение системе РаДар', d: 'Научись читать людей по цифрам и лицу сам', tag: 'Скоро' }];
+const PCOL = ['#E8C27A', '#FF8AD8', '#8FD3FF', '#8EE3B4', '#CDBBFF', '#FFB21A'];
+
 const T = {
-  tests: () => `<div class="tgrid">${RA.packs(PUB).map(p => raTestCard(p, PUB)).join('')}</div>`,
-  tools: () => `<div class="lst">${[['🩻', 'Рентген Ра', '10 вопросов, 12 граней — голос, видео, лицо', 'tests'], ['🧬', 'Матрица РаДар', 'Сознание, действие, реализация, суть — по дате рождения', './#calc'], ['💞', 'Совместимость', 'Две даты — одна картина отношений', './#pair'], ['📅', 'Трекер 21 день', 'Авторская таблица привычек', './#tracker'], ['👁', 'Считывание по лицу', 'Эмоции, взгляд, микровыражения', '../scan/'], ['💬', 'Продукты и цены', 'Разборы и консультации', (PUB && PUB.profile.links && PUB.profile.links.tg) || 'https://t.me/radar_cena']].map(([i, n, d, h]) => `<a class="tool" href="${esc(h)}"><i>${i}</i><div><b>${n}</b><span>${d}</span></div></a>`).join('')}
-    ${PUB && PUB.profile.links ? Object.entries({ cards: ['🃏', 'Канал с картами'], net: ['🤝', 'Нетворкинг-чат'], site: ['🌐', 'Сайт системы'] }).filter(([k]) => PUB.profile.links[k]).map(([k, [i, n]]) => `<a class="tool" href="${esc(PUB.profile.links[k])}" target="_blank"><i>${i}</i><div><b>${n}</b><span>${esc(PUB.profile.links[k].replace(/^https?:\/\//, ''))}</span></div></a>`).join('') : ''}</div>`,
-  feed: () => `<div class="lst">${feed.length ? feed.map(r => `<div class="fi"><span class="ava">${esc((r.name || '?')[0]).toUpperCase()}</span><div><b>${esc((r.name || '').split(' ')[0])} · ${esc(r.arch || '')}</b><span>${esc(r.packTitle || '')} · ${new Date(r.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span></div><span class="f">${Math.round((r.free || 0) * 100)}%</span></div>`).join('') : '<div class="empty">Скоро здесь появятся прохождения</div>'}</div>`,
-  people: () => `<div class="lst" id="ppl"><div class="empty">Загружаю…</div></div>`
+  wall: { n: 'Стена', c: () => POSTS ? POSTS.length : '' },
+  tests: { n: 'Тесты', c: () => PUB ? RA.packs(PUB).length : '' },
+  tools: { n: 'Инструменты' },
+  products: { n: 'Продукты' },
+  people: { n: 'Сообщество' }
 };
-function show(t) { TAB = t; document.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#tab').innerHTML = T[t]();
-  if (t === 'people') RA.call('GET', '/api/users').then(L => { $('#ppl').innerHTML = L.map(u => `<div class="fi"><span class="ava">${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : esc((u.name || u.login)[0].toUpperCase())}</span><div><b>${esc(u.name || u.login)}</b><span>@${esc(u.login)}${u.city ? ' · ' + esc(u.city) : ''}</span><div style="margin-top:4px">${RA.badge(u.status)}</div></div></div>`).join('') || '<div class="empty">Сообщество только собирается — <a href="account?reg=1" style="text-decoration:underline">стань первым</a></div>'; }).catch(() => { $('#ppl').innerHTML = '<div class="empty">Нет связи</div>'; }); }
-document.querySelectorAll('.tb button').forEach(b => b.onclick = () => show(b.dataset.t));
+const V = {};
+V.wall = () => {
+  const side = `<div class="side"><div class="card"><div class="k">Живая лента прохождений</div>${FEED.slice(0, 7).map(r => `<div class="fi">${r.arch ? RAEmblem(r.arch, 36, { still: 1 }) : `<span class="ava">${esc((r.name || '?')[0].toUpperCase())}</span>`}<div><b>${esc((r.name || '').split(' ')[0])} · ${esc(r.arch || '')}</b><span>${esc(r.packTitle || '')} · ${ago(r.at)}</span></div><span class="f">${Math.round((r.free || 0) * 100)}%</span></div>`).join('') || '<p class="mu" style="font-size:14px">Скоро здесь появятся прохождения</p>'}<a class="btn sm pri" href="tests" style="margin-top:12px;width:100%">Пройти тест</a></div>
+    <div class="card"><div class="k">Связь с Александром</div><a class="fi" href="${esc(tg())}" target="_blank" rel="noopener"><span class="ava" style="font-size:16px">✈︎</span><div><b>Telegram</b><span>Продукты, разборы и цены</span></div></a>${Object.entries({ cards: ['🃏', 'Канал с картами'], net: ['🤝', 'Нетворкинг-чат'], site: ['🌐', 'Сайт системы'] }).filter(([k]) => PUB && PUB.profile.links && PUB.profile.links[k]).map(([k, [i, n]]) => `<a class="fi" href="${esc(PUB.profile.links[k])}" target="_blank" rel="noopener"><span class="ava" style="font-size:16px">${i}</span><div><b>${n}</b><span>${esc(PUB.profile.links[k].replace(/^https?:\/\//, ''))}</span></div></a>`).join('')}</div></div>`;
+  const posts = POSTS == null ? '<div class="empty">Загружаю…</div>' : POSTS.length ? POSTS.map((p, i) => `<article class="post" style="animation-delay:${Math.min(i, 6) * .05}s">
+      <div class="ph"><span class="ava au"><span>${raAva('13px')}</span></span><div style="min-width:0"><b>${esc((PUB && PUB.profile.name) || 'Александр Ра')} <span style="color:var(--gold)">✓</span></b><small>${ago(p.at)}${p.pinned ? ' · 📌 закреплено' : ''}</small></div><span class="sp" style="flex:1"></span>${KIND[p.kind] ? `<span class="kd">${KIND[p.kind]}</span>` : ''}</div>
+      <div class="bd">${p.title ? `<h3>${esc(p.title)}</h3>` : ''}${p.text ? `<p class="tx${p.text.length > 420 ? ' cut' : ''}">${linkify(p.text)}</p>${p.text.length > 420 ? '<button class="more" data-more>Читать дальше</button>' : ''}` : ''}</div>
+      ${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : ''}
+      ${p.link ? `<a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener"><span>${esc(p.linkT || 'Открыть')}</span><span>↗</span></a>` : ''}
+      <div class="ft"><button class="likeb${p.iLike ? ' on' : ''}" data-like="${p.id}">♥ <span>${p.likes || ''}</span></button><button class="likeb" data-share="${p.id}">↗</button><span class="sp"></span><small>👁 ${p.views}</small></div></article>`).join('')
+    : `<div class="post"><div class="bd" style="padding:28px 20px;text-align:center"><h3>Здесь будут посты Александра</h3><p class="mu">Эфиры, разборы, советы и новые тесты. Подпишись — получишь уведомление о первом посте.</p></div></div>`;
+  $('#tab').innerHTML = `<div class="wall"><div style="display:grid;gap:14px">${posts}</div>${side}</div>`;
+  $$('[data-more]').forEach(b => b.onclick = () => { b.previousElementSibling.classList.remove('cut'); b.remove(); });
+  $$('[data-like]').forEach(b => b.onclick = () => RAShell.need(async () => { const p = POSTS.find(x => x.id === +b.dataset.like); try { const r = await RA.u('POST', `/api/posts/${p.id}/like`, { off: p.iLike }); p.iLike = r.on; p.likes = r.likes; b.classList.toggle('on', p.iLike); b.querySelector('span').textContent = p.likes || ''; if (p.iLike) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } catch (e) { toast(e.message); } }));
+  $$('[data-share]').forEach(b => b.onclick = async () => { const url = new URL('ra#wall', location.href).href; try { if (navigator.share) await navigator.share({ title: 'Александр Ра · РаДар', url }); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована'); } } catch (e) {} });
+};
+V.tests = () => { $('#tab').innerHTML = `<div class="tgrid">${RA.packs(PUB).map(p => raTestCard(p, PUB)).join('')}</div>`; };
+const tile = (o, i) => `<a class="tl${o.big ? ' big' : ''}" href="${esc(o.h)}" ${/^https?:/.test(o.h) ? 'target="_blank" rel="noopener"' : ''} style="--pc:${o.c || PCOL[i % PCOL.length]}">${o.tag ? `<span class="tg pst" style="--pc:${o.tagc || '#FF6A55'}">${esc(o.tag)}</span>` : ''}<span class="ic">${o.i}</span><div style="display:flex;flex-direction:column;gap:8px;flex:1"><h3>${esc(o.n)}</h3><p>${esc(o.d)}</p>${o.price ? `<span class="pr">${esc(o.price)}</span>` : ''}<span class="go"><span>${esc(o.cta || 'Открыть')}</span><i>→</i></span></div></a>`;
+V.tools = () => {
+  const L = [{ i: '🩻', n: 'Рентген Ра', d: '10 вопросов, 12 граней. Отвечай голосом, текстом или на видео с чтением лица — и узнай, что держит.', h: 'rentgen', big: 1, cta: 'Пройти сейчас', tag: 'Главный', c: '#E8C27A' },
+    { i: '🧬', n: 'Матрица РаДар', d: 'Сознание, действие, реализация, суть — по дате рождения', h: './#calc', cta: 'Построить' },
+    { i: '💞', n: 'Совместимость', d: 'Две даты — одна картина отношений', h: './#pair', cta: 'Сравнить' },
+    { i: '📅', n: 'Трекер 21 день', d: 'Авторская таблица привычек Александра', h: './#tracker', cta: 'Начать' },
+    { i: '👁', n: 'Считывание по лицу', d: 'Эмоции, взгляд, микровыражения — камерой в браузере', h: '../scan/', cta: 'Запустить' },
+    { i: '◎', n: 'Личный кабинет', d: 'Разбор по дате, психотип, челленджи и связи с людьми', h: RAShell.href.cab, cta: 'Открыть' },
+    { i: '☍', n: 'Люди РаДар', d: 'Знакомься по архетипам, подписывайся и отмечай', h: 'people', cta: 'Найти' }];
+  $('#tab').innerHTML = `<div class="grid">${L.map(tile).join('')}</div>`; tilt();
+};
+V.products = () => {
+  const L = (PUB && PUB.profile.products && PUB.profile.products.length) ? PUB.profile.products : DEF_PROD;
+  $('#tab').innerHTML = `<div class="grid">${L.map((p, i) => tile({ i: esc(p.em || '✦'), n: p.n, d: p.d, price: p.price, tag: p.tag, tagc: p.tag === 'Скоро' ? '#8A8F98' : p.tag === 'Премиум' ? '#B08A3E' : '#FF6A55', h: p.link || tg(), cta: p.link ? 'Подробнее' : 'Написать Александру' }, i + 1)).join('')}</div>
+    <div class="card" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:18px">Не знаешь, что выбрать?</b><p class="mu" style="margin:4px 0 0;font-size:14px">Пройди бесплатный тест — Александр увидит твою карточку и подскажет, с чего начать.</p></div><a class="btn pri" href="rentgen">Пройти Рентген</a></div>`; tilt();
+};
+V.people = async () => {
+  $('#tab').innerHTML = '<div class="empty">Загружаю…</div>'; let L = [];
+  try { L = await RA.call('GET', '/api/users'); if (ME) { try { const mine = new Set((await RA.u('GET', '/api/me/social?kind=following')).map(u => u.login)); L = L.map(u => ({ ...u, iFollow: mine.has(u.login) })); } catch (e) {} } } catch (e) { $('#tab').innerHTML = '<div class="empty">Нет связи</div>'; return; }
+  $('#tab').innerHTML = L.length ? `<div class="pp">${L.map(u => raUserRow(u, { me: ME ? ME.login : '-' })).join('')}</div><p style="text-align:center;margin-top:14px"><a class="btn sm" href="people">Все люди и поиск</a></p>` : `<div class="empty">Сообщество только собирается — <button class="btn sm pri" id="beFirst">Стань первым</button></div>`;
+  raBindFollow($('#tab')); const b = $('#beFirst'); if (b) b.onclick = () => RAShell.auth('reg');
+};
+function tilt() { if (matchMedia('(hover:none)').matches) return; $$('.tl').forEach(t => { t.onmousemove = e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; t.style.setProperty('--mx', x * 100 + '%'); t.style.setProperty('--my', y * 100 + '%'); t.style.transform = `perspective(900px) rotateX(${(.5 - y) * 5}deg) rotateY(${(x - .5) * 6}deg) translateY(-2px)`; }; t.onmouseleave = () => { t.style.transform = ''; }; }); }
+function show(t) { TAB = V[t] ? t : 'wall'; history.replaceState(null, '', '#' + TAB); $('#tb').innerHTML = Object.entries(T).map(([k, o]) => `<button class="${k === TAB ? 'on' : ''}" data-t="${k}">${o.n}${o.c && o.c() !== '' ? `<i>${o.c()}</i>` : ''}</button>`).join(''); $$('#tb button').forEach(b => b.onclick = () => show(b.dataset.t)); V[TAB](); }
+$$('[data-go]').forEach(b => b.onclick = () => { show(b.dataset.go); scrollTo({ top: $('#tb').offsetTop - 60, behavior: 'smooth' }); });
 function fill() {
   const P = (PUB && PUB.profile) || {}, packs = RA.packs(PUB);
   $('#nm').textContent = P.name || 'Александр Ра'; $('#rl').textContent = P.role || 'Диагностика и прогнозирование модели поведения человека'; $('#bio').textContent = P.bio || '';
-  if (P.avatar) $('#ava').innerHTML = `<img src="${esc(P.avatar)}" alt="">`;
-  $('#sT').textContent = PUB ? PUB.total : '—'; $('#sF').textContent = PUB ? PUB.followers : '—'; $('#sP').textContent = packs.length; $('#sU').textContent = PUB ? (PUB.users || 0) : '—';
-  $('#tg').href = (P.links && P.links.tg) || 'https://t.me/radar_cena';
+  $('#ava').innerHTML = P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : '<span>Ра</span>';
+  $('#sT').textContent = PUB ? PUB.total : '—'; $('#sF').textContent = PUB ? PUB.followers : '—'; $('#sW').textContent = POSTS ? POSTS.length : '—'; $('#sU').textContent = PUB ? (PUB.users || 0) : '—';
+  $('#tg').href = tg();
   const live = PUB && PUB.state && packs.find(p => p.id === PUB.state.activePack);
   $('#liveB').innerHTML = live ? `<a class="livebar" href="test?p=${esc(live.id)}"><i></i><div><b>В эфире: ${esc(live.em || '')} ${esc(live.n)}</b><div class="mu" style="font-size:13px">Пройди — карточка появится в трансляции</div></div></a>` : '';
   $('#hl').innerHTML = packs.map(p => `<a class="hi" href="test?p=${esc(p.id)}"><div class="c">${RA.isNew(p) ? '<b>NEW</b>' : ''}<span>${esc(p.em || '✦')}</span></div>${esc(p.n)}</a>`).join('');
-  const f = followed(); $('#fol').textContent = f ? '✓ Вы подписаны' : 'Подписаться'; $('#fol').classList.toggle('pri', !f);
-  show(TAB);
+  const f = followed(); $('#fol').textContent = f ? '✓ Вы подписаны' : 'Подписаться'; $('#fol').classList.toggle('on', f);
 }
 $('#fol').onclick = async () => {
-  if (followed()) { toast('Ты уже подписан'); return; }
-  const s = RA.session(); if (s && s.token) { try { await RA.u('POST', '/api/me/follow', { target: 'ra' }); localStorage.setItem('ra-followed', 'true'); await RA.profile(); toast('Ты подписан на Александра'); if (PUB) PUB.followers++; fill(); } catch (e) { toast('Не получилось'); } return; }
-  const me = RA.me(), d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="pan"><h2>Подписаться на Александра</h2><p class="mu" style="margin:8px 0">Новые тесты, эфиры и разборы. Лучше — с профилем: там будут все твои тесты и уведомления.</p><a class="btn pri" href="account?reg=1" style="width:100%">Создать профиль и подписаться</a><div class="k" style="text-align:center;margin:16px 0 4px">или быстро</div><input class="f" id="fN" placeholder="Имя" value="${esc(me.name)}" style="margin-top:6px"><input class="f" id="fC" placeholder="Telegram @username или WhatsApp" value="${esc(me.contact)}" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="fGo" style="flex:1">Подписаться без профиля</button><button class="btn" id="fX">✕</button></div></div>`;
+  if (ME) { const on = followed(); if (on && !confirm('Отписаться от Александра?')) return;
+    try { await RA.u('POST', '/api/me/follow', { target: 'ra', off: on }); ME.follows = on ? (ME.follows || []).filter(x => x !== 'ra') : [...(ME.follows || []), 'ra']; localStorage.setItem('ra-followed', JSON.stringify(!on)); if (PUB) PUB.followers += on ? -1 : 1; fill(); toast(on ? 'Подписка отменена' : 'Ты подписан на Александра'); RA.pub().then(p => { if (p) { PUB = p; fill(); } }); } catch (e) { toast('Не получилось: ' + e.message); } return; }
+  if (followed()) { toast('Ты уже подписан. Создай профиль, чтобы управлять подпиской'); return; }
+  const me = RA.me(), d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="pan"><h2>Подписаться на Александра</h2><p class="mu" style="margin:8px 0">Новые посты, тесты и эфиры. С профилем — уведомления и все твои тесты в одном месте.</p><button class="btn pri" id="fReg" style="width:100%">Создать профиль и подписаться</button><div class="k" style="text-align:center;margin:16px 0 4px">или быстро</div><input class="f" id="fN" placeholder="Имя" value="${esc(me.name)}" style="margin-top:6px"><input class="f" id="fC" placeholder="Telegram @username или WhatsApp" value="${esc(me.contact)}" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="fGo" style="flex:1">Подписаться без профиля</button><button class="btn" id="fX">✕</button></div></div>`;
   document.body.append(d); d.onclick = e => { if (e.target === d) d.remove(); }; d.querySelector('#fX').onclick = () => d.remove();
-  d.querySelector('#fGo').onclick = async () => { const n = d.querySelector('#fN').value.trim(), c = d.querySelector('#fC').value.trim(); if (!n && !c) return; try { const r = await RA.follow(n, c, 'profile'); RA.setMe({ name: n, contact: c }); localStorage.setItem('ra-followed', 'true'); d.remove(); if (PUB) PUB.followers = r.followers; fill(); toast('Готово! Ты в подписчиках'); } catch (e) { toast('Сервер недоступен'); } };
+  d.querySelector('#fReg').onclick = () => { d.remove(); RAShell.auth('reg'); };
+  d.querySelector('#fGo').onclick = async () => { const n = d.querySelector('#fN').value.trim(), c = d.querySelector('#fC').value.trim(); if (!n && !c) return; try { await RA.follow(n, c, 'profile'); RA.setMe({ name: n, contact: c }); localStorage.setItem('ra-followed', 'true'); d.remove(); PUB = await RA.pub() || PUB; fill(); toast('Готово! Ты в подписчиках'); } catch (e) { toast('Сервер недоступен'); } };
 };
-fill(); RA.pub().then(p => { PUB = p; fill(); }); RA.call('GET', '/api/feed').then(r => { feed = r; if (TAB === 'feed') show('feed'); }).catch(() => {});
+fill(); show(TAB);
+(async () => { ME = await RA.profile(); fill(); })();
+RA.pub().then(p => { PUB = p; fill(); show(TAB); });
+RA.u('GET', '/api/posts').then(p => { POSTS = p; fill(); show(TAB); }).catch(() => { POSTS = []; if (TAB === 'wall') show('wall'); });
+RA.call('GET', '/api/feed').then(r => { FEED = r; if (TAB === 'wall') show('wall'); }).catch(() => {});
 })();
 </script>
 </body>
