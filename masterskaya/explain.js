@@ -7,7 +7,7 @@
   const V = v => n2(v) + ' В', A = i => Math.abs(i) < 1 ? (Math.abs(i * 1000) < 10 ? (i * 1000).toFixed(1) : (i * 1000).toFixed(0)).replace('.', ',') + ' мА' : n2(i) + ' А', W = p => n2(p) + ' Вт'
   const name = p => { const d = PD[p.type]; let n = d.n.replace(/ 6 В$/, ''); n = n.charAt(0).toLowerCase() + n.slice(1); return n + (p.id && p.id.length <= 3 ? ' ' + p.id : '') + (p.type === 'battery' ? ' ' + (p.cfg.hide ? '?' : String(p.cfg.V).replace('.', ',')) + ' В' : '') }
   const Name = p => { const s = name(p); return s.charAt(0).toUpperCase() + s.slice(1) }
-  const SRC = new Set(['battery', 'solar', 'generator', 'peltier'])
+  const SRC = new Set(['battery', 'solar', 'generator', 'peltier', 'earth', 'rod'])
   const KEY = new Set(['switch', 'button', 'photo', 'thermo', 'hall'])
   // сопротивления для закона Ома (Ом)
   const RES = p => ({ lamp: 12, resistor: p.cfg.R, heater: 4, buzzer: 100, coil: 3, motor: 2, generator: 1.5, laser: 100, peltier: 2, inductor: 0.4, battery: 0.5, solar: 12, led: 10 })[p.type]
@@ -30,7 +30,16 @@
     peltier: 'Элемент Пельтье даёт напряжение от разницы температур: 0,05 В на градус.',
     solar: 'Солнечная панель: свет выбивает электроны в кремнии — получается ток.',
     coil: 'Электромагнит: ток в витках делает из сердечника магнит.',
-    buzzer: 'Зуммер пищит, когда через него идёт больше 20 мА.'
+    buzzer: 'Зуммер пищит, когда через него идёт больше 20 мА.',
+    tap: 'Вода падает с ускорением свободного падения и скатывается по наклонам — как шары, только мелкие.',
+    valve: 'Электроклапан — кран с электромагнитом: ток больше 100 мА открывает воду.',
+    kettle: 'Чтобы вскипятить воду, её нужно нагреть до 100 °C. Дальше вся энергия идёт не в нагрев, а в превращение воды в пар.',
+    candle: 'Огню нужны топливо, кислород и жар. Вода отнимает жар — и пламя гаснет.',
+    pot: 'Растению нужны вода и свет: из них и углекислого газа оно строит себя.',
+    wheel: 'Колесо-турбина превращает движение воды или пара во вращение. Касаясь генератора, оно даёт ток.',
+    cloud: 'Молния бьёт в самое высокое место. Громоотвод перехватывает удар и отдаёт заряд в цепь.',
+    earth: 'Медь и цинк в сырой земле — это гальванический элемент, как батарейка: около 0,9 В.',
+    whistle: 'Пар срывается с острой кромки свистка и раскачивает воздух — так рождается звук.'
   }
   function circuits(S) {
     const pr = [...Array(S.net.count).keys()], f = k => { while (pr[k] !== k) { pr[k] = pr[pr[k]]; k = pr[k] } return k }
@@ -117,6 +126,11 @@
         case 'laser': if (s.on) { const hit = [...(S.beamHit || [])].map(k => G.parts.find(q => E.cellsOf(q).some(([x, y]) => y * S.w + x === k))).filter(Boolean); push('ok', `Лазер светит${hit.length ? ' и попадает в: ' + [...new Set(hit.map(name))].join(', ') : ', но луч ни во что не попал'}.`) } else if (wired.has(p.uid + ':0')) push('info', `Лазер не светит: нужно больше 30 мА от «+» к «−» (сейчас ${A(s.i || 0)}).`); break
         case 'peltier': if ((s.T || 20) > 25) push('info', `Пельтье: ΔT = ${Math.round((s.T || 20) - 20)} °C → ${V(0.05 * ((s.T || 20) - 20))} без нагрузки.`); break
         case 'buzzer': if (s.on) push('ok', `${Name(p)} пищит: ${A(Math.abs(s.i))}.`); break
+        case 'kettle': if ((s.w || 0) <= 0) push('warn', 'Котелок пустой — без воды нечему кипеть. Налей воду краном или клапаном.'); else if (s.boil) push('ok', `Вода кипит: 100 °C, пар уходит вверх (осталось ${Math.round(s.w)} капель).`); else push('info', `Вода в котелке ${Math.round(s.Tw || 20)} °C — до кипения ${Math.max(0, 100 - Math.round(s.Tw || 20))} °C. Нужен огонь или нагреватель прямо под ним.`); break
+        case 'pot': { const need = p.cfg.need || 25; if ((s.w || 0) >= need) push('ok', `Цветок напоён: ${s.w} капель — он распустился.`); else push('info', `Цветок получил ${s.w || 0} из ${need} капель.`) } break
+        case 'candle': if (s.lit) push('ok', 'Свеча горит и греет клетку над собой.'); else if (s.wasLit) push('info', 'Свеча погасла — вода отняла жар.'); else push('info', 'Свеча не горит: её зажигают фитиль, раскалённый нагреватель, лазер или молния.'); break
+        case 'wheel': if (Math.abs(s.omega || 0) > 1) push('info', `Колесо крутится: ${Math.round(Math.abs(s.omega) * 60 / TAU)} об/мин — его толкает ${S.steam && S.steam.length ? 'пар' : S.wind ? 'ветер' : 'вода'}.`); else push('info', 'Колесо стоит: поставь его под струю воды, над кипящим котелком или на ветер.'); break
+        case 'tap': if (!s.closed) push('info', 'Кран закрыт — нажми на него, пока механизм работает.'); break
       }
     })
     if (S.tesla) { const R = S.tesla; if (!R.ok) { tone = tone === 'bad' ? 'bad' : 'warn'; push('warn', 'Тесла: ' + R.why[0] + '.') } else push('ok', `Тесла: f₁ = ${n2(R.f1 / 1e3)} кГц, f₂ = ${n2(R.f2 / 1e3)} кГц, расстройка ${Math.round(R.det * 100)}% → передача ${Math.round(R.eta * 100)}%, разряд ${Math.round(R.len)} см.`) }

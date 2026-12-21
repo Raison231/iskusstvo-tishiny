@@ -30,9 +30,14 @@
     basket: [[.1, .25, .1, .94], [.1, .94, .9, .94], [.9, .94, .9, .25]],
     button: [[.08, .8, .92, .8]],
     trapdoor: [[0, .9, 1, .9]],
-    spring: [[.06, .42, .94, .42], [.94, .42, .94, .96], [.06, .96, .06, .42]]
+    spring: [[.06, .42, .94, .42], [.94, .42, .94, .96], [.06, .96, .06, .42]],
+    vessel: [[.1, .2, .1, .94], [.1, .94, .9, .94], [.9, .94, .9, .2]],
+    pot: [[.18, .55, .26, .95], [.26, .95, .74, .95], [.74, .95, .82, .55]],
+    kettle: [[.12, .3, .16, .9], [.16, .9, .84, .9], [.84, .9, .88, .3]],
+    table: [[0, .18, 3, .18], [.15, .18, .15, 1], [2.85, .18, 2.85, 1]],
+    tree: [[.05, 1.05, .55, .72], [.55, .72, 1.45, .72], [1.45, .72, 1.95, 1.05], [1, 1.2, 1, 3]]
   }
-  const SOLID = new Set(['battery', 'solar', 'lamp', 'led', 'resistor', 'switch', 'photo', 'thermo', 'hall', 'buzzer', 'heater', 'capacitor', 'inductor', 'coil', 'motor', 'generator', 'fan', 'sparkgap', 'nst', 'tcap', 'firework', 'sun', 'laser', 'peltier', 'relay', 'mirror', 'splitter'])
+  const SOLID = new Set(['battery', 'solar', 'lamp', 'led', 'resistor', 'switch', 'photo', 'thermo', 'hall', 'buzzer', 'heater', 'capacitor', 'inductor', 'coil', 'motor', 'generator', 'fan', 'sparkgap', 'nst', 'tcap', 'firework', 'sun', 'laser', 'peltier', 'relay', 'mirror', 'splitter', 'tap', 'valve', 'earth', 'rod'])
   const box = (a, b) => [[a, a, b, a], [b, a, b, b], [b, b, a, b], [a, b, a, a]]
 
   /* ---------- сеть проводов ---------- */
@@ -60,24 +65,29 @@
   }
 
   /* ---------- сборка симуляции ---------- */
-  const TWO = new Set(['battery', 'solar', 'lamp', 'led', 'resistor', 'switch', 'button', 'photo', 'thermo', 'hall', 'buzzer', 'heater', 'capacitor', 'inductor', 'coil', 'motor', 'generator', 'sparkgap', 'laser', 'peltier'])
+  const TWO = new Set(['battery', 'solar', 'lamp', 'led', 'resistor', 'switch', 'button', 'photo', 'thermo', 'hall', 'buzzer', 'heater', 'capacitor', 'inductor', 'coil', 'motor', 'generator', 'sparkgap', 'laser', 'peltier', 'valve', 'earth', 'rod'])
   function build(state) {
     const parts = state.parts, w = state.w, h = state.h
     const N = nets(parts, state.wires)
-    const S = { t: 0, w, h, parts, wires: state.wires, net: N, el: [], V: [], heat: new Float32Array(w * h).fill(20), light: new Float32Array(w * h), balls: [], fx: [], shafts: [], tesla: null, events: [], freq: { cross: [], last: 0, f: 0, cycles: 0 }, scope: [] }
+    const S = { t: 0, w, h, wind: state.wind || 0, water: [], steam: [], bolts: [], parts, wires: state.wires, net: N, el: [], V: [], heat: new Float32Array(w * h).fill(20), light: new Float32Array(w * h), balls: [], fx: [], shafts: [], tesla: null, events: [], freq: { cross: [], last: 0, f: 0, cycles: 0 }, scope: [] }
     parts.forEach(p => {
       p.s = { i: 0, v: 0, P: 0, br: 0, on: false, burned: false, closed: p.type === 'switch' ? !!(p.cfg && p.cfg.on) : false, vprev: 0, iprev: 0, fire: 0, ft: 0, launched: false, omega: 0 }
       if (TWO.has(p.type)) S.el.push({ p, a: N.map[p.uid + ':0'], b: N.map[p.uid + ':1'] })
       if (p.type === 'relay') { S.el.push({ p, a: N.map[p.uid + ':0'], b: N.map[p.uid + ':1'], k: 'rc' }); S.el.push({ p, a: N.map[p.uid + ':2'], b: N.map[p.uid + ':3'], k: 'rk' }); p.s.closed = !!(p.cfg && p.cfg.nc) }
       if (p.type === 'ball') { const [cx, cy] = center(p); S.balls.push({ x: cx, y: cy, vx: 0, vy: 0, r: 0.3 }) }
       if (p.type === 'rotor') { p.s.theta = 0; p.s.omega = 0 }
+      if (p.type === 'kettle') { p.s.w = (p.cfg && p.cfg.w) || 0; p.s.Tw = 20 }
+      if (p.type === 'candle' && p.cfg && p.cfg.lit) { p.s.lit = true; p.s.wasLit = true }
+      if (p.type === 'tap') p.s.closed = !!(p.cfg && p.cfg.on)
+      if (p.type === 'pot' || p.type === 'vessel') p.s.w = 0
+      if (p.type === 'cloud') p.s.ct = (p.cfg && p.cfg.T ? p.cfg.T : 2.5) * 0.6
     })
     // валы: моторы, генераторы, вентиляторы и ротор, которые касаются друг друга
-    const mech = parts.filter(p => ['motor', 'generator', 'fan', 'rotor'].includes(p.type)), seen = new Set()
+    const mech = parts.filter(p => ['motor', 'generator', 'fan', 'rotor', 'wheel'].includes(p.type)), seen = new Set()
     mech.forEach(m => {
       if (seen.has(m)) return; const g = [m]; seen.add(m)
       for (let i = 0; i < g.length; i++) mech.forEach(o => { if (!seen.has(o) && touching(g[i], o)) { seen.add(o); g.push(o) } })
-      const J = g.reduce((s, p) => s + ({ motor: 5e-4, generator: 5e-4, fan: 3e-4, rotor: 2e-3 })[p.type], 0)
+      const J = g.reduce((s, p) => s + ({ motor: 5e-4, generator: 5e-4, fan: 3e-4, rotor: 2e-3, wheel: 2e-4 })[p.type], 0)
       S.shafts.push({ parts: g, J, omega: 0, rotor: g.find(p => p.type === 'rotor') })
     })
     // статор ротора: электромагниты и датчики Холла вокруг ротора
@@ -143,6 +153,7 @@
       if (p.type === 'lamp') I = Math.min(p.s.br, 2) * 900
       if (p.type === 'led' && p.s.on) I = 260
       if (p.type === 'sun') I = 1000
+      if (p.type === 'candle' && p.s.lit) I = 320
       if (p.type === 'fuse' && p.s.fire === 1) I = 140
       if (I > 0) src.push([cx, cy, I])
     })
@@ -217,6 +228,9 @@
           case 'motor': case 'generator': G = 1 / d.R; Is = d.k * (s.shaftW || 0) / d.R; break
           case 'sparkgap': G = 1e-9; break
           case 'laser': G = 1 / 100; break
+          case 'valve': G = 1 / 20; break
+          case 'earth': G = 1 / 40; Is = 0.9 / 40; break
+          case 'rod': G = 1e-6; Is = s.strike ? 60 : 0; break
           case 'peltier': { const [cx, cy] = center(p); const T = S.heat[Math.floor(cy) * S.w + Math.floor(cx)] || 20; G = 1 / 2; Is = 0.05 * Math.max(0, T - 20) / 2; break }
           case 'relay': G = e.k === 'rc' ? 1 / 40 : (s.closed ? 1e3 : 1e-9); break
         }
@@ -239,6 +253,8 @@
       if (p.type === 'buzzer') s.on = Math.abs(i) > 0.02
       if (p.type === 'heater') s.heatP = Math.max(0, s.P)
       if (p.type === 'laser') s.on = i > 0.03
+      if (p.type === 'valve') s.open = Math.abs(i) > 0.1
+      if (p.type === 'rod') s.strike = 0
       if (p.type === 'battery' && !s.short && Math.abs(i) > 2 && Math.abs(vab) < 0.35 * (p.cfg.V || 9)) { s.short = true; S.events.push({ t: 'short', p }) }
     })
   }
@@ -248,7 +264,8 @@
       sh.parts.forEach(p => {
         const d = P[p.type]
         if (p.type === 'motor' || p.type === 'generator') { tau += d.k * (p.s.i || 0); b += 2e-6 }
-        if (p.type === 'fan') b += 4e-6 + 1e-8 * Math.abs(sh.omega)
+        if (p.type === 'fan') { b += 4e-6 + 1e-8 * Math.abs(sh.omega) + (S.wind ? 6e-5 : 0); tau += S.wind * 0.03 }
+        if (p.type === 'wheel') { b += 4e-5; tau += (p.s.tauAcc || 0) + S.wind * 0.02; p.s.tauAcc = 0 }
         if (p.type === 'rotor') {
           b += 3e-5
           const mags = (p.cfg.mag || []).map((on, k) => on ? p.s.theta + k * TAU / 12 : null).filter(a => a !== null)
@@ -268,6 +285,7 @@
       if (p.type === 'heater') add[k] += (p.s.heatP || 0) * 3
       if (p.type === 'lamp' && !p.s.burned) add[k] += Math.max(0, p.s.P) * 0.9
       if (p.type === 'fuse' && p.s.fire === 1) add[k] += 60
+      if (p.type === 'candle' && p.s.lit) add[k] += 55
       if (p.type === 'resistor') add[k] += Math.max(0, p.s.P)
     })
     const n = new Float32Array(T)
@@ -282,8 +300,16 @@
   function fire(S, dt) {
     const at = (x, y) => S.parts.filter(p => { const { W, H } = dims(p); return x >= p.x && x < p.x + W && y >= p.y && y < p.y + H })
     S.parts.forEach(p => {
+      if (p.type === 'candle') {
+        const s = p.s; if (s.lit) return; const k = p.y * S.w + p.x
+        let ign = S.heat[k] > 200 || (S.beamHit && S.beamHit.has(k)) || s.zap
+        ;[[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => at(p.x + dx, p.y + dy).forEach(o => { if (o.type === 'candle' && o.s.lit) ign = true; if (o.type === 'fuse' && o.s.fire === 1 && o.s.ft > 0.45) ign = true; if (o.type === 'sparkgap' && o.s.firing) ign = true; if (o.type === 'heater' && S.heat[(p.y + dy) * S.w + p.x + dx] > 230) ign = true }))
+        if (ign && !s.wetT) { s.lit = true; s.wasLit = true; s.zap = 0; S.events.push({ t: 'lit', p }) }
+        return
+      }
       if (p.type !== 'fuse' && p.type !== 'firework') return
       const s = p.s; if (s.fire === 2 || s.launched) return
+      if (s.zap) { s.zap = 0; if (p.type === 'fuse') { s.fire = 1; s.ft = 0; S.events.push({ t: 'ignite', p }) } else { s.launched = true; s.fire = 1; S.events.push({ t: 'launch', p }) } return }
       const k = p.y * S.w + p.x
       if (s.fire === 1) { s.ft += dt; if (p.type === 'fuse' && s.ft > 1.2) { s.fire = 2; S.events.push({ t: 'ash', p }) } return }
       let ign = S.heat[k] > 180 || (S.beamHit && S.beamHit.has(k))
@@ -311,6 +337,7 @@
         if (d > 3.2 || d < 1e-3) return
         const F = Math.min(160, 60 * Math.abs(p.s.i) / (0.3 + d2)); B.vx += rx / d * F * dt; B.vy += ry / d * F * dt; B.vx *= 0.995; B.vy *= 0.995
       })
+      B.vx += S.wind * 1.5 * dt
       B.x += B.vx * dt; B.y += B.vy * dt
       S.segs.forEach(s => {
         if (s.p.type === 'trapdoor' && s.p.s.open) return
@@ -326,6 +353,63 @@
       if (B.y < B.r) { B.y = B.r; B.vy = Math.abs(B.vy) * 0.3 }
     })
     for (let i = 0; i < S.balls.length; i++) for (let j = i + 1; j < S.balls.length; j++) { const a = S.balls[i], b = S.balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < a.r + b.r && d > 1e-6) { const nx = dx / d, ny = dy / d, o = (a.r + b.r - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny } } }
+  }
+  /* ---------- вода, пар, молния ---------- */
+  const inner = (p, q) => q.x > p.x + .14 && q.x < p.x + .86 && q.y > p.y + .25 && q.y < p.y + .95
+  function fluids(S, dt) {
+    const W = S.water, ST = S.steam
+    S.parts.forEach(p => {
+      const s = p.s
+      if ((p.type === 'tap' && s.closed) || (p.type === 'valve' && s.open)) { s.acc = (s.acc || 0) + dt; while (s.acc > 1 / 20) { s.acc -= 1 / 20; if (W.length < 300) W.push({ x: p.x + .5 + (Math.random() - .5) * .12, y: p.y + 1.05, vx: (Math.random() - .5) * .3, vy: 1.2, life: 14 }) } }
+      if (p.type === 'kettle') {
+        const k = p.y * S.w + p.x, below = p.y + 1 < S.h ? S.heat[(p.y + 1) * S.w + p.x] : 20, Ts = Math.max(S.heat[k], below)
+        if (s.w > 0) { s.Tw += (Math.min(Ts, 420) - s.Tw) * 0.22 * dt; if (s.Tw >= 100) { s.Tw = 100; const rate = Math.min(2.2, Math.max(.3, (Ts - 100) / 90)); s.boil = true; s.sacc = (s.sacc || 0) + rate * 16 * dt; while (s.sacc > 1) { s.sacc--; if (ST.length < 220) ST.push({ x: p.x + .5 + (Math.random() - .5) * .3, y: p.y + .25, vx: (Math.random() - .5) * .6, vy: -2.4, life: 2.6 }) } s.w = Math.max(0, s.w - rate * 0.35 * dt) } else s.boil = false }
+        else { s.boil = false; s.Tw += (Math.min(Ts, 420) - s.Tw) * 0.3 * dt }
+      }
+      if (p.type === 'whistle') { s.flow = (s.flow || 0) * Math.max(0, 1 - 2.5 * dt); const was = s.on; s.on = s.flow > 1.5; if (s.on && !was) S.events.push({ t: 'whistle', p }) }
+      if (p.type === 'cloud') { s.ct -= dt; if (s.ct <= 0) { s.ct = p.cfg.T || 2.5; strike(S, p) } }
+    })
+    // вода
+    for (let i = W.length - 1; i >= 0; i--) {
+      const q = W[i]; q.vy += 22 * dt; q.vx += S.wind * 3 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt
+      for (const sg of S.segs) {
+        if (sg.p.type === 'trapdoor' && sg.p.s.open) continue
+        const dx = sg.x2 - sg.x1, dy = sg.y2 - sg.y1, L2 = dx * dx + dy * dy
+        let t = L2 ? ((q.x - sg.x1) * dx + (q.y - sg.y1) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t
+        const ex = q.x - sg.x1 - t * dx, ey = q.y - sg.y1 - t * dy, d2 = ex * ex + ey * ey
+        if (d2 < .0121 && d2 > 1e-9) { const d = Math.sqrt(d2), nx = ex / d, ny = ey / d; q.x += nx * (.11 - d); q.y += ny * (.11 - d); const vn = q.vx * nx + q.vy * ny; if (vn < 0) { q.vx -= 1.15 * vn * nx; q.vy -= 1.15 * vn * ny; q.vx *= .985; q.vy *= .985 } }
+      }
+      if (q.y > S.h - .1) { q.y = S.h - .1; q.vy = 0; q.vx *= .9; q.life -= 2 * dt } if (q.x < .1) { q.x = .1; q.vx = Math.abs(q.vx) * .3 } if (q.x > S.w - .1) { q.x = S.w - .1; q.vx = -Math.abs(q.vx) * .3 }
+      let gone = q.life <= 0
+      if (!gone) { const cx = Math.floor(q.x), cy = Math.floor(q.y), o = S.grid2 ? S.grid2[cy * S.w + cx] : null
+        if (o) {
+          if ((o.type === 'vessel' || o.type === 'pot' || o.type === 'kettle') && inner(o, q)) { o.s.w = (o.s.w || 0) + 1; if (o.type === 'kettle') o.s.Tw = (o.s.Tw * (o.s.w - 1) + 20) / o.s.w; gone = true }
+          else if (o.type === 'candle' && o.s.lit && q.y > o.y + .2) { o.s.wet = (o.s.wet || 0) + 1; if (o.s.wet >= 4) { o.s.lit = false; o.s.wetT = 1; S.events.push({ t: 'out', p: o }) } gone = true }
+          else if (o.type === 'wheel') { o.s.tauAcc = (o.s.tauAcc || 0) + 0.001 * Math.hypot(q.vx, q.vy) * (o.cfg.dir ? -1 : 1) }
+        } }
+      if (gone) W.splice(i, 1)
+    }
+    // пар
+    for (let i = ST.length - 1; i >= 0; i--) {
+      const q = ST[i]; q.vy -= 1.2 * dt; q.vx += (Math.random() - .5) * 2 * dt + S.wind * 2 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt
+      const cx = Math.floor(q.x), cy = Math.floor(q.y), o = S.grid2 && cy >= 0 && cy < S.h ? S.grid2[cy * S.w + cx] : null
+      if (o && o.type === 'whistle') o.s.flow = (o.s.flow || 0) + 6 * dt * 4
+      if (o && o.type === 'wheel') o.s.tauAcc = (o.s.tauAcc || 0) + 0.0012
+      if (o && SOLID.has(o.type) && o.type !== 'whistle') { q.life -= 3 * dt; q.vy *= .5 }
+      if (q.life <= 0 || q.y < -.5) ST.splice(i, 1)
+    }
+    for (let i = S.bolts.length - 1; i >= 0; i--) { S.bolts[i].t += dt; if (S.bolts[i].t > .35) S.bolts.splice(i, 1) }
+  }
+  function strike(S, cl) {
+    const x0 = cl.x, x1 = cl.x + dims(cl).W, cands = S.parts.filter(p => p !== cl && p.type !== 'cloud' && p.y > cl.y)
+    let tg = cands.filter(p => p.type === 'rod' && p.x >= x0 - 3 && p.x < x1 + 3).sort((a, b) => a.y - b.y)[0]
+    if (!tg) tg = cands.filter(p => p.x + dims(p).W > x0 && p.x < x1 && !['sun'].includes(p.type)).sort((a, b) => a.y - b.y)[0]
+    const sx = x0 + dims(cl).W / 2, sy = cl.y + .8
+    if (!tg) { S.bolts.push({ x1: sx, y1: sy, x2: sx, y2: S.h, t: 0 }); S.events.push({ t: 'strike', p: cl }); return }
+    const [tx] = center(tg); S.bolts.push({ x1: sx, y1: sy, x2: tx, y2: tg.y + .1, t: 0, seed: Math.random() })
+    if (tg.type === 'rod') tg.s.strike = 1
+    if (tg.type === 'fuse' || tg.type === 'firework' || tg.type === 'candle') tg.s.zap = 1
+    S.events.push({ t: 'strike', p: cl, tg })
   }
   function trapdoors(S) {
     S.parts.forEach(p => { if (p.type !== 'trapdoor') return; if (!p.s.open) p.s.open = S.parts.some(o => o.type === 'coil' && touching(o, p) && Math.abs(o.s.i) > 0.3) })
@@ -346,7 +430,8 @@
   }
   function step(S, dt) {
     S.t += dt; S.events.length = 0
-    computeLight(S); sensors(S); circuit(S, dt); shafts(S, dt); trapdoors(S); heat(S, dt); fire(S, dt); balls(S, dt); tesla(S, dt); freq(S)
+    if (!S.grid2) { S.grid2 = new Array(S.w * S.h).fill(null); S.parts.forEach(p => cellsOf(p).forEach(([x, y]) => { if (x >= 0 && y >= 0 && x < S.w && y < S.h) S.grid2[y * S.w + x] = p })) }
+    computeLight(S); sensors(S); circuit(S, dt); shafts(S, dt); trapdoors(S); heat(S, dt); fire(S, dt); balls(S, dt); fluids(S, dt); tesla(S, dt); freq(S)
   }
   /* ---------- цели уровня (общие для игры и проверки) ---------- */
   function goalOk(S, g, byId) {
@@ -364,6 +449,12 @@
       case 'freq': return S.freq.f >= g.min && S.freq.f <= g.max && S.freq.cycles >= g.cycles
       case 'rpm': return !!(p && Math.abs((p.s.omega || 0) * 60 / TAU) >= g.min && (!g.mags || (p.cfg.mag || []).filter(Boolean).length === g.mags))
       case 'spark': return !!(S.tesla && S.tesla.ok && S.tesla.len >= g.min)
+      case 'flower': return !!(p && (p.s.w || 0) >= g.min && (!g.lux || (S.light[p.y * S.w + p.x] || 0) >= g.lux))
+      case 'fill': return !!(p && (p.s.w || 0) >= g.min)
+      case 'boil': return !!(p && p.s.boil)
+      case 'whistle': return g.any ? S.parts.some(q => q.type === 'whistle' && q.s && q.s.on) : !!(p && p.s.on)
+      case 'candle': return !!(p && p.s.lit)
+      case 'out': return !!(p && p.s.wasLit && !p.s.lit)
       case 'volt': return !!(p && p.s && Math.abs(p.s.v || 0) >= g.min)
       case 'beam': return !!(p && S.beamHit && cellsOf(p).some(([x, y]) => S.beamHit.has(y * S.w + x)))
     }

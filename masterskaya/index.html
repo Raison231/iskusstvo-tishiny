@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#f6efe3">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Onest:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Мастерская Тишины — «Тетрадь мастера»: бумага, медь, золото, рукописные заметки Искры */
 :root{--disp:Geologica,Onest,system-ui,sans-serif;--sans:Onest,-apple-system,system-ui,sans-serif;--hand:Caveat,'Comic Sans MS',cursive;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--r:20px}
@@ -76,7 +76,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:600;letter-spacing:-.025em
 #logH{width:100%;min-height:46px;border:0;border-radius:0;box-shadow:none;background:transparent;display:flex;align-items:center;gap:10px;text-align:left;padding:0 14px;font:600 13.5px var(--sans)}
 #logH i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--teal);box-shadow:0 0 0 4px var(--okbg)}#log[data-tone=warn] #logH i{background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent)}#log[data-tone=bad] #logH i{background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent);animation:blink 1s infinite}@keyframes blink{50%{opacity:.4}}
 #logH span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#logH em{font:700 11px var(--sans);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}#logH svg{width:18px;height:18px;transition:transform .25s;flex:none}#log.open #logH svg{transform:rotate(180deg)}
-#logB{display:none;max-height:min(46vh,380px);overflow:auto;padding:0 12px 12px;-webkit-user-select:text;user-select:text}#log.open #logB{display:block}
+#logB{display:none;max-height:min(34vh,380px);overflow:auto;padding:0 12px 12px;-webkit-user-select:text;user-select:text}#log.open #logB{display:block}
 #logB ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}#logB li{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:14px;background:var(--card2);font-size:13.5px;line-height:1.45;color:var(--ink2)}
 #logB li b{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 11px var(--sans);color:#fff;background:var(--sky);margin-top:1px}#logB li.ok b{background:var(--teal)}#logB li.warn b{background:var(--gold)}#logB li.bad b{background:var(--red)}#logB li.bad{background:color-mix(in srgb,var(--red) 9%,var(--card))}
 .evs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.evs span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}.evs small{color:var(--mute);margin-left:5px}
@@ -150,19 +150,89 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:600;letter-spacing:-.025em
 }
 @media(max-width:899px){#main:has(#insp.on) #log{display:none}}
 @media(max-width:560px){#bTheme{display:none}#bar{gap:6px}.ib{width:42px;height:42px}#acts{gap:5px;padding-left:8px;padding-right:8px}#acts .tg{font-size:12.5px;gap:4px;padding:0 6px}#acts .ic,#bFast{flex:0 0 46px!important;padding:0}#acts .run{flex:1.3}}
+
+/* ---------- главная в стиле мессенджера ---------- */
+#home{display:none;flex-direction:column;overflow:hidden}#home.on{display:flex}
+.tghead{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--st)) 14px 10px;flex:none;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:5}
+.avbtn{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:0;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--cu);flex:none;overflow:hidden}.maxav{width:100%;height:100%;display:block}
+.tgt{flex:1;display:flex;flex-direction:column;line-height:1.15}.tgt b{font:600 17px var(--disp);letter-spacing:-.02em}.tgt small{color:var(--teal);font-size:12.5px;font-weight:600}
+.tghead .tot{font:700 13.5px var(--sans);color:var(--cu);padding:9px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.hbody{flex:1;overflow:auto;overscroll-behavior:contain}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + var(--sb));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabbar button{border:0;box-shadow:none;background:transparent;border-radius:14px;min-height:54px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font:600 11px var(--sans)}
+.tabbar svg{width:24px;height:24px;transition:transform .25s}.tabbar button.on{color:var(--cu)}.tabbar button.on svg{transform:translateY(-1px) scale(1.08)}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.story{flex:none;width:74px;border:0;background:none;box-shadow:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 11.5px/1.15 var(--sans);color:var(--ink2);text-align:center}
+.story .ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line2) 0);display:grid;place-items:center}
+.story .ring i{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:28px;font-style:normal;background:var(--card);border:3px solid var(--bg)}
+.story.new .ring{animation:spinr 6s linear infinite}@keyframes spinr{to{filter:hue-rotate(360deg)}}
+.cont{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--cu) 92%,#000 0%),color-mix(in srgb,var(--gold) 90%,#fff 0%));color:#2a1704;box-shadow:0 18px 40px -18px var(--cu);margin-bottom:16px;position:relative;overflow:hidden;cursor:pointer}
+.cont small{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.7}.cont b{display:block;font:600 22px var(--disp);letter-spacing:-.02em;margin:2px 0}.cont span{font-size:13.5px;opacity:.8}
+.cont .go{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--cu)}.cont .go svg{width:24px;height:24px}
+.cont::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 0 22px rgba(255,255,255,.08),0 0 0 44px rgba(255,255,255,.05)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}.sec b{font:600 20px var(--disp);letter-spacing:-.02em}.sec span{color:var(--mute);font-size:13px}
+.card2{display:flex;gap:12px;align-items:center;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);margin-bottom:10px;cursor:pointer;width:100%;text-align:left;min-height:0}
+.card2 .ic{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.card2 .tx{flex:1}.card2 .tx b{display:block;font:600 16px var(--disp);letter-spacing:-.01em}.card2 .tx small{color:var(--mute);font-size:13px;font-weight:500}
+.card2 .pr{font:700 13px var(--sans);color:var(--c)}
+.brc{--c:var(--teal);border-radius:26px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);margin-bottom:12px}
+.brc .art{height:112px;position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#fff 0%),color-mix(in srgb,var(--c) 45%,var(--gold) 55%));display:flex;align-items:flex-end;padding:14px;color:#fff;cursor:pointer}
+.brc .art svg.deco{position:absolute;right:0;top:0;height:100%;opacity:.9}
+.brc .art b{font:600 22px var(--disp);letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}.brc .art small{display:block;font-size:13px;opacity:.92;position:relative}
+.brc .bb{display:none;padding:12px 14px 14px}.brc.open .bb{display:block;animation:fade .3s}
+.wsl{display:flex;flex-direction:column;gap:8px}.ws{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+.ws .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 16%,transparent)}.ws .tx{flex:1;cursor:pointer}.ws b{display:block;font:600 15px var(--sans)}.ws small{color:var(--mute);font-size:12.5px}.ws button{width:40px;min-height:40px;padding:0;box-shadow:none}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}.modes button{border-radius:20px;min-height:86px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px;text-align:left;font:600 14px var(--sans)}.modes button i{font-size:24px;font-style:normal}.modes button small{font-weight:500;color:var(--mute);font-size:12px}
+/* история */
+#story{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gold) 30%,transparent),transparent 60%),var(--bg);z-index:20}
+.stwrap{max-width:560px;width:100%;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(14px + var(--st)) 18px calc(18px + var(--sb))}
+.stbar{display:flex;gap:4px}.stbar i{flex:1;height:3px;border-radius:3px;background:var(--line2);overflow:hidden}.stbar i.on{background:var(--cu)}
+.start{flex:1;display:grid;place-items:center;min-height:0}.start svg{width:min(330px,82vw);height:auto;max-height:46vh;animation:pop .6s both}
+.sttxt{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--sh2);animation:pop .5s both}.sttxt b{font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--cu)}.sttxt p{margin:6px 0 0;font:500 17px/1.5 var(--sans);color:var(--ink)}
+.stbt{display:flex;gap:8px;margin-top:14px}.stbt button{flex:1;min-height:52px}
+/* оптический стол */
+#optics{background:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) 10px 6px;flex:none}.bar .ttl{flex:1;display:flex;flex-direction:column;line-height:1.15}.bar .ttl small{color:var(--vio);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.bar .ttl b{font:600 18px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goals{display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto;flex:none;scrollbar-width:none}.goals .gl{flex:none}
+.owrap{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;perspective:1200px}#ocv{position:absolute;inset:0;touch-action:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.omode{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:7px 14px;border-radius:16px;font-size:13px;background:rgba(10,12,26,.75);color:#e8e9f5;pointer-events:none;max-width:92%;text-align:center;opacity:0;transition:opacity .3s}.omode.on{opacity:1}
+.octl{flex:none;display:none;gap:6px;padding:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap}.octl.on{display:flex}.octl button{min-height:42px;padding:0 13px;font-size:14px}.octl b{font:600 22px var(--disp);min-width:74px;text-align:center;color:var(--vio)}
+.otray{flex:none;display:flex;gap:8px;overflow-x:auto;padding:6px 10px calc(10px + var(--sb));scrollbar-width:none}.otray .it{width:92px}
+.d3 #cv,.d3 #ocv{transform:rotateX(38deg) scale(.9) translateY(-4%);transform-origin:50% 70%}
+#boardWrap{perspective:1200px}#cv{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.d3b{font:700 12px var(--sans)!important}.d3 .d3b{background:var(--cu);color:#fff;border-color:var(--cu)}
+.say .spark.max{width:50px;height:50px;border-radius:50%;filter:none;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--cu)}
+@media(min-width:900px){.tabbar{max-width:560px;margin:0 auto 12px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--sh2)}#home .tabbar{width:100%}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <!-- главное меню -->
 <section id="home" class="screen on">
-  <div class="hwrap">
-    <div class="htop"><a href="../" id="toGame"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>В игру</a><span class="sp"></span><span class="tot" id="totStars">★ 0</span><button class="thm" aria-label="Светлая или тёмная тема"><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
-    <div class="hero"><div><div class="ey">Тетрадь мастера · 108 механизмов</div><h1>Мастерская<br><em>Тишины</em></h1><p>108 глав книги — 108 механизмов. Доска, медь и законы природы. Собирай цепи, реле, лазеры, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Всё считается по-настоящему: закон Ома, тепло, свет, резонанс.</p><div class="bt"><button class="pri" id="hContinue">Продолжить</button><button id="hSand">Песочница</button><button id="hAch">Достижения</button></div></div>
-      <svg class="cog" viewBox="0 0 100 100" aria-hidden="true"><defs></defs><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="8"/><path id="tth" d=""/></g></svg></div>
-    <div id="hStats" class="hstats"></div>
-    <div id="chaps"></div>
-  </div>
+  <header class="tghead"><button class="avbtn" id="hMax" aria-label="История Макса"><svg class="maxav" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mxbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6e"/><stop offset="1" stop-color="#e0703a"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#mxbg)"/><path d="M14 64c2-12 9-18 18-18s16 6 18 18z" fill="#2b3560"/><path d="M27 46l5 6 5-6" fill="#f6efe3"/><circle cx="32" cy="30" r="12.5" fill="#f3c7a0"/><path d="M19.5 28c0-9 5.5-14 12.5-14s12.5 5 12.5 13c-2-4-6-6-12-6s-10 3-13 7z" fill="#3a2a1c"/><rect x="22" y="17.5" width="20" height="5" rx="2.5" fill="#c98a55"/><circle cx="26" cy="20" r="3" fill="#7cc8f0" stroke="#5a3a1c" stroke-width="1"/><circle cx="38" cy="20" r="3" fill="#7cc8f0" stroke="#5a3a1c" stroke-width="1"/><circle cx="27" cy="31" r="3.6" fill="none" stroke="#2b2219" stroke-width="1.4"/><circle cx="37" cy="31" r="3.6" fill="none" stroke="#2b2219" stroke-width="1.4"/><path d="M30.6 31h2.8" stroke="#2b2219" stroke-width="1.4"/><circle cx="27" cy="31" r="1.2" fill="#2b2219"/><circle cx="37" cy="31" r="1.2" fill="#2b2219"/><path d="M28.5 37.5q3.5 2.6 7 0" stroke="#7a3d24" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M22 38c2 5 6 7.5 10 7.5s8-2.5 10-7.5c-3 2-6 2.6-10 2.6s-7-.6-10-2.6z" fill="#3a2a1c" opacity=".85"/></svg></button><div class="tgt"><b>Мастерская Тишины</b><small id="hSub">Макс · исследователь</small></div><span class="tot" id="totStars">★ 0</span>
+    <button class="thm" aria-label="Светлая или тёмная тема"><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></header>
+  <div class="hbody" id="hBody"><div class="hwrap" id="hWrap"></div></div>
+  <nav class="tabbar" id="tabs">
+    <button data-tab="path" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Путь</span></button>
+    <button data-tab="branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg><span>Ветки</span></button>
+    <button data-tab="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l7 13H5z"/><path d="M2 11h7M15 13l7-3M15 14l7 1M15 15l7 4"/></svg><span>Свет</span></button>
+    <button data-tab="sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M7 14l3-4 3 3 4-5"/><path d="M8 21h8"/></svg><span>Песочница</span></button>
+    <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13l-2 8 5.5-3 5.5 3-2-8"/></svg><span>Награды</span></button>
+  </nav>
+</section>
+<!-- история -->
+<section id="story" class="screen"><div class="stwrap"><div class="stbar" id="stBar"></div><div class="start" id="stArt"></div><div class="sttxt"><b id="stWho">Макс</b><p id="stTxt"></p></div><div class="stbt"><button id="stSkip">Пропустить</button><button class="pri" id="stNext">Дальше</button></div></div></section>
+<!-- оптический стол -->
+<section id="optics" class="screen">
+  <div id="obar" class="bar"><button class="ib" id="oBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><div class="ttl"><small id="oCh"></small><b id="oT"></b></div>
+    <button class="ib" id="oHint" aria-label="Подсказка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+    <button class="ib" id="oInfo" aria-label="Задание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    <button class="ib" id="oReset" aria-label="Сначала"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button></div>
+  <div id="ogoals" class="goals"></div>
+  <div id="oWrap" class="owrap"><canvas id="ocv"></canvas><div class="zoom"><button id="o3d" class="d3b" aria-label="3D-вид">3D</button></div><div id="oMode" class="omode"></div></div>
+  <div id="oCtl" class="octl"></div>
+  <div id="oTray" class="otray"></div>
 </section>
 <!-- игровой экран -->
 <section id="play" class="screen">
@@ -177,7 +247,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:600;letter-spacing:-.025em
   <div id="goals"></div>
   <div id="main">
     <div id="tray" aria-label="Детали"></div>
-    <div id="boardWrap"><canvas id="cv" aria-label="Монтажная доска"></canvas><div id="mode"></div><div class="zoom"><button id="zIn" aria-label="Приблизить">+</button><button id="zOut" aria-label="Отдалить">−</button><button id="zFit" aria-label="Вся доска"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="log"><button id="logH"><i></i><span></span><em>журнал</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button><div id="logB"></div></div></div>
+    <div id="boardWrap"><canvas id="cv" aria-label="Монтажная доска"></canvas><div id="mode"></div><div class="zoom"><button id="zIn" aria-label="Приблизить">+</button><button id="zOut" aria-label="Отдалить">−</button><button id="z3d" class="d3b" aria-label="3D-вид">3D</button><button id="zFit" aria-label="Вся доска"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="log"><button id="logH"><i></i><span></span><em>журнал</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button><div id="logB"></div></div></div>
     <aside id="insp" aria-live="polite"></aside>
   </div>
   <div id="acts">
@@ -194,9 +264,12 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:600;letter-spacing:-.025em
 <div id="toast"><span class="e"></span><span><small>Достижение</small><b></b></span></div>
 <script src="data.js"></script>
 <script src="levels.js"></script>
+<script src="branches.js"></script>
+<script src="optics.js"></script>
 <script src="tw.js"></script>
 <script src="engine.js"></script>
 <script src="explain.js"></script>
 <script src="app.js"></script>
+<script src="optics-ui.js"></script>
 </body>
 </html>

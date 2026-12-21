@@ -30,30 +30,148 @@
   function buzz(on) { const a = AC; if (!a) return; if (on && !buzzOsc) { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 2400; g.gain.value = 0.025; o.connect(g).connect(a.destination); o.start(); buzzOsc = { o, g } } if (!on && buzzOsc) { buzzOsc.o.stop(); buzzOsc = null } }
 
   /* ---------- главное меню ---------- */
+  const BR = window.M_BRANCHES || [], OPT = window.M_OPTICS
+  const brOf = id => BR.find(b => b.id === id)
   const stars = id => (PROG.lv[id] && PROG.lv[id].stars) || 0
-  const unlocked = i => i === 0 || LV[i].sandbox || !!PROG.lv[LV[i - 1].id] || !!PROG.lv[LV[i].id]
+  function unlocked(i) {
+    const l = LV[i]; if (!l || l.sandbox || PROG.lv[l.id]) return true
+    if (l.br) { const sib = LV.filter(q => q.br === l.br), k = sib.indexOf(l); return k === 0 || !!PROG.lv[sib[k - 1].id] }
+    if (i === 0) return true
+    let j = i - 1; while (j >= 0 && LV[j].br) j--; return j < 0 || !!PROG.lv[LV[j].id]
+  }
+  const pathLv = () => LV.filter(l => !l.sandbox && !l.br)
+  function nextLevel() { let i = LV.findIndex((l, k) => !l.sandbox && !l.br && unlocked(k) && !PROG.lv[l.id]); return i < 0 ? 0 : i }
+  let TAB = 'path', OPENBR = null
+  $$('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; renderHome(); $('#hBody').scrollTop = 0 })
+  $('#hMax').onclick = () => showStory()
+  const ICO = { garden: '🌱', kitchen: '♨️', nature: '⚡', crazy: '🌀', trials: '🏆', light: '🌈', path: '🧭', sand: '🧪' }
+  function brProg(id) { const ls = LV.filter(l => l.br === id); return [ls.filter(l => PROG.lv[l.id]).length, ls.length] }
+  function optProg() { return [OPT.OL.filter(l => PROG.lv[l.id]).length, OPT.OL.length] }
   function renderHome() {
-    const lv = LV.filter(l => !l.sandbox), tot = lv.reduce((s, l) => s + stars(l.id), 0), gsum = lv.reduce((s, l) => s + (PROG.gr[l.id] || 0), 0), done = lv.filter(l => PROG.lv[l.id]).length
-    $('#totStars').textContent = '★ ' + tot + ' / ' + lv.length * 3
-    $('#hStats').innerHTML = `<div><b>${done}</b><small>из 108 глав</small></div><div><b>${gsum}</b><small>из 972 граней</small></div><div><b>${Object.keys(PROG.ach).length}</b><small>из ${ACH.length} наград</small></div>`
-    const nextI = nextLevel()
-    let h = ''
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB))
+    const all = LV.filter(l => !l.sandbox), tot = all.reduce((s, l) => s + stars(l.id), 0) + OPT.OL.reduce((s, l) => s + stars(l.id), 0)
+    $('#totStars').textContent = '★ ' + tot
+    const W = $('#hWrap'); let h = ''
+    if (TAB === 'path') {
+      const P = pathLv(), done = P.filter(l => PROG.lv[l.id]).length, nx = LV[nextLevel()]
+      const st = [['path', '108 глав', '#d0733a', Math.round(done / 108 * 100)]].concat(BR.map(b => { const [d, n] = brProg(b.id); return [b.id, b.t, b.c, Math.round(d / n * 100)] })).concat([['light', 'Свет и радуга', '#8a63e8', Math.round(optProg()[0] / optProg()[1] * 100)], ['sand', 'Песочница', '#3f8fd8', 100]])
+      h += `<div class="stories">${st.map(([id, t, c, p]) => `<button class="story ${p === 0 ? 'new' : ''}" data-st="${id}" style="--c:${c};--p:${Math.max(p, 4)}"><span class="ring"><i>${ICO[id] || (brOf(id) || {}).icon || '•'}</i></span>${esc(t)}</button>`).join('')}</div>`
+      h += `<div class="cont" id="hContinue"><div><small>Продолжить путь · глава ${nx.n} из 108</small><b>${esc(nx.t)}</b><span>${esc(CH[nx.ch].t)} · ${esc(nx.story || CH[nx.ch].sub)}</span></div><div class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></div></div>`
+      const tr = LV.filter(l => l.br === 'trials'), day = tr[Math.floor(Date.now() / 864e5) % tr.length]
+      if (day) h += `<button class="card2" data-lv="${LV.indexOf(day)}" style="--c:#d4a017"><span class="ic">🏆</span><span class="tx"><b>Испытание дня: ${esc(day.t)}</b><small>${esc(day.story)}</small></span><span class="pr">${PROG.lv[day.id] ? '✓' : '→'}</span></button>`
+      const gsum = P.reduce((s, l) => s + (PROG.gr[l.id] || 0), 0)
+      h += `<div class="hstats"><div><b>${done}</b><small>из 108 глав</small></div><div><b>${gsum}</b><small>из 972 граней</small></div><div><b>${Object.keys(PROG.ach).length}</b><small>из ${ACH.length} наград</small></div></div>`
+      h += `<div class="sec"><b>108 глав</b><span>1 + 2 + 3 + 5 + 8 + 13 + 21 + 55</span></div><div id="chaps"></div>`
+    }
+    if (TAB === 'branches') {
+      h += `<div class="sec"><b>Ветки</b><span>сюжеты Макса</span></div>`
+      BR.forEach(b => { const [d, n] = brProg(b.id); h += `<div class="brc ${OPENBR === b.id ? 'open' : ''}" style="--c:${b.c}" data-br="${b.id}"><div class="art">${ART[b.id] || ''}<div><b>${b.icon} ${esc(b.t)}</b><small>${esc(b.sub)} · ${d}/${n}</small></div></div><div class="bb">${say(esc(b.say), '', 'max')}<div class="tiles">${LV.map((l, i) => [l, i]).filter(([l]) => l.br === b.id).map(([l, i]) => tileH(l, i, b.c)).join('')}</div></div></div>` })
+    }
+    if (TAB === 'light') {
+      const [d, n] = optProg()
+      h += `<div class="brc open" style="--c:#8a63e8"><div class="art">${ART.light}<div><b>🌈 Свет и радуга</b><small>оптический стол · ${d}/${n}</small></div></div><div class="bb">${say('Это мой оптический стол. Зеркала здесь поворачиваются на любой угол — до градуса. Призма раскладывает белый свет на семь цветов. Свет — самый честный инструмент: он всегда идёт кратчайшим путём.', '', 'max')}<div class="tiles">${OPT.OL.map((l, i) => `<button class="tl ${PROG.lv[l.id] ? 'done' : ''} ${i && !PROG.lv[OPT.OL[i - 1].id] && !PROG.lv[l.id] ? 'lock' : ''}" data-opt="${i}" style="--c:#8a63e8"><i>${l.n}</i><b>${esc(l.t)}</b><span>${[0, 1, 2].map(k => k < stars(l.id) ? '<em>★</em>' : '★').join('')}</span></button>`).join('')}</div></div></div>`
+      h += `<button class="card2" id="optFree" style="--c:#8a63e8"><span class="ic">🔦</span><span class="tx"><b>Свободный оптический стол</b><small>Все зеркала, призмы и источники без ограничений</small></span><span class="pr">→</span></button>`
+    }
+    if (TAB === 'sand') {
+      PROG.ws = PROG.ws || []
+      h += `<div class="sec"><b>Мои мастерские</b><span>${PROG.ws.length}</span></div>`
+      h += `<div class="modes">${WSMODES.map(m => `<button data-new="${m.id}"><i>${m.icon}</i>${esc(m.t)}<small>${esc(m.d)}</small></button>`).join('')}</div>`
+      h += PROG.ws.length ? `<div class="wsl">${PROG.ws.slice().reverse().map(w => { const m = WSMODES.find(x => x.id === w.mode) || WSMODES[0]; return `<div class="ws" style="--c:${m.c}"><span class="ic">${m.icon}</span><span class="tx" data-ws="${w.id}"><b>${esc(w.name)}</b><small>${esc(m.t)} · ${new Date(w.at).toLocaleDateString('ru')}</small></span><button data-ren="${w.id}" aria-label="Переименовать">✎</button><button data-del="${w.id}" aria-label="Удалить">✕</button></div>` }).join('')}</div>` : say('Песочница — место для своих изобретений. Выбери стол выше: обычная доска, сад, кухня, природа или оптика. Сохраняется всё автоматически.', '', 'max')
+    }
+    if (TAB === 'me') {
+      h += `<div class="sec"><b>Награды</b><span>${Object.keys(PROG.ach).length} из ${ACH.length}</span></div><div class="achs">${ACH.map(a => `<div class="ach ${PROG.ach[a.id] ? 'on' : ''}"><span class="e">${a.e}</span><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>`
+      h += `<div class="sec"><b>Мастерская</b></div><button class="card2" id="hStory" style="--c:#d0733a"><span class="ic">📖</span><span class="tx"><b>История Макса</b><small>Пересмотреть начало</small></span><span class="pr">→</span></button><button class="card2" id="toGame" style="--c:#2aa57d"><span class="ic">🗺️</span><span class="tx"><b>В игру «Искусство тишины»</b><small>Карта 108 глав книги</small></span><span class="pr">→</span></button>`
+    }
+    W.innerHTML = h
+    if (TAB === 'path') renderChaps()
+    $$('#hWrap .story').forEach(b => b.onclick = () => { const id = b.dataset.st; if (id === 'path') { $('#chaps').scrollIntoView({ behavior: 'smooth' }); return } if (id === 'light' || id === 'sand') { TAB = id; renderHome(); return } TAB = 'branches'; OPENBR = id; renderHome(); setTimeout(() => { const el = $(`[data-br="${id}"]`); el && el.scrollIntoView({ behavior: 'smooth' }) }, 50) })
+    if ($('#hContinue')) $('#hContinue').onclick = () => openLevel(nextLevel())
+    $$('#hWrap [data-lv]').forEach(b => b.onclick = () => openLevel(+b.dataset.lv))
+    $$('#hWrap .brc .art').forEach(a => a.onclick = () => { const id = a.parentElement.dataset.br; if (!id) return; OPENBR = OPENBR === id ? null : id; a.parentElement.classList.toggle('open') })
+    $$('#hWrap .tl[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked(i)) { toastMsg('🔒', 'Сначала пройди предыдущий уровень'); return } openLevel(i) })
+    $$('#hWrap .tl[data-opt]').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) { toastMsg('🔒', 'Сначала предыдущий опыт'); return } window.OPTUI.open(+b.dataset.opt) })
+    if ($('#optFree')) $('#optFree').onclick = () => window.OPTUI.open(-1)
+    $$('#hWrap [data-new]').forEach(b => b.onclick = () => newWs(b.dataset.new))
+    $$('#hWrap [data-ws]').forEach(b => b.onclick = () => openWs(b.dataset.ws))
+    $$('#hWrap [data-ren]').forEach(b => b.onclick = () => { const w = PROG.ws.find(x => x.id === b.dataset.ren), n = prompt('Название мастерской', w.name); if (n) { w.name = n.slice(0, 40); saveProg(); renderHome() } })
+    $$('#hWrap [data-del]').forEach(b => b.onclick = () => { const w = PROG.ws.find(x => x.id === b.dataset.del); if (!confirm('Удалить «' + w.name + '»?')) return; PROG.ws = PROG.ws.filter(x => x !== w); try { localStorage.removeItem('iit-mast-b-' + w.id); localStorage.removeItem('iit-opt-ws-' + w.id) } catch {} saveProg(); renderHome() })
+    if ($('#hStory')) $('#hStory').onclick = () => showStory()
+    if ($('#toGame')) $('#toGame').onclick = () => { try { sessionStorage.setItem('iit-go', '1') } catch {} location.href = '../' }
+    $$('#hWrap canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, !cv.closest('.chp') || !cv.closest('.chp').classList.contains('lock')))
+  }
+  function tileH(l, i, c) { const st = stars(l.id), lk = !unlocked(i), gr = PROG.gr[l.id] || 0; return `<button class="tl ${lk ? 'lock' : ''} ${PROG.lv[l.id] ? 'done' : ''}" data-i="${i}" style="--c:${c}"><i>${l.bn || l.n}</i><b>${esc(l.t)}</b><span>${[0, 1, 2].map(k => k < st ? '<em>★</em>' : '★').join('')}</span>${gr ? `<u>${gr}</u>` : ''}</button>` }
+  function renderChaps() {
+    const nextI = nextLevel(); let h = ''
     CH.forEach((c, ci) => {
-      const ls = LV.map((l, i) => [l, i]).filter(([l]) => l.ch === ci), dn = ls.filter(([l]) => PROG.lv[l.id]).length, open = unlocked(ls[0][1]), cur = LV[nextI] && LV[nextI].ch === ci
-      h += `<section class="chp ${open ? '' : 'lock'} ${cur ? 'open' : ''} ${dn === c.n ? 'full' : ''}" style="--c:${c.c}" data-ci="${ci}"><header><div class="fib"><b>${c.n}</b><small>F</small></div><div class="ct"><b>${ROMAN[ci]} · ${esc(c.t)}</b><span>${esc(c.sub)}</span></div><div class="cp"><i style="width:${Math.round(dn / c.n * 100)}%"></i><small>${dn}/${c.n}</small></div></header>`
-      h += `<div class="cbody"><div class="tools">${c.tools.map(t => `<span class="tchip" title="${esc(PD[t] ? PD[t].n : 'Магниты N52')}"><canvas data-t="${t}" width="64" height="64"></canvas>${open ? `<small>${esc(PD[t] ? PD[t].n : 'Магниты')}</small>` : '<small>?</small>'}</span>`).join('')}</div><div class="tiles">`
-      ls.forEach(([l, i]) => { const st = stars(l.id), lk = !unlocked(i), gr = PROG.gr[l.id] || 0; h += `<button class="tl ${lk ? 'lock' : ''} ${PROG.lv[l.id] ? 'done' : ''} ${i === nextI ? 'next' : ''}" data-i="${i}"><i>${l.n}</i><b>${esc(l.t)}</b><span>${[0, 1, 2].map(k => k < st ? '<em>★</em>' : '★').join('')}</span>${gr ? `<u title="Грань прохождения">${gr}</u>` : ''}</button>` })
+      const ls = LV.map((l, i) => [l, i]).filter(([l]) => !l.br && l.ch === ci), dn = ls.filter(([l]) => PROG.lv[l.id]).length, open = unlocked(ls[0][1]), cur = LV[nextI] && LV[nextI].ch === ci && !LV[nextI].br
+      h += `<section class="chp ${open ? '' : 'lock'} ${cur ? 'open' : ''} ${dn === c.n ? 'full' : ''}" style="--c:${c.c}"><header><div class="fib"><b>${c.n}</b><small>F</small></div><div class="ct"><b>${ROMAN[ci]} · ${esc(c.t)}</b><span>${esc(c.sub)}</span></div><div class="cp"><i style="width:${Math.round(dn / c.n * 100)}%"></i><small>${dn}/${c.n}</small></div></header>`
+      h += `<div class="cbody"><div class="tools">${c.tools.map(t => `<span class="tchip"><canvas data-t="${t}" width="64" height="64"></canvas><small>${open ? esc(PD[t] ? PD[t].n : 'Магниты') : '?'}</small></span>`).join('')}</div><div class="tiles">`
+      ls.forEach(([l, i]) => { h += tileH(l, i, c.c).replace('class="tl ', `class="tl ${i === nextI ? 'next ' : ''}`) })
       h += '</div></div></section>'
     })
     $('#chaps').innerHTML = h
     $$('#chaps .chp header').forEach(hd => hd.onclick = () => { const sec = hd.parentElement; if (sec.classList.contains('lock')) { toastMsg('🔒', 'Глава откроется, когда пройдёшь предыдущую'); return } sec.classList.toggle('open') })
     $$('#chaps .tl').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked(i)) { toastMsg('🔒', 'Сначала пройди предыдущий уровень'); return } openLevel(i) })
-    $$('#chaps canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, !cv.closest('.chp').classList.contains('lock')))
-    // шестерёнка
-    let d = ''; for (let k = 0; k < 13; k++) { const a = k / 13 * TAU, a2 = (k + .5) / 13 * TAU; d += `M${50 + 30 * Math.cos(a)} ${50 + 30 * Math.sin(a)} L${50 + 38 * Math.cos(a + .1)} ${50 + 38 * Math.sin(a + .1)} L${50 + 38 * Math.cos(a2 - .1)} ${50 + 38 * Math.sin(a2 - .1)} L${50 + 30 * Math.cos(a2)} ${50 + 30 * Math.sin(a2)} ` }
-    const cg = $('#tth'); if (cg) cg.setAttribute('d', d)
   }
-  function nextLevel() { let i = LV.findIndex((l, k) => !l.sandbox && unlocked(k) && !PROG.lv[l.id]); return i < 0 ? 0 : i }
+  // иллюстрации карточек веток (SVG-нейрографика)
+  const ART = {
+    garden: '<svg class="deco" viewBox="0 0 200 112"><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"><path d="M150 112V60M150 75c-18-6-26-20-22-34 14 4 22 16 22 34zM150 68c16-8 30-6 38 4-12 10-28 8-38-4z"/><path d="M100 18v18" stroke-dasharray="3 6"/><path d="M112 22v24" stroke-dasharray="3 6"/><circle cx="60" cy="30" r="14"/></g></svg>',
+    kitchen: '<svg class="deco" viewBox="0 0 200 112"><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"><path d="M120 70h56l-6 30h-44z"/><path d="M128 64q4-8 0-16t0-16M148 64q4-8 0-16t0-16M168 64q4-8 0-16"/><path d="M148 112q-6-8 0-14 6 6 0 14z" fill="#fff"/></g></svg>',
+    nature: '<svg class="deco" viewBox="0 0 200 112"><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".9"><path d="M110 34a14 14 0 0 1 26-8 12 12 0 0 1 22 6 10 10 0 0 1-2 20h-42a10 10 0 0 1-4-18z"/><path d="M140 52l-10 20h12l-10 22" stroke-width="3"/><path d="M30 112l40-40 30 26 30-18 70 32"/></g></svg>',
+    crazy: '<svg class="deco" viewBox="0 0 200 112"><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"><circle cx="150" cy="50" r="22"/><circle cx="150" cy="50" r="6"/><path d="M150 28v-8M150 80v-8M128 50h-8M180 50h-8M134 34l-6-6M172 72l-6-6"/><path d="M60 20l30 30-20 10 40 30"/><circle cx="60" cy="20" r="6" fill="#fff"/></g></svg>',
+    trials: '<svg class="deco" viewBox="0 0 200 112"><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".9"><path d="M130 24h40v18a20 20 0 0 1-40 0zM130 30h-12a12 12 0 0 0 12 14M170 30h12a12 12 0 0 1-12 14M150 62v16M136 90h28l-4-12h-20z"/></g></svg>',
+    light: '<svg class="deco" viewBox="0 0 200 112"><path d="M120 20l34 64h-68z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 56h88" stroke="#fff" stroke-width="3"/>' + ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#32ade6', '#3f5bff', '#af52de'].map((c, k) => `<path d="M138 58L200 ${36 + k * 9}" stroke="${c}" stroke-width="3.5"/>`).join('') + '</svg>'
+  }
+  /* ---------- песочницы ---------- */
+  const WSMODES = [
+    { id: 'board', t: 'Доска', d: '13 × 8, все детали', icon: '🧰', c: '#d0733a', env: 'lab' },
+    { id: 'garden', t: 'Сад', d: 'дерево, кран, цветы', icon: '🌱', c: '#3fae5a', env: 'garden', fixed: [['tree', 9, 5, 0, {}, ''], ['tap', 1, 0, 0, {}, ''], ['pot', 6, 7, 0, {}, '']] },
+    { id: 'kitchen', t: 'Кухня', d: 'стол, свеча, котелок', icon: '♨️', c: '#e46a3c', env: 'kitchen', fixed: [['table', 5, 6, 0, {}, ''], ['kettle', 6, 4, 0, { w: 20 }, ''], ['candle', 6, 5, 0, {}, '']] },
+    { id: 'nature', t: 'Гроза', d: 'туча, ветер, земля', icon: '⚡', c: '#3b8fd9', env: 'nature', wind: 1, fixed: [['cloud', 5, 0, 0, {}, '']] },
+    { id: 'optics', t: 'Оптика', d: 'свет, зеркала, призмы', icon: '🌈', c: '#8a63e8' }
+  ]
+  function newWs(mode) {
+    const m = WSMODES.find(x => x.id === mode); PROG.ws = PROG.ws || []
+    const w = { id: 'ws' + Date.now().toString(36), mode, name: m.t + ' ' + (PROG.ws.filter(x => x.mode === mode).length + 1), at: Date.now() }
+    PROG.ws.push(w); saveProg(); openWs(w.id)
+  }
+  function openWs(id) {
+    const w = (PROG.ws || []).find(x => x.id === id); if (!w) return
+    if (w.mode === 'optics') { window.OPTUI.open(-1, w.id); return }
+    const m = WSMODES.find(x => x.id === w.mode) || WSMODES[0]
+    let i = LV.findIndex(l => l.id === w.id)
+    if (i < 0) { LV.splice(LV.length, 0, { id: w.id, t: w.name, w: 13, h: 8, sandbox: true, ws: 1, env: m.env, wind: m.wind || 0, fixed: m.fixed || [], inv: null, goals: [], par: 99, intro: 'Свободная мастерская: все детали без ограничений. Собирай что угодно — журнал объяснит, что происходит.', hint: 'Попробуй: туча → громоотвод → конденсатор → лампа. Или кран → колесо → генератор.' }); i = LV.length - 1 }
+    LV[i].t = w.name; openLevel(i)
+  }
+  /* ---------- история Макса ---------- */
+  const MAXSVG = document.querySelector('.maxav').outerHTML
+  const STORY = [
+    ['Макс', 'Привет! Я Макс — исследователь. Это моя мастерская. Здесь я ищу закономерности: как течёт ток, как ломается свет, как вода становится паром и как числа прячутся в природе.', 'max'],
+    ['Макс', 'Всё, что я нашёл, я записал в книгу «Искусство тишины» — 108 глав. Здесь каждая глава — механизм, который можно собрать своими руками.', 'book'],
+    ['Искра', 'А я — Искра! Живу в проводах. Буду подсказывать, что происходит: почему лампа горит, почему сгорела, почему вода не кипит. И честно считать всё по физике.', 'spark'],
+    ['Макс', 'Тут всё по-настоящему: закон Ома, тепло, свет, пар, молния. Что заработает здесь — заработает и в жизни. Только с огнём и током — осторожно.', 'lab'],
+    ['Макс', 'Начнём с точки — первого круга тока. Дальше — сад, кухня, гроза, радуга и сто восьмая глава: тишина резонанса. Пойдём?', 'map']
+  ]
+  const STA = {
+    max: () => `<svg viewBox="0 0 300 260">${'<circle cx="150" cy="130" r="118" fill="none" stroke="var(--line2)" stroke-dasharray="4 8"/>'}<circle cx="150" cy="130" r="92" fill="var(--card)" stroke="var(--cu)" stroke-width="3"/><g transform="translate(86 66) scale(2)">${MAXSVG.replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g><circle cx="248" cy="60" r="10" fill="#ffd27a"><animate attributeName="r" values="8;12;8" dur="2s" repeatCount="indefinite"/></circle></svg>`,
+    book: () => `<svg viewBox="0 0 300 260"><path d="M150 70c-30-18-70-20-100-12v150c30-8 70-6 100 12 30-18 70-20 100-12V58c-30-8-70-6-100 12z" fill="var(--card)" stroke="var(--cu)" stroke-width="3" stroke-linejoin="round"/><path d="M150 70v150" stroke="var(--cu)" stroke-width="3"/>${[...Array(9)].map((_, k) => `<path d="M${70 + (k % 3) * 22} ${92 + Math.floor(k / 3) * 34}h14" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/>`).join('')}<text x="200" y="152" text-anchor="middle" font-family="Geologica, sans-serif" font-size="46" font-weight="700" fill="var(--cu)">108</text></svg>`,
+    spark: () => `<svg viewBox="0 0 300 260"><circle cx="150" cy="130" r="80" fill="#ffd27a" opacity=".25"><animate attributeName="r" values="70;90;70" dur="3s" repeatCount="indefinite"/></circle><g transform="translate(90 70) scale(3)">${SPARK.replace(/<svg[^>]*>/, '').replace('</svg>', '').replace('id="sg"', 'id="sg2"').replace('url(#sg)', 'url(#sg2)')}</g><path d="M30 220c40-30 80 20 120-10s80 20 120-10" fill="none" stroke="var(--cu)" stroke-width="4" stroke-linecap="round"/></svg>`,
+    lab: () => `<svg viewBox="0 0 300 260"><rect x="40" y="150" width="220" height="14" rx="7" fill="var(--cu)"/><path d="M60 164v70M240 164v70" stroke="var(--cu)" stroke-width="8" stroke-linecap="round"/><path d="M90 150v-50h30v50" fill="none" stroke="var(--teal)" stroke-width="4"/><path d="M96 130h18" stroke="#32ade6" stroke-width="10"/><path d="M180 150l20-60 20 60z" fill="none" stroke="var(--vio)" stroke-width="4"/><path d="M140 70h50" stroke="#fff" stroke-width="3"/>${['#ff3b30', '#ffd60a', '#34c759', '#3f5bff'].map((c, k) => `<path d="M208 110L280 ${70 + k * 14}" stroke="${c}" stroke-width="3"/>`).join('')}<path d="M70 60q10-20 0-40M84 60q10-20 0-40" stroke="var(--mute)" stroke-width="3" fill="none"/></svg>`,
+    map: () => `<svg viewBox="0 0 300 260">${[...Array(108)].map((_, k) => { const a = k * 137.5 * Math.PI / 180, r = 9 * Math.sqrt(k + 1); return `<circle cx="${150 + r * Math.cos(a)}" cy="${130 + r * Math.sin(a)}" r="${k < 1 ? 7 : 3.4}" fill="${k < 1 ? 'var(--cu)' : 'var(--line2)'}"><animate attributeName="opacity" values=".3;1;.3" dur="3s" begin="${(k % 13) * .2}s" repeatCount="indefinite"/></circle>` }).join('')}</svg>`
+  }
+  let SI = 0
+  function showStory() { SI = 0; $$('.screen').forEach(x => x.classList.remove('on')); $('#story').classList.add('on'); drawStory() }
+  function drawStory() {
+    const [who, txt, art] = STORY[SI]
+    $('#stBar').innerHTML = STORY.map((_, k) => `<i class="${k <= SI ? 'on' : ''}"></i>`).join('')
+    $('#stArt').innerHTML = STA[art](); $('#stWho').textContent = who; $('#stTxt').textContent = txt
+    $('#stNext').textContent = SI === STORY.length - 1 ? 'Войти в мастерскую' : 'Дальше'
+    const t = $('.sttxt'); t.style.animation = 'none'; t.offsetHeight; t.style.animation = ''
+  }
+  $('#stNext').onclick = () => { if (SI < STORY.length - 1) { SI++; drawStory(); SND.click() } else endStory() }
+  $('#stSkip').onclick = () => endStory()
+  function endStory() { try { localStorage.setItem('iit-mast-story', '1') } catch {} $('#story').classList.remove('on'); $('#home').classList.add('on'); renderHome() }
+  function goHome(tab) { if (tab) TAB = tab; $$('.screen').forEach(x => x.classList.remove('on')); $('#home').classList.add('on'); renderHome() }
   function toolIcon(cv, t, open) {
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height)
     const k = cv.width / 44; c.scale(k, k)
@@ -62,11 +180,6 @@
     const d = PD[t], s = 40 / Math.max(d.w, d.h); c.translate(22 - d.w * s / 2, 22 - d.h * s / 2); c.scale(s, s); drawPart(c, { type: t, r: 0, cfg: newPart(t, 0, 0).cfg, s: {} }, 0, true)
   }
   function toBook(n) { try { sessionStorage.setItem('iit-go', '1'); sessionStorage.setItem('iit-gch', String(n)); sessionStorage.setItem('iit-ret-url', 'masterskaya/'); sessionStorage.setItem('iit-ret-lbl', 'Мастерская') } catch {} location.href = '../' }
-  $('#toGame').onclick = e => { e.preventDefault(); try { sessionStorage.setItem('iit-go', '1') } catch {} location.href = '../' }
-  $('#hContinue').onclick = () => openLevel(nextLevel())
-  $('#hSand').onclick = () => openLevel(LV.findIndex(l => l.sandbox))
-  $('#hAch').onclick = () => showAch()
-
   /* ---------- уровень ---------- */
   let L = null, LI = 0, G = null // G — состояние доски
   let uidN = 1
@@ -77,21 +190,22 @@
   function openLevel(i) {
     LI = i; L = LV[i]; stopRun(true)
     const saved = LS.get('iit-mast-b-' + L.id, null)
-    G = { parts: [], wires: [], w: L.w, h: L.h, inv: L.inv ? JSON.parse(JSON.stringify(L.inv)) : null, hint: false, runs: 0, fails: 0 }
+    G = { wind: L.wind || 0, env: L.env || 'lab', parts: [], wires: [], w: L.w, h: L.h, inv: L.inv ? JSON.parse(JSON.stringify(L.inv)) : null, hint: false, runs: 0, fails: 0 }
     if (saved && saved.parts) {
       uidN = 1 + Math.max(0, ...saved.parts.map(p => p.uid))
       G.parts = saved.parts.filter(p => PD[p.type]); G.wires = saved.wires || []; G.hint = !!saved.hint
       if (G.inv) { G.parts.filter(p => !p.fixed).forEach(p => { if (G.inv[p.type] != null) G.inv[p.type]-- }); G.parts.filter(p => p.type === 'rotor').forEach(p => { if (G.inv.magnet != null) G.inv.magnet -= (p.cfg.mag || []).filter(Boolean).length }) }
     } else L.fixed.forEach(f => G.parts.push(newPart(f[0], f[1], f[2], f[3], f[4], true, f[5])))
-    $('#lvCh').textContent = L.sandbox ? 'Свободная сборка' : `Глава ${L.n} из 108 · ${CH[L.ch].t}`
+    $('#lvCh').textContent = L.sandbox ? 'Своя мастерская' : L.br ? `${brOf(L.br).t} · ${L.bn} из ${LV.filter(q => q.br === L.br).length}` : `Глава ${L.n} из 108 · ${CH[L.ch].t}`
+    $('#boardWrap').classList.remove('d3')
     $('#lvT').textContent = L.t
     selType = null; selPart = null; wireMode = false; meterMode = false; pend = null
     $('#home').classList.remove('on'); $('#play').classList.add('on')
     UNDO.length = 0; G.log = null; renderTray(); renderGoals(); closeInsp(); syncBtns(); syncUndo(); fit(true); setMode(); renderLog()
-    if (!L.sandbox && !PROG.seen[L.ch]) showChapter(L.ch, showIntro); else showIntro()
+    if (L.br && !PROG.seen['b_' + L.br]) showBranch(L.br, showIntro); else if (!L.sandbox && !L.br && !PROG.seen[L.ch]) showChapter(L.ch, showIntro); else showIntro()
   }
   function persist() { if (!L) return; LS.set('iit-mast-b-' + L.id, { parts: G.parts.map(p => ({ uid: p.uid, type: p.type, x: p.x, y: p.y, r: p.r, cfg: p.cfg, fixed: p.fixed, id: p.id })), wires: G.wires, hint: G.hint }) }
-  $('#bHome').onclick = () => { stopRun(true); $('#play').classList.remove('on'); $('#home').classList.add('on'); renderHome() }
+  $('#bHome').onclick = () => { stopRun(true); $('#play').classList.remove('on'); goHome(L && L.br ? 'branches' : L && L.sandbox ? 'sand' : 'path') }
   $('#bClear').onclick = () => { if (running) return; if (!confirm('Очистить доску и начать уровень заново?')) return; LS.set('iit-mast-b-' + L.id, null); try { localStorage.removeItem('iit-mast-b-' + L.id) } catch {} const h = G.hint; openLevel(LI); G.hint = h; closeModal('mIntro') }
   $('#bInfo').onclick = () => showIntro()
   $('#bHint').onclick = () => {
@@ -99,13 +213,18 @@
     modal('mIntro', `<div class="k">Подсказка</div><h2>${esc(L.t)}</h2><p>${esc(L.hint)}</p><p style="color:var(--mute);font-size:13.5px">С подсказкой третья звезда не даётся — но знание важнее звёзд.</p><div class="row"><button class="pri" data-close>Понятно</button></div>`)
   }
   const SPARK = '<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#f2c464"/><stop offset="1" stop-color="#e0925a" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#sg)"/><path d="M20 6l3 10 10 4-10 4-3 10-3-10-10-4 10-4z" fill="#fff6cc"/><circle cx="16.5" cy="19" r="1.4" fill="#3a2508"/><circle cx="23.5" cy="19" r="1.4" fill="#3a2508"/><path d="M17 23.5q3 2.4 6 0" stroke="#3a2508" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'
-  const say = (txt, cls = '') => `<div class="say ${cls}">${SPARK}<div class="bub"><small>Искра</small>${txt}</div></div>`
+  const say = (txt, cls = '', who) => who === 'max' ? `<div class="say ${cls}">${MAXSVG.replace('class="maxav"', 'class="spark max"')}<div class="bub"><small>Макс</small>${txt}</div></div>` : `<div class="say ${cls}">${SPARK}<div class="bub"><small>Искра</small>${txt}</div></div>`
   function showIntro() {
-    const c = L.sandbox ? null : CH[L.ch]
+    const c = L.sandbox ? null : L.br ? brOf(L.br) : CH[L.ch]
     const nt = (L.tools || []).filter(t => PD[t])
-    modal('mIntro', `<div class="k" style="color:${c ? c.c : 'var(--gold)'}">${L.sandbox ? 'Песочница' : 'Глава ' + L.n + ' из 108 · ' + esc(c.t)}</div><h2>${esc(L.t)}</h2>${L.story ? say(esc(L.story)) : ''}<p>${esc(L.intro)}</p>${nt.length ? `<div class="newt">${nt.map(t => `<span><canvas data-t="${t}" width="64" height="64"></canvas><b>Новинка: ${esc(PD[t].n)}</b><small>${esc(PD[t].d)}</small></span>`).join('')}</div>` : ''}${L.goals.length ? `<ul>${L.goals.map(g => `<li>🎯 ${esc(g.txt)}</li>`).join('')}${L.sep ? '<li>⛔ Цепи не соединять проводами между собой</li>' : ''}${L.use ? `<li>🔧 Обязательно задействуй: ${L.use.map(t => esc(PD[t].n)).join(', ')}</li>` : ''}</ul>` : ''}${L.sandbox ? '' : `<div class="facets9">Грань прохождения — до 9: цель (3) · норма деталей · без подсказки · с первого запуска · быстро · без сгоревших деталей · с мультиметром</div>`}<div class="row">${c ? `<button data-book="${L.book}">Глава ${L.book} в книге ↗</button>` : ''}<button class="pri" data-close>Поехали!</button></div>`)
+    modal('mIntro', `<div class="k" style="color:${c ? c.c : 'var(--gold)'}">${L.sandbox ? 'Своя мастерская' : L.br ? esc(c.t) + ' · ' + L.bn : 'Глава ' + L.n + ' из 108 · ' + esc(c.t)}</div><h2>${esc(L.t)}</h2>${L.story ? say(esc(L.story), '', L.br ? 'max' : '') : ''}${L.lim ? `<div class="facets9" style="border-color:var(--gold);color:var(--ink2)">🏆 Условие испытания: ${L.lim.time ? 'механизм должен сработать не позже ' + L.lim.time + ' с' : 'ровно ' + L.lim.parts + ' деталей и проводов, ни одной больше'}</div>` : ''}<p>${esc(L.intro)}</p>${nt.length ? `<div class="newt">${nt.map(t => `<span><canvas data-t="${t}" width="64" height="64"></canvas><b>Новинка: ${esc(PD[t].n)}</b><small>${esc(PD[t].d)}</small></span>`).join('')}</div>` : ''}${L.goals.length ? `<ul>${L.goals.map(g => `<li>🎯 ${esc(g.txt)}</li>`).join('')}${L.sep ? '<li>⛔ Цепи не соединять проводами между собой</li>' : ''}${L.use ? `<li>🔧 Обязательно задействуй: ${L.use.map(t => esc(PD[t].n)).join(', ')}</li>` : ''}</ul>` : ''}${L.sandbox ? '' : `<div class="facets9">Грань прохождения — до 9: цель (3) · норма деталей · без подсказки · с первого запуска · быстро · без сгоревших деталей · с мультиметром</div>`}<div class="row">${c && !L.br ? `<button data-book="${L.book}">Глава ${L.book} в книге ↗</button>` : ''}<button class="pri" data-close>Поехали!</button></div>`)
     $$('#mIntroB canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, true))
     const b = $('#mIntroB [data-book]'); if (b) b.onclick = () => toBook(+b.dataset.book)
+  }
+  function showBranch(id, then) {
+    const b = brOf(id); PROG.seen['b_' + id] = 1; saveProg()
+    modal('mIntro', `<div class="chrev" style="--c:${b.c}"><div class="fibbig"><b style="font-size:46px">${b.icon}</b><small>новая ветка · ${LV.filter(q => q.br === id).length} уровней</small></div><h2>${esc(b.t)}</h2>${say(esc(b.say), 'big', 'max')}<div class="row"><button class="pri" id="chGo">Поехали</button></div></div>`)
+    SND.ach(); $('#chGo').onclick = () => { closeModal('mIntro'); then && then() }
   }
   function showChapter(ci, then) {
     const c = CH[ci]; PROG.seen[ci] = 1; saveProg()
@@ -217,6 +336,19 @@
       case 'mirror': case 'splitter': { tile(c, 1, 1, '#1e2534'); const g = c.createLinearGradient(.15, .85, .85, .15); g.addColorStop(0, p.type === 'mirror' ? '#9fb4d8' : '#9fe0ff'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, p.type === 'mirror' ? '#7d93bb' : '#7fcfe8'); c.strokeStyle = g; c.lineWidth = p.type === 'mirror' ? .09 : .06; if (p.type === 'splitter') c.globalAlpha = .75; c.beginPath(); c.moveTo(.16, .84); c.lineTo(.84, .16); c.stroke(); c.globalAlpha = 1; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .03; c.beginPath(); c.moveTo(.2, .9); c.lineTo(.9, .2); c.stroke(); if (p.type === 'splitter') { c.fillStyle = 'rgba(159,224,255,.18)'; c.beginPath(); c.arc(.5, .5, .2, 0, TAU); c.fill() } break }
       case 'spring': { const b = run && s.boing ? (s.boing = Math.max(0, s.boing - .04)) : 0; c.fillStyle = '#2a3042'; rr(c, .06, .86, .88, .1, .03); c.fill(); c.strokeStyle = '#9aa1b2'; c.lineWidth = .04; c.beginPath(); const top = .42 + b * .2; for (let i = 0; i <= 8; i++) { const y = .86 - (.86 - top) * i / 8; c.lineTo(i % 2 ? .3 : .7, y) } c.stroke(); c.fillStyle = '#5fd0bf'; rr(c, .08, top - .06, .84, .08, .04); c.fill(); c.fillStyle = PAL.label; c.font = '700 .12px Onest, Inter'; c.textAlign = 'center'; c.fillText('k' + (p.cfg.k || 11), .5, .3); break }
       case 'peltier': { tile(c, 1, 1, '#2b3043'); leads(c, d); const T0 = s.T || 20, k = Math.min(1, Math.max(0, (T0 - 20) / 150)); c.fillStyle = `rgb(${120 + 135 * k},${150 - 60 * k},${200 - 150 * k})`; rr(c, .22, .26, .56, .2, .03); c.fill(); c.fillStyle = '#5f8fd0'; rr(c, .22, .54, .56, .2, .03); c.fill(); c.fillStyle = '#e8e8e8'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) c.fillRect(.27 + i * .13, .47 + j * .0, .05, .07); c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 .11px Inter'; c.textAlign = 'center'; c.fillText('ΔT', .5, .4); break }
+      case 'tap': { c.fillStyle = '#8b97ab'; rr(c, .1, .3, .8, .26, .1); c.fill(); c.fillStyle = '#6b7588'; rr(c, .38, .5, .24, .4, .06); c.fill(); const op = run ? s.closed : p.cfg.on; c.fillStyle = op ? '#32ade6' : '#e0563f'; c.beginPath(); c.ellipse(.5, .22, .22, .08, 0, 0, TAU); c.fill(); c.fillStyle = '#4a5468'; c.fillRect(.47, .22, .06, .1); if (op && run) { c.fillStyle = 'rgba(80,170,255,.8)'; c.fillRect(.46, .9, .08, .1) } break }
+      case 'valve': { tile(c, 1, 1, '#2b3346'); leads(c, d); c.fillStyle = '#8b97ab'; rr(c, .38, .55, .24, .45, .05); c.fill(); c.fillStyle = '#6c7386'; rr(c, .28, .2, .44, .34, .05); c.fill(); c.strokeStyle = '#e0925a'; c.lineWidth = .025; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(.31 + i * .07, .2); c.lineTo(.31 + i * .07, .54); c.stroke() } if (run && s.open) { glow(c, .5, .9, .3, 'rgba(80,170,255,A)', .7) } break }
+      case 'vessel': { const lv = Math.min(1, (s.w || 0) / 40); c.fillStyle = 'rgba(80,170,255,.75)'; if (lv > 0) { c.fillRect(.12, .92 - .7 * lv, .76, .7 * lv) } c.strokeStyle = '#8b97ab'; c.lineWidth = .07; c.beginPath(); c.moveTo(.1, .2); c.lineTo(.12, .94); c.lineTo(.88, .94); c.lineTo(.9, .2); c.stroke(); c.strokeStyle = '#6b7588'; c.lineWidth = .03; c.beginPath(); c.arc(.5, .22, .42, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); break }
+      case 'pot': { const need = p.cfg.need || 25, g = Math.min(1, (s.w || 0) / need), T0 = run ? (performance.now() / 1000) : 0; c.fillStyle = '#c9744a'; c.beginPath(); c.moveTo(.18, .55); c.lineTo(.82, .55); c.lineTo(.74, .95); c.lineTo(.26, .95); c.closePath(); c.fill(); c.fillStyle = '#a95f3a'; c.fillRect(.16, .52, .68, .08); c.fillStyle = '#5a3a20'; c.fillRect(.22, .5, .56, .04); const hgt = .12 + .3 * g; c.strokeStyle = '#3fae5a'; c.lineWidth = .045; c.beginPath(); c.moveTo(.5, .52); c.quadraticCurveTo(.46 + Math.sin(T0 * 2) * .02, .52 - hgt / 2, .5, .52 - hgt); c.stroke(); c.fillStyle = '#4cc56a'; c.beginPath(); c.ellipse(.4, .5 - hgt * .4, .09, .04, -.6, 0, TAU); c.ellipse(.6, .5 - hgt * .55, .09, .04, .6, 0, TAU); c.fill(); if (g >= 1) { for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + T0 * .5; c.fillStyle = k % 2 ? '#ff8fb1' : '#ff6b9a'; c.beginPath(); c.ellipse(.5 + Math.cos(a) * .08, .52 - hgt + Math.sin(a) * .08, .07, .04, a, 0, TAU); c.fill() } c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(.5, .52 - hgt, .05, 0, TAU); c.fill() } else if (g < .3) { c.fillStyle = 'rgba(160,120,60,.7)'; c.beginPath(); c.arc(.5, .52 - hgt, .04, 0, TAU); c.fill() } break }
+      case 'kettle': { const w = run ? (s.w || 0) : (p.cfg.w || 0), lv = Math.min(1, w / 20), Tw = s.Tw || 20, k = Math.min(1, Math.max(0, (Tw - 20) / 80)); if (lv > 0) { c.fillStyle = `rgba(${80 + 150 * k},${170 - 60 * k},${255 - 120 * k},.8)`; c.fillRect(.17, .88 - .55 * lv, .66, .55 * lv); if (s.boil) for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(.25 + Math.random() * .5, .88 - Math.random() * .5 * lv, .03, 0, TAU); c.fill() } } c.strokeStyle = '#5b6478'; c.lineWidth = .07; c.beginPath(); c.moveTo(.12, .3); c.lineTo(.16, .9); c.lineTo(.84, .9); c.lineTo(.88, .3); c.stroke(); c.strokeStyle = '#3f4656'; c.lineWidth = .04; c.beginPath(); c.moveTo(.1, .35); c.lineTo(.02, .3); c.moveTo(.9, .35); c.lineTo(.98, .3); c.stroke(); if (run && w > 0) { c.fillStyle = PAL.label; c.font = '700 .15px Onest, Inter'; c.textAlign = 'center'; c.fillText(Math.round(Tw) + '°', .5, .2) } break }
+      case 'candle': { c.fillStyle = '#f3ead6'; rr(c, .36, .42, .28, .5, .05); c.fill(); c.fillStyle = '#d9ccaf'; c.fillRect(.36, .86, .28, .06); c.strokeStyle = '#3a2a1c'; c.lineWidth = .025; c.beginPath(); c.moveTo(.5, .42); c.lineTo(.5, .34); c.stroke(); const lit = run ? s.lit : p.cfg.lit; if (lit) { const f = Math.sin(performance.now() / 70) * .02; glow(c, .5, .22, .45, 'rgba(255,170,60,A)', .6); c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(.5, .02 + f); c.quadraticCurveTo(.64, .24, .5, .34); c.quadraticCurveTo(.36, .24, .5, .02 + f); c.fill(); c.fillStyle = '#fff4c2'; c.beginPath(); c.ellipse(.5, .26, .04, .06, 0, 0, TAU); c.fill() } else if (run && s.wasLit) { c.strokeStyle = 'rgba(150,150,150,.5)'; c.lineWidth = .02; c.beginPath(); c.moveTo(.5, .32); c.bezierCurveTo(.56, .2, .44, .12, .52, 0); c.stroke() } break }
+      case 'whistle': { const on = run && s.on; c.fillStyle = '#c9cfdb'; c.beginPath(); c.moveTo(.3, .9); c.lineTo(.7, .9); c.lineTo(.58, .3); c.lineTo(.42, .3); c.closePath(); c.fill(); c.fillStyle = '#5b6478'; c.fillRect(.45, .45, .1, .08); if (on) { c.strokeStyle = '#32ade6'; c.lineWidth = .03; for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(.5, .3, .1 * k + (performance.now() / 300 % .1), Math.PI * 1.15, Math.PI * 1.85); c.stroke() } } break }
+      case 'wheel': { const a = s.ang || 0; c.save(); c.translate(.5, .5); c.rotate(a * (p.cfg.dir ? -1 : 1)); c.strokeStyle = '#8a6a48'; c.lineWidth = .05; c.beginPath(); c.arc(0, 0, .3, 0, TAU); c.stroke(); c.fillStyle = '#b88a5a'; for (let k = 0; k < 8; k++) { c.save(); c.rotate(k * TAU / 8); c.fillRect(.24, -.04, .2, .08); c.restore() } c.fillStyle = '#5a3a20'; c.beginPath(); c.arc(0, 0, .07, 0, TAU); c.fill(); c.restore(); break }
+      case 'cloud': { const g = c.createLinearGradient(0, 0, 0, 1); g.addColorStop(0, '#6d7690'); g.addColorStop(1, '#3d4458'); c.fillStyle = g; c.beginPath(); c.arc(.55, .55, .32, 0, TAU); c.arc(1, .42, .42, 0, TAU); c.arc(1.48, .58, .32, 0, TAU); c.fill(); c.fillRect(.4, .6, 1.25, .3); if (run && (s.ct || 9) > (p.cfg.T || 2.5) - .2) glow(c, 1, .6, 1, 'rgba(200,190,255,A)', .7); break }
+      case 'rod': { tile(c); leads(c, d); c.strokeStyle = '#b9c2d3'; c.lineWidth = .05; c.beginPath(); c.moveTo(.5, .85); c.lineTo(.5, .14); c.stroke(); c.fillStyle = '#ffd27a'; c.beginPath(); c.moveTo(.5, .06); c.lineTo(.56, .2); c.lineTo(.44, .2); c.fill(); if (run && s.flash > 0) { glow(c, .5, .2, .6, 'rgba(210,200,255,A)', s.flash); s.flash -= .05 } break }
+      case 'earth': { tile(c, 1, 1, '#2e2a22'); leads(c, d); c.fillStyle = '#6b4a2c'; rr(c, .18, .5, .64, .38, .06); c.fill(); c.fillStyle = '#c87533'; c.fillRect(.33, .22, .07, .5); c.fillStyle = '#a7b3c4'; c.fillRect(.6, .22, .07, .5); c.fillStyle = PAL.label; c.font = '700 .11px Onest, Inter'; c.textAlign = 'center'; c.fillText('Cu  Zn', .5, .97); break }
+      case 'tree': { c.fillStyle = '#7a5434'; c.fillRect(.88, 1, .24, 2); const g = c.createRadialGradient(1, .7, .1, 1, .8, 1.1); g.addColorStop(0, '#6fd17f'); g.addColorStop(1, '#2f8f4a'); c.fillStyle = g; c.beginPath(); c.arc(.6, .85, .45, 0, TAU); c.arc(1.4, .85, .45, 0, TAU); c.arc(1, .5, .5, 0, TAU); c.fill(); c.fillStyle = '#ff6b5b'; [[.6, .9], [1.3, .6], [1.5, 1]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, .06, 0, TAU); c.fill() }); break }
+      case 'table': { c.fillStyle = '#b07e50'; rr(c, 0, .12, 3, .14, .04); c.fill(); c.fillStyle = '#8a5f3a'; c.fillRect(.12, .26, .08, .74); c.fillRect(2.8, .26, .08, .74); break }
       case 'sun': { const g = c.createLinearGradient(0, 0, 0, 1); g.addColorStop(0, '#6fb6ff'); g.addColorStop(1, '#bfe3ff'); rr(c, .08, .08, .84, .84, .1); c.fillStyle = g; c.fill(); glow(c, .66, .34, .45, 'rgba(255,240,170,A)', .9); c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(.66, .34, .13, 0, TAU); c.fill(); c.strokeStyle = '#e8eef8'; c.lineWidth = .05; rr(c, .08, .08, .84, .84, .1); c.stroke(); c.beginPath(); c.moveTo(.5, .08); c.lineTo(.5, .92); c.moveTo(.08, .5); c.lineTo(.92, .5); c.stroke(); break }
     }
   }
@@ -310,7 +442,7 @@
   }
   let modeT = 0
   function setMode(txt) {
-    const m = $('#mode'); const t = txt || (running ? (meterMode ? 'Нажми на деталь — увидишь напряжение, ток и мощность' : 'Нажимай выключатели · ротор можно толкнуть') : wireMode ? (pend ? 'Теперь нажми на вторую медную точку' : 'Нажми на медную точку, затем на другую. Нажми на провод — удалить') : selType ? 'Нажми на клетку, чтобы поставить: ' + PD[selType].n : (innerWidth >= 900 ? 'Выбери деталь слева. Детали можно перетаскивать' : 'Выбери деталь снизу. Перетаскивай детали пальцем'))
+    const m = $('#mode'); const t = txt || (running ? (meterMode ? 'Нажми на деталь — увидишь напряжение, ток и мощность' : G.parts.some(p => p.type === 'tap' && !p.cfg.on) ? 'Нажми на кран, чтобы пустить воду' : G.parts.some(p => p.type === 'switch') ? 'Нажимай на выключатели, чтобы замкнуть цепь' : G.parts.some(p => p.type === 'rotor') ? 'Толкни ротор пальцем' : 'Механизм работает — журнал внизу расскажет, что происходит') : wireMode ? (pend ? 'Теперь нажми на вторую медную точку' : 'Нажми на медную точку, затем на другую. Нажми на провод — удалить') : selType ? 'Нажми на клетку, чтобы поставить: ' + PD[selType].n : (innerWidth >= 900 ? 'Выбери деталь слева. Детали можно перетаскивать' : 'Выбери деталь снизу. Перетаскивай детали пальцем'))
     m.textContent = t; m.classList.add('on'); clearTimeout(modeT); modeT = setTimeout(() => m.classList.remove('on'), 3800)
   }
   $('#bWire').onclick = () => { if (running) return; wireMode = !wireMode; selType = null; pend = null; syncBtns(); renderTray(); setMode() }
@@ -359,6 +491,10 @@
     if (p.type === 'relay') it.push(['Катушка', fmtA(s.i || 0)], ['Через контакт', fmtA(s.ik || 0)])
     if (p.type === 'laser') it.push(['Луч', s.on ? 'светит' : 'нет'])
     if (p.type === 'peltier') it.push(['ΔT', ((s.T || 20) - 20).toFixed(0) + ' °C'])
+    if (p.type === 'kettle') it.push(['Вода', Math.round(s.w || 0) + ' капель'], ['Вода, °C', Math.round(s.Tw || 20)], ['Кипит', s.boil ? 'да' : 'нет'])
+    if (p.type === 'pot' || p.type === 'vessel') it.push(['Вода', (s.w || 0) + ' капель'])
+    if (p.type === 'candle') it.push(['Пламя', s.lit ? 'горит' : 'нет'])
+    if (p.type === 'wheel') it.push(['Обороты', Math.abs((s.omega || 0) * 60 / TAU).toFixed(0) + ' об/мин'])
     if (['motor', 'generator', 'fan', 'rotor'].includes(p.type)) it.push(['Обороты', Math.abs((s.omega || 0) * 60 / TAU).toFixed(0) + ' об/мин'])
     if (p.type === 'capacitor') it.push(['Частота', SIM.freq.f ? SIM.freq.f.toFixed(3) + ' Гц' : '—'], ['Колебаний', Math.floor(SIM.freq.cycles || 0)])
     if (PD[p.type].tesla && SIM.tesla) { const R = SIM.tesla; it.push(['f₁', (R.f1 / 1e3).toFixed(1) + ' кГц'], ['f₂', (R.f2 / 1e3).toFixed(1) + ' кГц'], ['Передача', Math.round(R.eta * 100) + '%'], ['Разряд', R.len.toFixed(0) + ' см']) }
@@ -380,7 +516,7 @@
   function startRun() {
     if (running) return
     G.parts.forEach(p => { if (p.type === 'switch') p.cfg.on = false })
-    SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0; G.measured = false; G.burnRun = false; G.winSim = 0; G.ev = []; G.log = null; G.logAuto = false; pend = null
+    G.timeWarn = 0; SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0; G.measured = false; G.burnRun = false; G.winSim = 0; G.ev = []; G.log = null; G.logAuto = false; pend = null
     goalState = L.goals.map(() => ({ t: 0, done: false, prog: 0 }))
     sepBad = false
     if (L.sep) { const comp = compOf(SIM), gs = L.sep.map(g => g.map(id => comp(byId(id)))); for (let a = 0; a < gs.length; a++) for (let b = a + 1; b < gs.length; b++) if (gs[a].some(x => gs[b].includes(x))) sepBad = true; if (sepBad) toastMsg('⛔', 'Цепи соединены проводом. Здесь связь — только без проводов') }
@@ -401,7 +537,7 @@
   }
   function tapRun(fx_, fy_, x, y) {
     const p = pAt(x, y); if (!p) { if (!meterMode) { selPart = null; closeInsp() } return }
-    if (!meterMode && p.type === 'switch') { p.s.closed = !p.s.closed; SND.click(); return }
+    if (!meterMode && (p.type === 'switch' || p.type === 'tap')) { p.s.closed = !p.s.closed; SND.click(); return }
     if (!meterMode && p.type === 'rotor') { const sh = SIM.shafts.find(s => s.parts.includes(p)); if (sh) { sh.omega += sh.omega < 0 ? -8 : 8 }; SND.click(); spawnBurst(E.center(p)[0], E.center(p)[1], 8, ['#f2c464']); return }
     meterView(p)
   }
@@ -429,15 +565,15 @@
     const st = 1 + (F.used <= L.par ? 1 : 0) + (G.hint ? 0 : 1)
     const prev = stars(L.id), prevGr = PROG.gr[L.id] || 0, first = !PROG.lv[L.id]
     PROG.lv[L.id] = { stars: Math.max(prev, st), used: F.used }; PROG.gr[L.id] = Math.max(prevGr, gr); saveProg()
-    const A = { l8: 'chain', l9: 'wind', m10: 'peltier', g90: 'logic', l13: 'all108' }; if (A[L.id]) unlock(A[L.id]); if (L.id === 'l4' && G.runs === 1) unlock('ohm')
+    const A = { l8: 'chain', l9: 'wind', m10: 'peltier', g90: 'logic', l13: 'all108', ga1: 'water', ki2: 'boil', na2: 'storm', na1: 'earthb' }; if (L.br === 'trials') unlock('trial'); if (L.br && LV.filter(q => q.br === L.br).every(q => PROG.lv[q.id])) unlock('br_' + L.br); if (A[L.id]) unlock(A[L.id]); if (L.id === 'l4' && G.runs === 1) unlock('ohm')
     if (gr === 9) unlock('gr9'); if (LV.filter(l => stars(l.id) === 3).length >= 5) unlock('stars')
     const done = LV.filter(l => PROG.lv[l.id]).length; if (done >= 100) unlock('hundred'); if (done >= 108) unlock('all108')
     CH.forEach((c, ci) => { if (LV.filter(l => l.ch === ci).every(l => PROG.lv[l.id])) unlock('ch' + ci) })
     SND.win(); spawnBurst(G.w / 2, G.h / 2, 60 + gr * 8, ['#f2c464', '#5fd0bf', '#b49cf5', '#ff7a6b'])
-    const nx = LV[LI + 1], newCh = nx && !nx.sandbox && nx.ch !== L.ch, pr = PRAISE[gr][Math.floor(Math.random() * 2)]
+    let nx = LV[LI + 1]; if (nx && (nx.sandbox || nx.br !== L.br)) nx = null; const newCh = nx && !nx.br && nx.ch !== L.ch, pr = PRAISE[gr][Math.floor(Math.random() * 2)]
     const ring = `<svg class="gring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>${[...Array(9)].map((_, k) => { const a0 = -Math.PI / 2 + k * TAU / 9 + .05, a1 = a0 + TAU / 9 - .1; return `<path d="M${60 + 50 * Math.cos(a0)} ${60 + 50 * Math.sin(a0)} A50 50 0 0 1 ${60 + 50 * Math.cos(a1)} ${60 + 50 * Math.sin(a1)}" fill="none" stroke="${k < gr ? (gr === 9 ? '#fff2c2' : '#f2c464') : 'transparent'}" stroke-width="9" stroke-linecap="round" style="animation-delay:${.2 + k * .09}s"/>` }).join('')}<text x="60" y="66" text-anchor="middle">${gr}</text></svg>`
-    modal('mWin', `<div class="k">Механизм работает · глава ${L.n}</div><h2>${esc(L.t)}</h2><div class="gwrap">${ring}<div><small>Грань прохождения</small><b>${GRAN[gr]}</b><span>${gr} из 9${prevGr && gr > prevGr ? ' · рекорд!' : prevGr > gr ? ' · лучшая: ' + prevGr : ''}</span><div class="bigstars sm">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}" style="animation-delay:${k * .18}s">★</span>`).join('')}</div></div></div>${say(esc(L.yay || 'Заработало!') + '<br><em>' + esc(pr) + '</em>')}<ul class="fct">${F.list.map(([t, ok, w]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}<b>+${ok ? w : 0}</b></li>`).join('')}</ul><div class="row"><button id="wStay">${gr < 9 ? 'Поднять грань' : 'Остаться'}</button>${nx && !nx.sandbox ? `<button class="pri" id="wNext">${newCh ? 'Новая глава →' : 'Дальше →'}</button>` : '<button class="pri" id="wHome">К главам</button>'}</div>`)
-    if (first && L.n % 9 === 0) setTimeout(() => toastMsg('🔢', `Глава ${L.n} — кратна девяти. Цифровой корень: 9`, 'Число'), 1600)
+    modal('mWin', `<div class="k">Механизм работает · ${L.br ? esc(brOf(L.br).t) : 'глава ' + L.n}</div><h2>${esc(L.t)}</h2><div class="gwrap">${ring}<div><small>Грань прохождения</small><b>${GRAN[gr]}</b><span>${gr} из 9${prevGr && gr > prevGr ? ' · рекорд!' : prevGr > gr ? ' · лучшая: ' + prevGr : ''}</span><div class="bigstars sm">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}" style="animation-delay:${k * .18}s">★</span>`).join('')}</div></div></div>${say(esc(L.yay || 'Заработало!') + '<br><em>' + esc(pr) + '</em>')}<ul class="fct">${F.list.map(([t, ok, w]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}<b>+${ok ? w : 0}</b></li>`).join('')}</ul><div class="row"><button id="wStay">${gr < 9 ? 'Поднять грань' : 'Остаться'}</button>${nx ? `<button class="pri" id="wNext">${newCh ? 'Новая глава →' : 'Дальше →'}</button>` : '<button class="pri" id="wHome">К главам</button>'}</div>`)
+    if (first && !L.br && L.n % 9 === 0) setTimeout(() => toastMsg('🔢', `Глава ${L.n} — кратна девяти. Цифровой корень: 9`, 'Число'), 1600)
     $('#wStay').onclick = () => { closeModal('mWin'); if (gr < 9) { stopRun(true); G.runs = 0; G.hint = G.hint; setMode('Собери ещё раз — с первого запуска, быстро и с мультиметром') } }
     if ($('#wNext')) $('#wNext').onclick = () => { closeModal('mWin'); openLevel(LI + 1) }
     if ($('#wHome')) $('#wHome').onclick = () => { closeModal('mWin'); $('#bHome').click() }
@@ -451,7 +587,7 @@
     const X = G && G.log
     if (!X) { el.classList.remove('on', 'open'); return }
     el.classList.add('on'); el.dataset.tone = X.tone
-    if (running && !G.logAuto && (X.tone !== 'ok')) { G.logAuto = true; el.classList.add('open') }
+    if (running && !G.logAuto && X.tone === 'bad') { G.logAuto = true; el.classList.add('open') }
     $('#logH span').textContent = (running ? '' : 'Последний запуск · ') + X.head
     const ic = { ok: '✓', warn: '!', bad: '✕', info: 'i' }
     $('#logB').innerHTML = (G.ev && G.ev.length ? `<div class="evs">${G.ev.map(v => `<span>${v.e} ${esc(v.t)}<small>${v.s.toFixed(1).replace('.', ',')} с</small></span>`).join('')}</div>` : '') +
@@ -475,6 +611,10 @@
       if (ev.t === 'relay') { SND.click(); unlock('relay'); logEv('🔁', 'Реле щёлкнуло: контакт ' + (ev.p.s.closed ? 'замкнулся' : 'разомкнулся')) }
       if (ev.t === 'short') { G.burnRun = true; SND.burn(); spawnBurst(x, y, 30, ['#fff', '#ffd27a', '#ff7a6b'], 3); toastMsg('⚡', 'Короткое замыкание! Смотри журнал — почему так нельзя', 'Искра'); logEv('⚡', 'Короткое замыкание батареи ' + (ev.p.id || '')) }
       if (ev.t === 'ignite') logEv('🔥', 'Фитиль загорелся')
+      if (ev.t === 'lit') { SND.ignite(); logEv('🕯️', 'Свеча зажглась') }
+      if (ev.t === 'out') { noise(.3, .08, 600); logEv('💨', 'Свеча погасла: вода отняла жар') }
+      if (ev.t === 'whistle') { tone(1800, .5, 'sine', .05, 200); logEv('🎵', 'Свисток запел') }
+      if (ev.t === 'strike') { noise(.5, .16, 300); setTimeout(() => noise(.8, .1, 120), 120); if (ev.tg && ev.tg.type === 'rod') ev.tg.s.flash = 1; logEv('⚡', 'Молния ударила в: ' + (ev.tg ? PD[ev.tg.type].n.toLowerCase() : 'землю')) }
       if (ev.t === 'launch') logEv('🎆', 'Салют взлетел!')
       if (ev.t === 'boing') { tone(300, .18, 'sine', .07, 500); unlock('spring') }
       if (ev.t === 'burn') { logEv('💥', PD[ev.p.type].n + ' перегорело'); G.burnRun = true; SND.burn(); unlock('burn'); spawnBurst(x, y, 24, ['#ffffff', '#aaa', '#ff7a6b'], 3); toastMsg('💥', PD[ev.p.type].n + ': перегорело! Слишком большой ток — посчитай по закону Ома', 'Искра') }
@@ -513,7 +653,8 @@
     const dtR = Math.min(0.05, (now - last) / 1000); last = now
     if (running && SIM) {
       acc += dtR * fast; let n = 0
-      while (acc >= 1 / 240 && n < 240) { E.step(SIM, 1 / 240); handleEvents(); acc -= 1 / 240; n++; if (!L.sandbox && checkGoals(1 / 240) && !winT) winT = now }
+      while (acc >= 1 / 240 && n < 240) { E.step(SIM, 1 / 240); handleEvents(); acc -= 1 / 240; n++; if (!L.sandbox && !winT && checkGoals(1 / 240)) { const used = G.parts.filter(p => !p.fixed).length + G.wires.length; if (L.lim && L.lim.time && G.winSim > L.lim.time) { winT = -2; toastMsg('⏱', `Сработало за ${G.winSim.toFixed(1).replace('.', ',')} с — а нужно до ${L.lim.time} с. Ищи путь короче!`, 'Испытание') } else if (L.lim && L.lim.parts && used > L.lim.parts) { winT = -2; toastMsg('🧩', `Деталей и проводов ${used}, а нужно ровно ${L.lim.parts}`, 'Испытание') } else winT = now } }
+      if (L.lim && L.lim.time && !winT && SIM.t > L.lim.time && !G.timeWarn) { G.timeWarn = 1; toastMsg('⏱', 'Время вышло! Останови и попробуй быстрее', 'Испытание') }
       SIM.parts.forEach(p => { const [cx0, cy0] = E.center(p), k = Math.floor(cy0) * G.w + Math.floor(cx0); p.s.T = SIM.heat[k]; if (p.type === 'solar') p.s.lit = Math.min(1, (SIM.light[k] || 0) / 1000) })
       buzz(G.parts.some(p => p.type === 'buzzer' && p.s && p.s.on))
       // достижения во время работы
@@ -537,6 +678,7 @@
     // доска — чертёжная бумага
     c.save(); c.shadowColor = PAL.shadow; c.shadowBlur = 26; c.shadowOffsetY = 8; rr(c, -6, -6, W + 12, H + 12, 18); const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, PAL.board1); bg.addColorStop(1, PAL.board2); c.fillStyle = bg; c.fill(); c.restore()
     c.save(); rr(c, -6, -6, W + 12, H + 12, 18); c.strokeStyle = PAL.frame; c.lineWidth = 1; c.stroke(); c.restore()
+    drawEnv(c, W, H, T)
     c.lineWidth = 1; c.strokeStyle = PAL.minor; c.beginPath(); for (let x = 0; x <= G.w * 5; x++) { if (x % 5) { c.moveTo(x * S / 5, 0); c.lineTo(x * S / 5, H) } } for (let y = 0; y <= G.h * 5; y++) { if (y % 5) { c.moveTo(0, y * S / 5); c.lineTo(W, y * S / 5) } } if (S > 40) c.stroke()
     c.strokeStyle = PAL.major; c.beginPath(); for (let x = 0; x <= G.w; x++) { c.moveTo(x * S, 0); c.lineTo(x * S, H) } for (let y = 0; y <= G.h; y++) { c.moveTo(0, y * S); c.lineTo(W, y * S) } c.stroke()
     // золотая спираль на фоне
@@ -569,6 +711,7 @@
     if (pend && !pend.grab && hover) { const [x, y] = E.termW(pend.p, pend.k); c.strokeStyle = 'rgba(255,208,162,.7)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(x * S, y * S); c.lineTo(hover[0] * S, hover[1] * S); c.stroke(); c.setLineDash([]) }
     // шары
     if (running && SIM) SIM.balls.forEach(b => { const g = c.createRadialGradient((b.x - .1) * S, (b.y - .1) * S, 1, b.x * S, b.y * S, b.r * S); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#c9cfdb'); g.addColorStop(1, '#5d6476'); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(b.x * S, (b.y + b.r * .9) * S, b.r * S * .8, b.r * S * .25, 0, 0, TAU); c.fill(); c.fillStyle = g; c.beginPath(); c.arc(b.x * S, b.y * S, b.r * S, 0, TAU); c.fill() })
+    drawFluids(c, T)
     // выделение
     if (selPart && G.parts.includes(selPart)) { const { W: w, H: h } = E.dims(selPart); c.strokeStyle = meterMode || running ? '#5fd0bf' : '#f2c464'; c.lineWidth = 2; c.setLineDash([5, 5]); c.lineDashOffset = -T * 20; rr(c, selPart.x * S + 2, selPart.y * S + 2, w * S - 4, h * S - 4, 10); c.stroke(); c.setLineDash([]) }
     // подсветка клетки для установки
@@ -579,6 +722,26 @@
     fx.forEach(f => { c.globalAlpha = Math.max(0, f.life); c.fillStyle = f.c; c.beginPath(); c.arc(f.x * S, f.y * S, Math.max(1, f.s * S), 0, TAU); c.fill() })
     rockets.forEach(r => { c.globalAlpha = 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(r.x * S, r.y * S, Math.max(2, S * .06), 0, TAU); c.fill() })
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'
+  }
+  function drawEnv(c, W, H, T) {
+    const e = G.env; if (!e || e === 'lab') return
+    c.save(); rr(c, 0, 0, W, H, 4); c.clip()
+    const dark = THEME === 'dark'
+    if (e === 'garden' || e === 'nature') {
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, dark ? '#1d2a55' : '#cfe8ff'); g.addColorStop(1, dark ? '#16203f' : '#f3f8ec'); c.fillStyle = g; c.globalAlpha = .75; c.fillRect(0, 0, W, H); c.globalAlpha = 1
+      if (e === 'nature') { c.fillStyle = dark ? 'rgba(60,90,80,.5)' : 'rgba(120,170,120,.35)'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * .7); c.quadraticCurveTo(W * .25, H * .45, W * .5, H * .68); c.quadraticCurveTo(W * .75, H * .5, W, H * .62); c.lineTo(W, H); c.fill() }
+      else { c.fillStyle = dark ? '#ffe9a8' : '#ffd25a'; c.globalAlpha = .55; c.beginPath(); c.arc(W - S * .9, S * .9, S * .45, 0, TAU); c.fill(); c.globalAlpha = 1 }
+      c.fillStyle = dark ? '#2c5a3a' : '#8fcf7a'; c.fillRect(0, H - S * .16, W, S * .16); c.fillStyle = dark ? '#3c7a4e' : '#6fbf5c'; for (let x = 0; x < W; x += S * .18) { c.beginPath(); c.moveTo(x, H - S * .14); c.lineTo(x + S * .05, H - S * .32 - Math.sin(x + T * 2) * S * .03); c.lineTo(x + S * .1, H - S * .14); c.fill() }
+    }
+    if (e === 'kitchen') { c.fillStyle = dark ? 'rgba(255,255,255,.03)' : 'rgba(120,150,190,.10)'; for (let x = 0; x < W; x += S * .5) for (let y = 0; y < H * .62; y += S * .5) if (((x + y) / (S * .5)) % 2 < 1) c.fillRect(x, y, S * .5, S * .5); c.fillStyle = dark ? 'rgba(160,110,70,.25)' : 'rgba(176,126,80,.18)'; c.fillRect(0, H * .62, W, H * .38) }
+    c.restore()
+    if (G.wind) { c.save(); c.strokeStyle = dark ? 'rgba(200,220,255,.25)' : 'rgba(80,120,170,.25)'; c.lineWidth = 1.5; c.lineCap = 'round'; for (let k = 0; k < 9; k++) { const y = ((k * 0.618) % 1) * H, x = ((T * 120 * (1 + k % 3 * .3) + k * 97) % (W + 120)) - 60; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 25, y - 6, x + 50, y); c.stroke() } c.restore() }
+  }
+  function drawFluids(c, T) {
+    if (!running || !SIM) return
+    if (SIM.water.length) { c.fillStyle = THEME === 'dark' ? 'rgba(110,190,255,.9)' : 'rgba(40,140,230,.85)'; SIM.water.forEach(q => { c.beginPath(); c.arc(q.x * S, q.y * S, Math.max(1.6, S * .085), 0, TAU); c.fill() }) }
+    if (SIM.steam.length) SIM.steam.forEach(q => { const k = Math.max(0, q.life / 2.6); c.fillStyle = `rgba(${THEME === 'dark' ? '230,235,255' : '255,255,255'},${.55 * k})`; c.beginPath(); c.arc(q.x * S, q.y * S, S * (.12 + (1 - k) * .25), 0, TAU); c.fill(); if (THEME === 'light') { c.strokeStyle = `rgba(150,160,180,${.25 * k})`; c.lineWidth = 1; c.stroke() } })
+    SIM.bolts.forEach(b => { const a = 1 - b.t / .35; c.save(); c.globalCompositeOperation = THEME === 'dark' ? 'lighter' : 'source-over'; c.strokeStyle = `rgba(190,180,255,${a})`; c.lineWidth = Math.max(2, S * .06); c.shadowColor = '#b9a8ff'; c.shadowBlur = 16; c.beginPath(); let x = b.x1, y = b.y1; c.moveTo(x * S, y * S); const n = 9; for (let i = 1; i <= n; i++) { const t = i / n; x = b.x1 + (b.x2 - b.x1) * t + (i < n ? (Math.sin((b.seed || .3) * 99 + i * 7.1) * .35) : 0); y = b.y1 + (b.y2 - b.y1) * t; c.lineTo(x * S, y * S) } c.stroke(); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = Math.max(1, S * .02); c.stroke(); c.restore() })
   }
   function drawAt(c, p, T) {
     const d = PD[p.type], { W, H } = E.dims(p)
@@ -591,8 +754,11 @@
   }
 
   /* ---------- старт ---------- */
-  renderHome()
+  let seenStory = false; try { seenStory = !!localStorage.getItem('iit-mast-story') } catch {}
+  if (seenStory || new URLSearchParams(location.search).get('lv')) renderHome(); else showStory()
   requestAnimationFrame(frame)
   const qs = new URLSearchParams(location.search); if (qs.get('lv')) { const i = LV.findIndex(l => l.id === qs.get('lv')); if (i >= 0) openLevel(i) }
+  window.__ui = { modal, closeModal, toastMsg, say, SND, PROG, saveProg, unlock, goHome, esc, LS, ac, tone, noise, stars, MAXSVG, spawnBurst: (x, y) => 0 }
+  $('#z3d').onclick = () => { $('#boardWrap').classList.toggle('d3'); SND.click() }
   window.__mast = { view: () => ({ ox, oy, S }), G: () => G, sim: () => SIM, openLevel, startRun, stopRun, newPart, persist, place: (t, x, y, r = 0, cfg) => { const p = newPart(t, x, y, r, cfg || {}); G.parts.push(p); if (G.inv && G.inv[t] != null) G.inv[t]--; return p }, wire: (a, ta, b, tb) => G.wires.push({ a: a.uid, ta, b: b.uid, tb }), byId }
 })()
