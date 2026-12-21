@@ -239,6 +239,7 @@
       if (p.type === 'buzzer') s.on = Math.abs(i) > 0.02
       if (p.type === 'heater') s.heatP = Math.max(0, s.P)
       if (p.type === 'laser') s.on = i > 0.03
+      if (p.type === 'battery' && !s.short && Math.abs(i) > 2 && Math.abs(vab) < 0.35 * (p.cfg.V || 9)) { s.short = true; S.events.push({ t: 'short', p }) }
     })
   }
   function shafts(S, dt) {

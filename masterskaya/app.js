@@ -4,6 +4,14 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
   const PD = window.M_PARTS, LV = window.M_LEVELS, CH = window.M_CHAPTERS, ACH = window.M_ACH, E = window.M_ENGINE, TW = window.M_TW || {}
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+  const THEMES = {
+    light: { board1: '#fffaf1', board2: '#f7efe1', minor: 'rgba(204,140,74,.10)', major: 'rgba(204,140,74,.22)', spiral: 'rgba(204,116,58,.14)', tileTop: '#ffffff', tileBot: '#f3ece0', tileLine: 'rgba(120,88,48,.20)', tileHi: 'rgba(255,255,255,1)', shadow: 'rgba(120,84,40,.22)', label: 'rgba(70,52,34,.58)', dot: 'rgba(70,52,34,.32)', volt: '#b4671c', heat: 1, frame: 'rgba(120,88,48,.18)', len: '#8a5a2b', lenBg: 'rgba(255,250,241,.92)', wsh: 'rgba(120,80,40,.16)' },
+    dark: { board1: '#1b2140', board2: '#141933', minor: 'rgba(160,180,255,.05)', major: 'rgba(160,180,255,.13)', spiral: 'rgba(255,205,120,.10)', tileTop: '#2c3560', tileBot: '#212849', tileLine: 'rgba(255,255,255,.12)', tileHi: 'rgba(255,255,255,.08)', shadow: 'rgba(0,0,0,.45)', label: 'rgba(255,255,255,.55)', dot: 'rgba(255,255,255,.3)', volt: '#ffd27a', heat: 1, frame: 'rgba(255,255,255,.08)', len: '#ffd9a8', lenBg: 'rgba(20,25,51,.9)', wsh: 'rgba(0,0,0,.4)' }
+  }
+  let THEME = (() => { try { return localStorage.getItem('iit-mast-theme') } catch { return null } })() || 'light', PAL = THEMES[THEME]
+  function setTheme(t) { THEME = t; PAL = THEMES[t]; document.documentElement.dataset.theme = t; try { localStorage.setItem('iit-mast-theme', t) } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f6efe3' : '#10142a'; if (typeof G !== 'undefined' && G) renderTray(); if ($('#home').classList.contains('on')) renderHome() }
+  document.documentElement.dataset.theme = THEME
+  $$('.thm').forEach(b => b.onclick = () => setTheme(THEME === 'light' ? 'dark' : 'light'))
   const GRAN = ['', '', '', 'Мера', 'Опора', 'Поток', 'Гармония', 'Глубина', 'Сила', 'Тишина']
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const TAU = Math.PI * 2
@@ -49,7 +57,7 @@
   function toolIcon(cv, t, open) {
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height)
     const k = cv.width / 44; c.scale(k, k)
-    if (!open) { c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, 4, 4, 36, 36, 10); c.fill(); c.fillStyle = '#5c6274'; c.font = '700 18px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 22, 23); return }
+    if (!open) { c.fillStyle = PAL.tileBot; rr(c, 4, 4, 36, 36, 10); c.fill(); c.fillStyle = '#5c6274'; c.font = '700 18px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 22, 23); return }
     if (t === 'magnet') { drawMagnetIcon(c); return }
     const d = PD[t], s = 40 / Math.max(d.w, d.h); c.translate(22 - d.w * s / 2, 22 - d.h * s / 2); c.scale(s, s); drawPart(c, { type: t, r: 0, cfg: newPart(t, 0, 0).cfg, s: {} }, 0, true)
   }
@@ -79,7 +87,7 @@
     $('#lvT').textContent = L.t
     selType = null; selPart = null; wireMode = false; meterMode = false; pend = null
     $('#home').classList.remove('on'); $('#play').classList.add('on')
-    renderTray(); renderGoals(); closeInsp(); syncBtns(); fit(); setMode()
+    UNDO.length = 0; G.log = null; renderTray(); renderGoals(); closeInsp(); syncBtns(); syncUndo(); fit(true); setMode(); renderLog()
     if (!L.sandbox && !PROG.seen[L.ch]) showChapter(L.ch, showIntro); else showIntro()
   }
   function persist() { if (!L) return; LS.set('iit-mast-b-' + L.id, { parts: G.parts.map(p => ({ uid: p.uid, type: p.type, x: p.x, y: p.y, r: p.r, cfg: p.cfg, fixed: p.fixed, id: p.id })), wires: G.wires, hint: G.hint }) }
@@ -118,7 +126,7 @@
     types.sort((a, b) => order.indexOf(PD[a].cat) - order.indexOf(PD[b].cat))
     types.forEach(t => { const d = PD[t]; if (!G.inv && d.cat !== lastCat) { h += `<div class="catT">${esc(d.cat)}</div>`; lastCat = d.cat } const n = avail(t); h += `<button class="it ${selType === t ? 'sel' : ''} ${n === 0 ? 'zero' : ''}" data-t="${t}" aria-label="${esc(d.n)}"><canvas width="88" height="88"></canvas><span>${esc(d.n)}</span>${G.inv ? `<em>${n}</em>` : ''}</button>` })
     if (G.inv && G.inv.magnet != null) h += `<button class="it" data-t="magnet" aria-label="Неодимовые магниты"><canvas width="88" height="88"></canvas><span>Магниты N52</span><em>${G.inv.magnet}</em></button>`
-    if (!types.length && !(G.inv && G.inv.magnet != null)) h = '<div style="color:var(--mute);font-size:13px;padding:10px 6px">Только провода: нажми «Провод».</div>'
+    if (!types.length && !(G.inv && G.inv.magnet != null)) h = '<div style="color:var(--mute);font-size:13px;padding:10px 6px">Здесь только провода: коснись медной точки, потом другой.</div>'
     $('#tray').innerHTML = h
     $$('#tray .it').forEach(b => {
       const t = b.dataset.t, cv = b.querySelector('canvas'), c = cv.getContext('2d')
@@ -136,24 +144,31 @@
   /* ---------- холст ---------- */
   const cv = $('#cv'), cx = cv.getContext('2d')
   let S = 60, DPR = 1
-  function fit() {
+  let S0 = 60, zoom = 1, ox = 0, oy = 0, VW = 300, VH = 300
+  function fit(reset) {
     if (!G) return
-    const wrap = $('#boardWrap').getBoundingClientRect(), aw = wrap.width - 16, ah = wrap.height - 8
-    S = Math.max(24, Math.min(96, Math.floor(Math.min(aw / G.w, ah / G.h))))
-    DPR = Math.min(devicePixelRatio || 1, 2.5)
-    cv.width = G.w * S * DPR; cv.height = G.h * S * DPR; cv.style.width = G.w * S + 'px'; cv.style.height = G.h * S + 'px'
+    const wrap = $('#boardWrap').getBoundingClientRect(); if (!wrap.width) return
+    VW = wrap.width; VH = wrap.height; DPR = Math.min(devicePixelRatio || 1, 2.5)
+    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); cv.style.width = VW + 'px'; cv.style.height = VH + 'px'
+    S0 = Math.max(22, Math.min(110, Math.floor(Math.min((VW - 28) / G.w, (VH - 28) / G.h))))
+    if (reset) zoom = 1
+    S = S0 * zoom; ox = (VW - G.w * S) / 2; oy = (VH - G.h * S) / 2
   }
+  function zoomAt(px, py, nz) { const wx = (px - ox) / S, wy = (py - oy) / S; zoom = Math.max(0.6, Math.min(3.5, nz)); S = S0 * zoom; ox = px - wx * S; oy = py - wy * S }
   addEventListener('resize', () => { fit() })
   new ResizeObserver(() => fit()).observe($('#boardWrap'))
+  cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, zoom * Math.exp(-e.deltaY * 0.0015)) }, { passive: false })
+  $('#zIn').onclick = () => zoomAt(VW / 2, VH / 2, zoom * 1.25); $('#zOut').onclick = () => zoomAt(VW / 2, VH / 2, zoom / 1.25); $('#zFit').onclick = () => fit(true)
 
   /* ---------- рисование ---------- */
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
   function tile(c, w = 1, h = 1, tint) {
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, tint || '#2a3245'); g.addColorStop(1, '#1b2030')
-    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 8; c.shadowOffsetY = 3
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, THEME === 'dark' && tint ? tint : PAL.tileTop); g.addColorStop(1, PAL.tileBot)
+    c.shadowColor = PAL.shadow; c.shadowBlur = 10; c.shadowOffsetY = 3
     rr(c, 0.08, 0.08, w - 0.16, h - 0.16, 0.16); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0
-    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 0.025; c.stroke()
-    c.strokeStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(0.22, 0.1); c.lineTo(w - 0.22, 0.1); c.stroke()
+    c.strokeStyle = PAL.tileLine; c.lineWidth = 0.025; c.stroke()
+    if (THEME === 'light' && tint) { c.fillStyle = ({ '#23384a': '#5fa8d3', '#2a3245': '#d1a46a', '#33293f': '#a48cf0', '#2e2a3c': '#e0925a', '#262c3e': '#a0a8b8', '#2b3346': '#6fa8ff', '#2b3043': '#e9a84a', '#2a2436': '#ff6b6b', '#1e2534': '#7cc8f0' })[tint] || tint; c.globalAlpha = .55; rr(c, .2, .12, w - .4, .05, .02); c.fill(); c.globalAlpha = 1 }
+    c.strokeStyle = PAL.tileHi; c.beginPath(); c.moveTo(0.22, 0.1); c.lineTo(w - 0.22, 0.1); c.stroke()
   }
   function leads(c, d) { c.strokeStyle = '#c98a55'; c.lineWidth = 0.05; c.lineCap = 'round'; (d.T || []).forEach(([u, v]) => { const cx0 = Math.min(Math.max(u, 0.2), d.w - 0.2), cy0 = Math.min(Math.max(v, 0.2), d.h - 0.2); c.beginPath(); c.moveTo(u, v); c.lineTo(u === 0 ? 0.22 : u === d.w ? d.w - 0.22 : u, v === 0 ? 0.22 : v === d.h ? d.h - 0.22 : v); c.stroke(); void cx0; void cy0 }) }
   function glow(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill() }
@@ -197,10 +212,10 @@
       case 'trapdoor': { c.fillStyle = '#4a5066'; c.beginPath(); c.arc(.06, .9, .05, 0, TAU); c.fill(); c.save(); c.translate(.06, .9); c.rotate(run && s.open ? 1.3 : 0); c.fillStyle = '#b07e50'; rr(c, 0, -.05, .94, .1, .03); c.fill(); c.restore(); break }
       case 'fuse': { const st = s.fire || 0; c.strokeStyle = st === 2 ? '#4a4a4a' : '#d4b06a'; c.lineWidth = .07; c.setLineDash(st === 2 ? [.05, .06] : []); c.beginPath(); c.moveTo(0, .55); c.bezierCurveTo(.3, .4, .7, .7, 1, .55); c.stroke(); c.setLineDash([]); if (run && st === 1) { const k = (s.ft || 0) / 1.2, x = k, y = .55 + Math.sin(k * Math.PI) * .0; glow(c, x, y, .4, 'rgba(255,170,60,A)', .9); c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(x, y, .06, 0, TAU); c.fill() } break }
       case 'firework': { if (run && s.launched) { c.fillStyle = '#333847'; rr(c, .3, .86, .4, .08, .03); c.fill(); break } c.fillStyle = '#7a5434'; c.fillRect(.48, .55, .04, .4); const g = c.createLinearGradient(.36, 0, .64, 0); g.addColorStop(0, '#b8323c'); g.addColorStop(.5, '#ff5d6c'); g.addColorStop(1, '#b8323c'); c.fillStyle = g; rr(c, .38, .26, .24, .4, .05); c.fill(); c.fillStyle = '#f2c464'; c.beginPath(); c.moveTo(.38, .27); c.lineTo(.5, .1); c.lineTo(.62, .27); c.closePath(); c.fill(); c.fillStyle = '#f2c464'; c.fillRect(.38, .44, .24, .04); break }
-      case 'relay': { tile(c, 2, 1, '#2b3346'); leads(c, d); c.fillStyle = '#6c7386'; rr(c, .3, .24, .5, .52, .06); c.fill(); c.strokeStyle = '#e0925a'; c.lineWidth = .025; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(.33 + i * .058, .24); c.lineTo(.33 + i * .058, .76); c.stroke() } const cl = run ? !!s.closed : !!p.cfg.nc; c.strokeStyle = '#d7dbe6'; c.lineWidth = .05; c.beginPath(); c.moveTo(1.25, .72); c.lineTo(1.25, .6); c.lineTo(cl ? 1.72 : 1.66, cl ? .3 : .12); c.stroke(); c.fillStyle = cl ? '#5fd0bf' : '#9aa1b2'; c.beginPath(); c.arc(1.75, .28, .055, 0, TAU); c.fill(); c.beginPath(); c.arc(1.25, .72, .055, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.setLineDash([.04, .04]); c.lineWidth = .02; c.beginPath(); c.moveTo(.85, .5); c.lineTo(1.4, .5); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 .13px Inter'; c.textAlign = 'center'; c.fillText(p.cfg.nc ? 'НЗ' : 'НР', 1.5, .9); if (run && Math.abs(s.i || 0) > .03) glow(c, .55, .5, .45, 'rgba(110,170,255,A)', .5); break }
+      case 'relay': { tile(c, 2, 1, '#2b3346'); leads(c, d); c.fillStyle = '#6c7386'; rr(c, .3, .24, .5, .52, .06); c.fill(); c.strokeStyle = '#e0925a'; c.lineWidth = .025; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(.33 + i * .058, .24); c.lineTo(.33 + i * .058, .76); c.stroke() } const cl = run ? !!s.closed : !!p.cfg.nc; c.strokeStyle = THEME === 'light' ? '#7a6a58' : '#d7dbe6'; c.lineWidth = .05; c.beginPath(); c.moveTo(1.25, .72); c.lineTo(1.25, .6); c.lineTo(cl ? 1.72 : 1.66, cl ? .3 : .12); c.stroke(); c.fillStyle = cl ? '#5fd0bf' : '#9aa1b2'; c.beginPath(); c.arc(1.75, .28, .055, 0, TAU); c.fill(); c.beginPath(); c.arc(1.25, .72, .055, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.setLineDash([.04, .04]); c.lineWidth = .02; c.beginPath(); c.moveTo(.85, .5); c.lineTo(1.4, .5); c.stroke(); c.setLineDash([]); c.fillStyle = PAL.label; c.font = '700 .13px Onest, Inter'; c.textAlign = 'center'; c.fillText(p.cfg.nc ? 'НЗ' : 'НР', 1.5, .9); if (run && Math.abs(s.i || 0) > .03) glow(c, .55, .5, .45, 'rgba(110,170,255,A)', .5); break }
       case 'laser': { tile(c, 1, 1, '#2a2436'); leads(c, d); c.fillStyle = '#1a1d27'; rr(c, .22, .34, .5, .32, .08); c.fill(); c.fillStyle = '#c33'; rr(c, .66, .4, .12, .2, .03); c.fill(); if (run && s.on) { glow(c, .78, .5, .35, 'rgba(255,60,60,A)', .9); c.fillStyle = '#fff'; c.beginPath(); c.arc(.78, .5, .04, 0, TAU); c.fill() } c.fillStyle = 'rgba(255,120,120,.8)'; c.beginPath(); c.moveTo(.9, .5); c.lineTo(.82, .44); c.lineTo(.82, .56); c.fill(); break }
       case 'mirror': case 'splitter': { tile(c, 1, 1, '#1e2534'); const g = c.createLinearGradient(.15, .85, .85, .15); g.addColorStop(0, p.type === 'mirror' ? '#9fb4d8' : '#9fe0ff'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, p.type === 'mirror' ? '#7d93bb' : '#7fcfe8'); c.strokeStyle = g; c.lineWidth = p.type === 'mirror' ? .09 : .06; if (p.type === 'splitter') c.globalAlpha = .75; c.beginPath(); c.moveTo(.16, .84); c.lineTo(.84, .16); c.stroke(); c.globalAlpha = 1; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .03; c.beginPath(); c.moveTo(.2, .9); c.lineTo(.9, .2); c.stroke(); if (p.type === 'splitter') { c.fillStyle = 'rgba(159,224,255,.18)'; c.beginPath(); c.arc(.5, .5, .2, 0, TAU); c.fill() } break }
-      case 'spring': { const b = run && s.boing ? (s.boing = Math.max(0, s.boing - .04)) : 0; c.fillStyle = '#2a3042'; rr(c, .06, .86, .88, .1, .03); c.fill(); c.strokeStyle = '#9aa1b2'; c.lineWidth = .04; c.beginPath(); const top = .42 + b * .2; for (let i = 0; i <= 8; i++) { const y = .86 - (.86 - top) * i / 8; c.lineTo(i % 2 ? .3 : .7, y) } c.stroke(); c.fillStyle = '#5fd0bf'; rr(c, .08, top - .06, .84, .08, .04); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '700 .12px Inter'; c.textAlign = 'center'; c.fillText('k' + (p.cfg.k || 11), .5, .3); break }
+      case 'spring': { const b = run && s.boing ? (s.boing = Math.max(0, s.boing - .04)) : 0; c.fillStyle = '#2a3042'; rr(c, .06, .86, .88, .1, .03); c.fill(); c.strokeStyle = '#9aa1b2'; c.lineWidth = .04; c.beginPath(); const top = .42 + b * .2; for (let i = 0; i <= 8; i++) { const y = .86 - (.86 - top) * i / 8; c.lineTo(i % 2 ? .3 : .7, y) } c.stroke(); c.fillStyle = '#5fd0bf'; rr(c, .08, top - .06, .84, .08, .04); c.fill(); c.fillStyle = PAL.label; c.font = '700 .12px Onest, Inter'; c.textAlign = 'center'; c.fillText('k' + (p.cfg.k || 11), .5, .3); break }
       case 'peltier': { tile(c, 1, 1, '#2b3043'); leads(c, d); const T0 = s.T || 20, k = Math.min(1, Math.max(0, (T0 - 20) / 150)); c.fillStyle = `rgb(${120 + 135 * k},${150 - 60 * k},${200 - 150 * k})`; rr(c, .22, .26, .56, .2, .03); c.fill(); c.fillStyle = '#5f8fd0'; rr(c, .22, .54, .56, .2, .03); c.fill(); c.fillStyle = '#e8e8e8'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) c.fillRect(.27 + i * .13, .47 + j * .0, .05, .07); c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 .11px Inter'; c.textAlign = 'center'; c.fillText('ΔT', .5, .4); break }
       case 'sun': { const g = c.createLinearGradient(0, 0, 0, 1); g.addColorStop(0, '#6fb6ff'); g.addColorStop(1, '#bfe3ff'); rr(c, .08, .08, .84, .84, .1); c.fillStyle = g; c.fill(); glow(c, .66, .34, .45, 'rgba(255,240,170,A)', .9); c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(.66, .34, .13, 0, TAU); c.fill(); c.strokeStyle = '#e8eef8'; c.lineWidth = .05; rr(c, .08, .08, .84, .84, .1); c.stroke(); c.beginPath(); c.moveTo(.5, .08); c.lineTo(.5, .92); c.moveTo(.08, .5); c.lineTo(.92, .5); c.stroke(); break }
     }
@@ -214,46 +229,84 @@
   function termAt(fx, fy) { let best = null, bd = 0.36; G.parts.forEach(p => PD[p.type].T.forEach((_, k) => { const [tx, ty] = E.termW(p, k), d = Math.hypot(tx - fx, ty - fy); if (d < bd) { bd = d; best = { p, k } } })); return best }
   function wirePts(w) { const a = G.parts.find(p => p.uid === w.a), b = G.parts.find(p => p.uid === w.b); if (!a || !b) return null; const [x1, y1] = E.termW(a, w.ta), [x2, y2] = E.termW(b, w.tb), dist = Math.hypot(x2 - x1, y2 - y1); return { x1, y1, x2, y2, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 + 0.12 + dist * 0.08, a, b } }
   function wireAt(fx, fy) { let best = null, bd = 0.22; G.wires.forEach(w => { const q = wirePts(w); if (!q) return; for (let t = 0; t <= 1; t += 0.05) { const x = (1 - t) * (1 - t) * q.x1 + 2 * (1 - t) * t * q.mx + t * t * q.x2, y = (1 - t) * (1 - t) * q.y1 + 2 * (1 - t) * t * q.my + t * t * q.y2, d = Math.hypot(x - fx, y - fy); if (d < bd) { bd = d; best = w } } }); return best }
-  const toCell = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / S, (e.clientY - r.top) / S] }
-  cv.addEventListener('pointerdown', e => { ac(); cv.setPointerCapture(e.pointerId); const [fx, fy] = toCell(e); ptr = { fx, fy, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false }; if (!running && !wireMode && !selType) { const p = pAt(Math.floor(fx), Math.floor(fy)); if (p && !p.fixed) drag = { p, ox: fx - p.x, oy: fy - p.y, x: p.x, y: p.y } } })
-  cv.addEventListener('pointermove', e => { const [fx, fy] = toCell(e); hover = [fx, fy]; if (!ptr) return; if (Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) > 7) ptr.moved = true; if (drag && ptr.moved) { drag.x = Math.round(fx - drag.ox); drag.y = Math.round(fy - drag.oy) } })
+  const toCell = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / S, (e.clientY - r.top - oy) / S] }
+  const PTS = new Map(); let pinch = null
+  const wiresAt = t => G.wires.filter(w => (w.a === t.p.uid && w.ta === t.k) || (w.b === t.p.uid && w.tb === t.k))
+  cv.addEventListener('pointerdown', e => {
+    ac(); cv.setPointerCapture(e.pointerId); PTS.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (PTS.size === 2) { const [a, b] = [...PTS.values()], r = cv.getBoundingClientRect(); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, ox, oy }; ptr = null; drag = null; return }
+    const [fx, fy] = toCell(e); ptr = { fx, fy, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), moved: false }
+    if (running) { ptr.pan = !pAt(Math.floor(fx), Math.floor(fy)); return }
+    const t = termAt(fx, fy); if (t && !selType) { ptr.term = t; return }
+    const p = pAt(Math.floor(fx), Math.floor(fy))
+    if (p && !p.fixed && !wireMode && !selType) drag = { p, ox: fx - p.x, oy: fy - p.y, x: p.x, y: p.y }
+    else if (!p) ptr.pan = true
+  })
+  cv.addEventListener('pointermove', e => {
+    const [fx, fy] = toCell(e); hover = [fx, fy]
+    if (PTS.has(e.pointerId)) PTS.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch && PTS.size >= 2) { const [a, b] = [...PTS.values()], r = cv.getBoundingClientRect(), d = Math.hypot(a.x - b.x, a.y - b.y), cxp = (a.x + b.x) / 2 - r.left, cyp = (a.y + b.y) / 2 - r.top; zoom = pinch.z; S = S0 * zoom; ox = pinch.ox; oy = pinch.oy; zoomAt(pinch.cx, pinch.cy, pinch.z * d / pinch.d); ox += cxp - pinch.cx; oy += cyp - pinch.cy; return }
+    if (!ptr) return
+    if (Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) > 7) ptr.moved = true
+    if (drag && ptr.moved) { drag.x = Math.round(fx - drag.ox); drag.y = Math.round(fy - drag.oy) }
+    else if (ptr.pan && ptr.moved) { ox += e.clientX - ptr.lx; oy += e.clientY - ptr.ly }
+    ptr.lx = e.clientX; ptr.ly = e.clientY
+  })
   cv.addEventListener('pointerleave', () => { hover = null })
+  cv.addEventListener('pointercancel', e => { PTS.delete(e.pointerId); pinch = null; ptr = null; drag = null })
   cv.addEventListener('pointerup', e => {
+    PTS.delete(e.pointerId)
+    if (pinch) { if (PTS.size < 2) pinch = null; ptr = null; return }
     const [fx, fy] = toCell(e), cxl = Math.floor(fx), cyl = Math.floor(fy), was = ptr; ptr = null
-    if (drag && was && was.moved) { const p = drag.p; if (fits(p, drag.x, drag.y, p.r)) { p.x = drag.x; p.y = drag.y; SND.place(); persist() } drag = null; return }
+    if (drag && was && was.moved) { const p = drag.p; if (fits(p, drag.x, drag.y, p.r) && (p.x !== drag.x || p.y !== drag.y)) { pushUndo(); p.x = drag.x; p.y = drag.y; SND.place(); persist() } drag = null; return }
     drag = null
+    if (!was || (was.moved && was.pan)) return
+    if (was.moved) return
     if (running) return tapRun(fx, fy, cxl, cyl)
-    if (wireMode) {
-      const t = termAt(fx, fy)
-      if (t) {
-        if (!pend) { pend = t; SND.click(); return }
-        if (pend.p === t.p && pend.k === t.k) { pend = null; return }
-        if (!G.wires.some(w => (w.a === pend.p.uid && w.ta === pend.k && w.b === t.p.uid && w.tb === t.k) || (w.b === pend.p.uid && w.tb === pend.k && w.a === t.p.uid && w.ta === t.k))) { G.wires.push({ a: pend.p.uid, ta: pend.k, b: t.p.uid, tb: t.k }); SND.wire(); persist(); renderGoals() }
-        pend = null; return
-      }
-      const w = wireAt(fx, fy); if (w) { G.wires = G.wires.filter(x => x !== w); SND.del(); persist(); renderGoals(); return }
-      pend = null; return
-    }
+    if (was.term) return termTap(was.term)
+    if (pend) { if (pend.grab) { pushUndo(); G.wires = G.wires.filter(w => w !== pend.grab); SND.del(); persist(); renderGoals(); toastMsg('✂️', 'Провод снят. Узлы разъединены.') } pend = null; setMode(); return }
+    if (wireMode) { const w = wireAt(fx, fy); if (w) { pushUndo(); G.wires = G.wires.filter(x => x !== w); SND.del(); persist(); renderGoals() } return }
     const p = pAt(cxl, cyl)
     if (selType && !p) { place(selType, cxl, cyl); return }
     if (p) { selPart = p; openInsp(p); return }
     selPart = null; closeInsp()
   })
+  // касание медной точки: начать провод, переподключить или снять
+  function termTap(t) {
+    if (pend) {
+      if (pend.p === t.p && pend.k === t.k) { if (pend.grab) { pend = { p: t.p, k: t.k }; SND.click(); setMode('Новый провод от этого узла — нажми на вторую точку') } else { pend = null; setMode() } return }
+      if (pend.grab) { pushUndo(); const w = pend.grab; if (pend.end === 'a') { w.a = t.p.uid; w.ta = t.k } else { w.b = t.p.uid; w.tb = t.k } if (w.a === w.b && w.ta === w.tb) G.wires = G.wires.filter(x => x !== w); SND.wire(); pend = null; persist(); renderGoals(); toastMsg('🔌', 'Переподключено · ' + wireCm(w) + ' см провода'); setMode(); return }
+      if (!G.wires.some(w => (w.a === pend.p.uid && w.ta === pend.k && w.b === t.p.uid && w.tb === t.k) || (w.b === pend.p.uid && w.tb === pend.k && w.a === t.p.uid && w.ta === t.k))) { pushUndo(); const w = { a: pend.p.uid, ta: pend.k, b: t.p.uid, tb: t.k }; G.wires.push(w); SND.wire(); persist(); renderGoals(); const cm = wireCm(w); toastMsg('〰️', `Провод ${cm} см · ${(cm / 100 * 0.034).toFixed(3).replace('.', ',')} Ом`) }
+      pend = null; setMode(); return
+    }
+    const ws = wiresAt(t)
+    if (ws.length) { const w = ws[ws.length - 1]; pend = { p: t.p, k: t.k, grab: w, end: (w.a === t.p.uid && w.ta === t.k) ? 'a' : 'b' }; SND.click(); setMode('Провод снят с узла: нажми другую точку — переподключить · пустое место — убрать · эту же — новый провод'); return }
+    pend = t; SND.click(); setMode('Теперь нажми на вторую медную точку')
+  }
+  const wireLen = w => { const q = wirePts(w); if (!q) return 0; let L = 0, px = q.x1, py = q.y1; for (let t = .1; t <= 1.001; t += .1) { const x = (1 - t) * (1 - t) * q.x1 + 2 * (1 - t) * t * q.mx + t * t * q.x2, y = (1 - t) * (1 - t) * q.y1 + 2 * (1 - t) * t * q.my + t * t * q.y2; L += Math.hypot(x - px, y - py); px = x; py = y } return L }
+  const wireCm = w => Math.max(1, Math.round(wireLen(w) * 5))
+  /* ---------- отмена ---------- */
+  const UNDO = []
+  function pushUndo() { if (!G) return; UNDO.push(JSON.stringify({ parts: G.parts.map(p => ({ uid: p.uid, type: p.type, x: p.x, y: p.y, r: p.r, cfg: p.cfg, fixed: p.fixed, id: p.id })), wires: G.wires, inv: G.inv })); if (UNDO.length > 80) UNDO.shift(); syncUndo() }
+  function syncUndo() { const b = $('#bUndo'); if (b) b.disabled = running || !UNDO.length }
+  function undo() { if (running || !UNDO.length) return; const st = JSON.parse(UNDO.pop()); G.parts = st.parts; G.wires = st.wires; G.inv = st.inv; uidN = 1 + Math.max(0, ...G.parts.map(p => p.uid)); pend = null; selPart = null; closeInsp(); persist(); renderTray(); renderGoals(); SND.del(); syncUndo(); setMode('Шаг назад') }
+  $('#bUndo').onclick = undo
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo() } })
   function place(t, x, y) {
     if (avail(t) <= 0) { toastMsg('📦', 'Таких деталей больше нет на складе'); return }
     const p = newPart(t, x, y, 0)
     const d = PD[t]; let ok = false; for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1], [-2, 0], [0, -2], [-2, -2], [-1, -2], [-2, -1]]) if (fits(p, x + dx, y + dy, 0)) { p.x = x + dx; p.y = y + dy; ok = true; break }
     if (!ok) { toastMsg('↔️', 'Здесь не помещается: ' + d.n + ' — ' + d.w + '×' + d.h); return }
-    G.parts.push(p); if (G.inv) G.inv[t]--; SND.place(); persist(); renderTray(); renderGoals()
+    pushUndo(); G.parts.push(p); if (G.inv) G.inv[t]--; SND.place(); persist(); renderTray(); renderGoals()
     if (avail(t) <= 0) { selType = null; renderTray(); setMode() }
   }
-  function removePart(p) { if (p.fixed) return; G.parts = G.parts.filter(o => o !== p); G.wires = G.wires.filter(w => w.a !== p.uid && w.b !== p.uid); if (G.inv) { G.inv[p.type] = (G.inv[p.type] || 0) + 1; if (p.type === 'rotor' && G.inv.magnet != null) G.inv.magnet += (p.cfg.mag || []).filter(Boolean).length } SND.del(); persist(); renderTray(); closeInsp(); renderGoals() }
+  function removePart(p) { if (p.fixed) return; pushUndo(); G.parts = G.parts.filter(o => o !== p); G.wires = G.wires.filter(w => w.a !== p.uid && w.b !== p.uid); if (G.inv) { G.inv[p.type] = (G.inv[p.type] || 0) + 1; if (p.type === 'rotor' && G.inv.magnet != null) G.inv.magnet += (p.cfg.mag || []).filter(Boolean).length } SND.del(); persist(); renderTray(); closeInsp(); renderGoals() }
 
   /* ---------- режимы и кнопки ---------- */
   function syncBtns() {
     $('#bWire').classList.toggle('on', wireMode); $('#bMeter').classList.toggle('on', meterMode)
     $('#bRun').innerHTML = running ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Стоп</span>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Запуск</span>'
-    $('#bFast').textContent = '×' + fast; $('#bWire').disabled = running; $('#bClear').disabled = running
+    $('#bFast').textContent = '×' + fast; $('#bWire').disabled = running; $('#bClear').disabled = running; syncUndo()
   }
   let modeT = 0
   function setMode(txt) {
@@ -281,9 +334,9 @@
     h += `<div class="real"><b>В реальности:</b> ${esc(d.real)}</div>`
     if (!p.fixed) h += `<div class="irow"><button id="iRot">⟳ Повернуть</button><button id="iDel">Убрать</button></div>`
     el.innerHTML = h; el.classList.add('on'); $('#insX').onclick = closeInsp
-    $$('#insp [data-k]').forEach(b => b.onclick = () => { const v = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; p.cfg[b.dataset.k] = v; SND.click(); persist(); openInsp(p) })
-    $$('#insp [data-slot]').forEach(g => g.onclick = () => { const i = +g.dataset.slot; if (!p.cfg.mag[i]) { if (G.inv && (G.inv.magnet || 0) <= 0) { toastMsg('🧲', 'Магниты кончились'); return } p.cfg.mag[i] = true; if (G.inv) G.inv.magnet-- } else { p.cfg.mag[i] = false; if (G.inv) G.inv.magnet++ } SND.click(); persist(); renderTray(); openInsp(p) })
-    if ($('#iRot')) $('#iRot').onclick = () => { const r = (p.r + 1) % 4; let ok = fits(p, p.x, p.y, r); if (ok) { p.r = r; SND.click(); persist() } else toastMsg('↔️', 'Повернуть не выходит: мешают соседи или край доски') }
+    $$('#insp [data-k]').forEach(b => b.onclick = () => { pushUndo(); const v = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; p.cfg[b.dataset.k] = v; SND.click(); persist(); openInsp(p) })
+    $$('#insp [data-slot]').forEach(g => g.onclick = () => { pushUndo(); const i = +g.dataset.slot; if (!p.cfg.mag[i]) { if (G.inv && (G.inv.magnet || 0) <= 0) { toastMsg('🧲', 'Магниты кончились'); return } p.cfg.mag[i] = true; if (G.inv) G.inv.magnet-- } else { p.cfg.mag[i] = false; if (G.inv) G.inv.magnet++ } SND.click(); persist(); renderTray(); openInsp(p) })
+    if ($('#iRot')) $('#iRot').onclick = () => { const r = (p.r + 1) % 4; let ok = fits(p, p.x, p.y, r); if (ok) { pushUndo(); p.r = r; SND.click(); persist() } else toastMsg('↔️', 'Повернуть не выходит: мешают соседи или край доски') }
     if ($('#iDel')) $('#iDel').onclick = () => removePart(p)
   }
 
@@ -323,11 +376,11 @@
   }
 
   /* ---------- запуск ---------- */
-  let goalState = [], winT = 0, sepBad = false
+  let goalState = [], winT = 0, sepBad = false, SIM_last = false, logT = 0
   function startRun() {
     if (running) return
     G.parts.forEach(p => { if (p.type === 'switch') p.cfg.on = false })
-    SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0; G.measured = false; G.burnRun = false; G.winSim = 0
+    SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0; G.measured = false; G.burnRun = false; G.winSim = 0; G.ev = []; G.log = null; G.logAuto = false; pend = null
     goalState = L.goals.map(() => ({ t: 0, done: false, prog: 0 }))
     sepBad = false
     if (L.sep) { const comp = compOf(SIM), gs = L.sep.map(g => g.map(id => comp(byId(id)))); for (let a = 0; a < gs.length; a++) for (let b = a + 1; b < gs.length; b++) if (gs[a].some(x => gs[b].includes(x))) sepBad = true; if (sepBad) toastMsg('⛔', 'Цепи соединены проводом. Здесь связь — только без проводов') }
@@ -336,8 +389,8 @@
     if (L.sandbox && G.parts.length >= 15) unlock('sand')
   }
   function stopRun(silent) {
-    if (!running) return; if (!silent && !winT && L && !L.sandbox) { G.fails++; if (G.fails === 3 && !G.hint) setTimeout(() => spark('Застрял? Это нормально. Нажми 💡 — подскажу. Знание важнее звёзд.'), 400) } running = false; SIM = null; window.M_SIM = null; buzz(false)
-    G.parts.forEach(p => { delete p.s }); fx.length = 0; rockets.length = 0
+    if (!running) return; SIM_last = true; if (!silent && !winT && L && !L.sandbox) { G.fails++; if (G.fails === 3 && !G.hint) setTimeout(() => spark('Застрял? Это нормально. Нажми 💡 — подскажу. Знание важнее звёзд.'), 400) } running = false; SIM = null; window.M_SIM = null; buzz(false)
+    if (SIM_last) G.logOld = true; G.parts.forEach(p => { delete p.s }); fx.length = 0; rockets.length = 0; renderLog()
     syncBtns(); renderGoals(); if (!silent) { SND.stop(); setMode() } closeInsp()
   }
   const byId = id => G.parts.find(p => p.id === id)
@@ -391,6 +444,22 @@
   }
   function spark(txt) { toastMsg('✨', txt, 'Искра') }
 
+  /* ---------- журнал мастера ---------- */
+  function logEv(e, t) { if (!G || !G.ev) return; G.ev.unshift({ e, t: t, s: SIM ? SIM.t : 0 }); if (G.ev.length > 6) G.ev.pop(); renderLog() }
+  function renderLog() {
+    const el = $('#log'); if (!el) return
+    const X = G && G.log
+    if (!X) { el.classList.remove('on', 'open'); return }
+    el.classList.add('on'); el.dataset.tone = X.tone
+    if (running && !G.logAuto && (X.tone !== 'ok')) { G.logAuto = true; el.classList.add('open') }
+    $('#logH span').textContent = (running ? '' : 'Последний запуск · ') + X.head
+    const ic = { ok: '✓', warn: '!', bad: '✕', info: 'i' }
+    $('#logB').innerHTML = (G.ev && G.ev.length ? `<div class="evs">${G.ev.map(v => `<span>${v.e} ${esc(v.t)}<small>${v.s.toFixed(1).replace('.', ',')} с</small></span>`).join('')}</div>` : '') +
+      `<ul>${X.items.map(i => `<li class="${i.k}"><b>${ic[i.k]}</b><span>${esc(i.t)}</span></li>`).join('')}</ul>` +
+      (X.how.length ? `<div class="how"><small>Как это работает</small>${X.how.map(h => `<p>${esc(h)}</p>`).join('')}</div>` : '')
+  }
+  $('#logH').onclick = () => $('#log').classList.toggle('open')
+
   /* ---------- достижения ---------- */
   function unlock(id) { if (PROG.ach[id]) return; const a = ACH.find(x => x.id === id); if (!a) return; PROG.ach[id] = Date.now(); saveProg(); toastMsg(a.e, a.t, 'Достижение'); SND.ach() }
   let tT = 0
@@ -403,9 +472,12 @@
   function handleEvents() {
     SIM.events.forEach(ev => {
       const [x, y] = E.center(ev.p)
-      if (ev.t === 'relay') { SND.click(); unlock('relay') }
+      if (ev.t === 'relay') { SND.click(); unlock('relay'); logEv('🔁', 'Реле щёлкнуло: контакт ' + (ev.p.s.closed ? 'замкнулся' : 'разомкнулся')) }
+      if (ev.t === 'short') { G.burnRun = true; SND.burn(); spawnBurst(x, y, 30, ['#fff', '#ffd27a', '#ff7a6b'], 3); toastMsg('⚡', 'Короткое замыкание! Смотри журнал — почему так нельзя', 'Искра'); logEv('⚡', 'Короткое замыкание батареи ' + (ev.p.id || '')) }
+      if (ev.t === 'ignite') logEv('🔥', 'Фитиль загорелся')
+      if (ev.t === 'launch') logEv('🎆', 'Салют взлетел!')
       if (ev.t === 'boing') { tone(300, .18, 'sine', .07, 500); unlock('spring') }
-      if (ev.t === 'burn') { G.burnRun = true; SND.burn(); unlock('burn'); spawnBurst(x, y, 24, ['#ffffff', '#aaa', '#ff7a6b'], 3); toastMsg('💥', PD[ev.p.type].n + ': перегорело! Слишком большой ток — посчитай по закону Ома', 'Искра') }
+      if (ev.t === 'burn') { logEv('💥', PD[ev.p.type].n + ' перегорело'); G.burnRun = true; SND.burn(); unlock('burn'); spawnBurst(x, y, 24, ['#ffffff', '#aaa', '#ff7a6b'], 3); toastMsg('💥', PD[ev.p.type].n + ': перегорело! Слишком большой ток — посчитай по закону Ома', 'Искра') }
       if (ev.t === 'ignite') SND.ignite()
       if (ev.t === 'launch') { rockets.push({ x, y: y - .2, vy: -9, t: 0 }); SND.ignite(); unlock('salute') }
     })
@@ -449,6 +521,7 @@
       if (SIM.beamHit && SIM.beamHit.size) unlock('laser')
       if (SIM.tesla && SIM.tesla.ok) { if (SIM.tesla.det < 0.02 && SIM.tesla.len > 10) unlock('tesla'); if (SIM.tesla.len >= 100) unlock('meter1'); if (Math.random() < .15) noise(.04, .05, 3000 + Math.random() * 2000) }
       renderGoalsThrottled(now)
+      if (now - logT > 600 && SIM.t > 0.35) { logT = now; G.log = window.M_EXPLAIN(SIM, G, L); renderLog() }
       if (winT > 0 && now - winT > 1200 && !$('#mWin').classList.contains('on')) { winT = -1; win() }
       if (selPart && (meterMode || $('#mtr'))) updMeter()
     }
@@ -460,12 +533,14 @@
 
   function draw(T) {
     if (!G) return
-    const c = cx; c.setTransform(DPR, 0, 0, DPR, 0, 0); const W = G.w * S, H = G.h * S
-    // доска
-    const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1a2030'); bg.addColorStop(1, '#121621'); c.fillStyle = bg; c.fillRect(0, 0, W, H)
-    c.fillStyle = 'rgba(255,255,255,.07)'; for (let x = 0; x <= G.w; x++) for (let y = 0; y <= G.h; y++) { c.beginPath(); c.arc(x * S, y * S, 1.3, 0, TAU); c.fill() }
+    const c = cx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH); c.setTransform(DPR, 0, 0, DPR, DPR * ox, DPR * oy); const W = G.w * S, H = G.h * S
+    // доска — чертёжная бумага
+    c.save(); c.shadowColor = PAL.shadow; c.shadowBlur = 26; c.shadowOffsetY = 8; rr(c, -6, -6, W + 12, H + 12, 18); const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, PAL.board1); bg.addColorStop(1, PAL.board2); c.fillStyle = bg; c.fill(); c.restore()
+    c.save(); rr(c, -6, -6, W + 12, H + 12, 18); c.strokeStyle = PAL.frame; c.lineWidth = 1; c.stroke(); c.restore()
+    c.lineWidth = 1; c.strokeStyle = PAL.minor; c.beginPath(); for (let x = 0; x <= G.w * 5; x++) { if (x % 5) { c.moveTo(x * S / 5, 0); c.lineTo(x * S / 5, H) } } for (let y = 0; y <= G.h * 5; y++) { if (y % 5) { c.moveTo(0, y * S / 5); c.lineTo(W, y * S / 5) } } if (S > 40) c.stroke()
+    c.strokeStyle = PAL.major; c.beginPath(); for (let x = 0; x <= G.w; x++) { c.moveTo(x * S, 0); c.lineTo(x * S, H) } for (let y = 0; y <= G.h; y++) { c.moveTo(0, y * S); c.lineTo(W, y * S) } c.stroke()
     // золотая спираль на фоне
-    c.save(); c.strokeStyle = 'rgba(242,196,100,.05)'; c.lineWidth = 1.5; c.beginPath(); const cxs = W * .62, cys = H * .62; for (let a = 0; a < 5 * TAU; a += .05) { const r = 2 * Math.pow(1.3063, a); if (r > Math.max(W, H)) break; c.lineTo(cxs + r * Math.cos(a), cys + r * Math.sin(a)) } c.stroke(); c.restore()
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); c.strokeStyle = PAL.spiral; c.lineWidth = 1.5; c.beginPath(); const cxs = W * .62, cys = H * .62; for (let a = 0; a < 5 * TAU; a += .05) { const r = 2 * Math.pow(1.3063, a); if (r > Math.max(W, H)) break; c.lineTo(cxs + r * Math.cos(a), cys + r * Math.sin(a)) } c.stroke(); c.restore()
     if (running && SIM) {
       // тепло
       for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const t = SIM.heat[y * G.w + x]; if (t > 35) { c.fillStyle = `rgba(255,${Math.max(60, 160 - t * .4)},60,${Math.min(.35, (t - 35) / 400)})`; c.fillRect(x * S, y * S, S, S) } }
@@ -481,14 +556,17 @@
     if (running && SIM && SIM.beams && SIM.beams.length) { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; SIM.beams.forEach(b => { [[S * .22, 'rgba(255,40,40,.16)'], [S * .09, 'rgba(255,70,70,.5)'], [Math.max(1.5, S * .025), '#ffe0e0']].forEach(([lw, col]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(b.x1 * S, b.y1 * S); c.lineTo(b.x2 * S, b.y2 * S); c.stroke() }); c.fillStyle = 'rgba(255,200,200,.9)'; c.beginPath(); c.arc(b.x2 * S, b.y2 * S, S * (.06 + .02 * Math.sin(T * 20)), 0, TAU); c.fill() }); c.restore() }
     // провода
     G.wires.forEach(w => {
+      if (pend && pend.grab === w) return
       const q = wirePts(w); if (!q) return
-      c.lineCap = 'round'; c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = Math.max(3, S * .075); c.beginPath(); c.moveTo(q.x1 * S, q.y1 * S + 2); c.quadraticCurveTo(q.mx * S, q.my * S + 2, q.x2 * S, q.y2 * S + 2); c.stroke()
+      c.lineCap = 'round'; c.strokeStyle = PAL.wsh; c.lineWidth = Math.max(3, S * .075); c.beginPath(); c.moveTo(q.x1 * S, q.y1 * S + 2); c.quadraticCurveTo(q.mx * S, q.my * S + 2, q.x2 * S, q.y2 * S + 2); c.stroke()
       const g = c.createLinearGradient(q.x1 * S, q.y1 * S, q.x2 * S, q.y2 * S); g.addColorStop(0, '#e9a26a'); g.addColorStop(.5, '#ffd0a2'); g.addColorStop(1, '#c97a44'); c.strokeStyle = g; c.lineWidth = Math.max(2.4, S * .055); c.beginPath(); c.moveTo(q.x1 * S, q.y1 * S); c.quadraticCurveTo(q.mx * S, q.my * S, q.x2 * S, q.y2 * S); c.stroke()
       if (running) { const ti = (p, k) => p.s ? (p.type === 'relay' && k >= 2 ? p.s.ik : p.s.i) : null, sg = k => (k % 2 === 0 ? -1 : 1), ia0 = ti(q.a, w.ta), ib0 = ti(q.b, w.tb), ia = ia0 != null ? ia0 * sg(w.ta) : ib0 != null ? ib0 * -sg(w.tb) : 0; const I = Math.abs(ia); if (I > 1e-3) { const sp = Math.min(2.5, .3 + I * 1.2), dir = Math.sign(ia); c.fillStyle = '#fff6c8'; for (let k = 0; k < 4; k++) { let t = ((T * sp + k / 4) % 1); if (dir < 0) t = 1 - t; const x = (1 - t) * (1 - t) * q.x1 + 2 * (1 - t) * t * q.mx + t * t * q.x2, y = (1 - t) * (1 - t) * q.y1 + 2 * (1 - t) * t * q.my + t * t * q.y2; c.beginPath(); c.arc(x * S, y * S, Math.max(1.6, S * .035), 0, TAU); c.fill() } } }
     })
     // клеммы
     G.parts.forEach(p => PD[p.type].T.forEach((_, k) => { const [x, y] = E.termW(p, k); const isP = pend && pend.p === p && pend.k === k; c.fillStyle = isP ? '#fff' : wireMode ? '#ffb070' : '#d88b4a'; c.beginPath(); c.arc(x * S, y * S, Math.max(3.2, S * (wireMode ? .085 : .06)) * (isP ? 1.3 : 1), 0, TAU); c.fill(); if (wireMode) { c.strokeStyle = 'rgba(255,176,112,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(x * S, y * S, S * .16 + Math.sin(T * 4) * 2, 0, TAU); c.stroke() } }))
-    if (pend && hover) { const [x, y] = E.termW(pend.p, pend.k); c.strokeStyle = 'rgba(255,208,162,.7)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(x * S, y * S); c.lineTo(hover[0] * S, hover[1] * S); c.stroke(); c.setLineDash([]) }
+    if (!running && (wireMode || pend)) G.wires.forEach(w => { if (pend && pend.grab === w) return; const q = wirePts(w); if (!q) return; const x = .25 * q.x1 + .5 * q.mx + .25 * q.x2, y = .25 * q.y1 + .5 * q.my + .25 * q.y2, t = wireCm(w) + ' см'; c.font = `600 ${Math.max(9, S * .15)}px Onest, Inter`; const tw = c.measureText(t).width + 8; c.fillStyle = PAL.lenBg; rr(c, x * S - tw / 2, y * S - 8, tw, 16, 8); c.fill(); c.fillStyle = PAL.len; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x * S, y * S + .5) })
+    if (pend && pend.grab && hover) { const w = pend.grab, o = pend.end === 'a' ? [w.b, w.tb] : [w.a, w.ta], op = G.parts.find(p => p.uid === o[0]); if (op) { const [x, y] = E.termW(op, o[1]); c.strokeStyle = '#e0925a'; c.setLineDash([8, 6]); c.lineWidth = Math.max(2.4, S * .05); c.beginPath(); c.moveTo(x * S, y * S); c.lineTo(hover[0] * S, hover[1] * S); c.stroke(); c.setLineDash([]); c.fillStyle = '#e0925a'; c.beginPath(); c.arc(hover[0] * S, hover[1] * S, Math.max(4, S * .07), 0, TAU); c.fill() } }
+    if (pend && !pend.grab && hover) { const [x, y] = E.termW(pend.p, pend.k); c.strokeStyle = 'rgba(255,208,162,.7)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(x * S, y * S); c.lineTo(hover[0] * S, hover[1] * S); c.stroke(); c.setLineDash([]) }
     // шары
     if (running && SIM) SIM.balls.forEach(b => { const g = c.createRadialGradient((b.x - .1) * S, (b.y - .1) * S, 1, b.x * S, b.y * S, b.r * S); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#c9cfdb'); g.addColorStop(1, '#5d6476'); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(b.x * S, (b.y + b.r * .9) * S, b.r * S * .8, b.r * S * .25, 0, 0, TAU); c.fill(); c.fillStyle = g; c.beginPath(); c.arc(b.x * S, b.y * S, b.r * S, 0, TAU); c.fill() })
     // выделение
@@ -507,14 +585,14 @@
     c.save(); c.translate((p.x + W / 2) * S, (p.y + H / 2) * S); c.rotate(p.r * Math.PI / 2); c.translate(-d.w / 2 * S, -d.h / 2 * S); c.scale(S, S)
     drawPart(c, p, T, false); c.restore()
     // подписи без поворота
-    if (p.type === 'battery') { c.fillStyle = '#f2c464'; c.font = `700 ${Math.max(9, S * .16)}px Inter`; c.textAlign = 'center'; c.fillText(p.cfg.hide ? '? В' : (p.cfg.V || 9) + ' В', (p.x + .5) * S, (p.y + .97) * S - 2) }
-    if (p.id && p.id.length <= 3 && !['ball'].includes(p.type)) { c.fillStyle = 'rgba(255,255,255,.45)'; c.font = `600 ${Math.max(8, S * .13)}px Inter`; c.textAlign = 'left'; c.fillText(p.id, (p.x + .1) * S, (p.y + .22) * S) }
-    if (p.fixed) { c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc((p.x + W - .14) * S, (p.y + .14) * S, Math.max(1.5, S * .025), 0, TAU); c.fill() }
+    if (p.type === 'battery') { c.fillStyle = PAL.volt; c.font = `700 ${Math.max(9, S * .16)}px Onest, Inter`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(p.cfg.hide ? '? В' : (p.cfg.V || 9) + ' В', (p.x + .5) * S, (p.y + .97) * S - 2) }
+    if (p.id && p.id.length <= 3 && !['ball'].includes(p.type)) { c.fillStyle = PAL.label; c.font = `600 ${Math.max(8, S * .13)}px Onest, Inter`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(p.id, (p.x + .1) * S, (p.y + .22) * S) }
+    if (p.fixed) { c.fillStyle = PAL.dot; c.beginPath(); c.arc((p.x + W - .14) * S, (p.y + .14) * S, Math.max(1.5, S * .025), 0, TAU); c.fill() }
   }
 
   /* ---------- старт ---------- */
   renderHome()
   requestAnimationFrame(frame)
   const qs = new URLSearchParams(location.search); if (qs.get('lv')) { const i = LV.findIndex(l => l.id === qs.get('lv')); if (i >= 0) openLevel(i) }
-  window.__mast = { G: () => G, sim: () => SIM, openLevel, startRun, stopRun, newPart, persist, place: (t, x, y, r = 0, cfg) => { const p = newPart(t, x, y, r, cfg || {}); G.parts.push(p); if (G.inv && G.inv[t] != null) G.inv[t]--; return p }, wire: (a, ta, b, tb) => G.wires.push({ a: a.uid, ta, b: b.uid, tb }), byId }
+  window.__mast = { view: () => ({ ox, oy, S }), G: () => G, sim: () => SIM, openLevel, startRun, stopRun, newPart, persist, place: (t, x, y, r = 0, cfg) => { const p = newPart(t, x, y, r, cfg || {}); G.parts.push(p); if (G.inv && G.inv[t] != null) G.inv[t]--; return p }, wire: (a, ta, b, tb) => G.wires.push({ a: a.uid, ta, b: b.uid, tb }), byId }
 })()
