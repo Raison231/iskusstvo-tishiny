@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тест · РаДар</title>
+<meta name="description" content="Тест системы «РаДар» Александра Ра: 10 вопросов, 12 граней, персональная карточка-разбор.">
+<meta name="theme-color" content="#0E0D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ra-ui.css">
+<style>
+.th{position:relative;padding:clamp(30px,7vw,84px) 0 30px;isolation:isolate}
+.th::before{content:"";position:absolute;inset:-80px -20vw 0;z-index:-1;background:radial-gradient(60% 70% at 78% 20%,color-mix(in srgb,var(--pc) 34%,transparent),transparent 70%),radial-gradient(40% 50% at 10% 80%,color-mix(in srgb,var(--pc) 14%,transparent),transparent 70%)}
+.tg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(18px,4vw,48px);align-items:center}@media(max-width:820px){.tg{grid-template-columns:minmax(0,1fr)}}
+.bigem{font-size:clamp(56px,10vw,96px);line-height:1;filter:drop-shadow(0 12px 30px color-mix(in srgb,var(--pc) 50%,transparent));animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px) rotate(-3deg)}}
+.th h1{font-size:clamp(46px,8.4vw,104px);margin:14px 0 10px}.th .ld{font-size:clamp(17px,2.2vw,21px);color:var(--mu);max-width:42ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}@media(max-width:520px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st4 div{border:1px solid var(--ln);border-radius:18px;padding:12px;background:var(--cd)}.st4 b{display:block;font:800 26px var(--num)}.st4 span{font-size:12px;color:var(--mu)}
+.go{display:flex;gap:10px;flex-wrap:wrap}.go .btn.pri{min-height:58px;padding:0 30px;font-size:17px;background:var(--pc);border-color:var(--pc);color:#0E0D11}
+.qrb{border-radius:28px;border:1px solid var(--ln);background:var(--ink2);padding:22px;text-align:center}:root[data-theme=light] .qrb{background:#fff}
+.qrb .qr{background:#fff;border-radius:18px;padding:12px;display:inline-block;box-shadow:0 20px 60px -20px color-mix(in srgb,var(--pc) 60%,transparent)}.qrb .qr img{display:block;width:200px;height:200px;image-rendering:pixelated}
+.qrb p{margin:12px 0 0;font-size:14px;color:var(--mu)}
+.sec{margin:40px 0}.sec h2{font-size:clamp(26px,4vw,38px);margin-bottom:14px}
+.qp{display:grid;gap:8px}.qp div{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;border:1px solid var(--ln);background:var(--cd);font-weight:700;font-size:17px}.qp i{font:800 13px var(--num);font-style:normal;color:var(--pc);margin-top:3px}
+.qp .bl{filter:blur(5px);user-select:none}
+.fac{display:flex;flex-wrap:wrap;gap:6px}.fac span{padding:7px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);background:color-mix(in srgb,var(--pc) 9%,transparent);font-size:13px;font-weight:700}
+.auth{display:flex;gap:14px;align-items:center;padding:18px;border-radius:24px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 9%,transparent),transparent)}
+.auth .ava{width:62px;height:62px}.auth b{font-size:18px}
+.more{margin:40px 0 70px}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main class="wrap" id="main"><div class="empty" style="padding:120px 0">Загружаю тест…</div></main>
+<script src="packs.js"></script><script src="ra-api.js"></script><script src="ra-shell.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), esc = raEsc, id = new URLSearchParams(location.search).get('p') || 'rentgen';
+const FN = { fail: 'Страх провала', judge: 'Страх осуждения', shine: 'Страх проявиться', delay: 'Самосаботаж', blame: 'Сброс ответственности', over: 'Гиперответственность', ctrl: 'Контроль', worth: 'Право хотеть', money: 'Деньги', bound: 'Границы', past: 'Якорь прошлого', aim: 'Ясность пути' };
+const RQ = ['Если бы завтра все забыли, кто ты, — что бы ты сделал первым?', 'Что бы ты сделал, если бы точно знал, что провала не будет?', 'Вспомни, когда что-то пошло не по плану. Кто был виноват?'];
+RAShell('tests');
+function render(PUB) {
+  const P = RA.packs(PUB), p = P.find(x => x.id === id);
+  if (!p) { $('#main').innerHTML = '<div class="empty" style="padding:120px 0">Такого теста нет. <a href="tests.html" style="text-decoration:underline">Все тесты →</a></div>'; return; }
+  document.title = `${p.n} — тест · РаДар`; document.documentElement.style.setProperty('--pc', p.c || '#E8C27A');
+  const qs = (p.q || []).map(RA_PARSE), n = (PUB && PUB.packCounts && PUB.packCounts[p.id]) || 0, live = PUB && PUB.state && PUB.state.activePack === p.id;
+  const fac = {}; qs.forEach(q => (q.o || []).forEach(o => Object.entries(o[1]).forEach(([k, w]) => { if (w > 0) fac[k] = (fac[k] || 0) + w; })));
+  const topF = Object.entries(fac).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => FN[x[0]]);
+  const prev = qs.length ? qs.slice(0, 3).map(q => q.t) : RQ, tags = [];
+  if (live) tags.push(['● В эфире', '#FF4B3E']); if (RA.isNew(p)) tags.push(['NEW', '#FF6A55']); if (p.st && RA.PST[p.st] && p.st !== 'new') tags.push(RA.PST[p.st]);
+  const url = new URL('test.html?p=' + p.id, location.href).href, start = 'rentgen.html?pack=' + encodeURIComponent(p.id) + '&go=1', other = P.filter(x => x.id !== p.id).slice(0, 3), prof = (PUB && PUB.profile) || {};
+  $('#main').innerHTML = `<section class="th"><div class="tg"><div>
+     <div class="meta">${tags.map(t => `<span class="pst" style="--pc:${t[1]}">${t[0]}</span>`).join('')}${p.au !== false ? '<span class="by"><span class="ava au" style="width:22px;height:22px"><span style="font-size:8px">Ра</span></span>Создал <b>Александр Ра</b><span class="ck">✓</span></span>' : ''}</div>
+     <div class="bigem">${esc(p.em || '✦')}</div><h1>${esc(p.n)}</h1><p class="ld">${esc(p.long || p.d || '')}</p>
+     <div class="st4"><div><b>10</b><span>вопросов</span></div><div><b>12</b><span>граней</span></div><div><b>~8</b><span>минут</span></div><div><b>${n}</b><span>уже прошли</span></div></div>
+     <div class="go"><a class="btn pri" href="${start}">Начать тест →</a><button class="btn" id="share">Поделиться</button></div>
+     <p class="mu" style="font-size:13px;margin-top:12px">Без регистрации. Можно отвечать текстом, голосом или на видео со считыванием лица. В конце — карточка-разбор.</p></div>
+    <div class="qrb"><div class="qr" id="qr"></div><p>Наведи камеру — тест откроется на телефоне</p><button class="btn sm" id="copy" style="margin-top:12px">Скопировать ссылку</button></div></div></section>
+   ${topF.length ? `<section class="sec"><div class="k">Что просвечивает этот тест</div><h2 style="margin-top:8px">Грани, которые он затрагивает</h2><div class="fac">${topF.map(f => `<span>${f}</span>`).join('')}</div></section>` : ''}
+   <section class="sec"><div class="k">Примеры вопросов</div><h2 style="margin-top:8px">Кажутся простыми. Не верь.</h2><div class="qp">${prev.map((t, i) => `<div><i>0${i + 1}</i><span>${esc(t)}</span></div>`).join('')}<div><i>04</i><span class="bl">Остальные вопросы откроются в тесте — каждый раз в новом порядке</span></div></div></section>
+   <section class="sec"><a class="auth" href="ra.html"><span class="ava au"><span>${prof.avatar ? `<img src="${esc(prof.avatar)}" alt="">` : 'Ра'}</span></span><div class="sp"><b>${esc(prof.name || 'Александр Ра')}</b> <span class="ck" style="color:var(--gold)">✓</span><div class="mu" style="font-size:14px">${esc(prof.role || 'Автор системы «РаДар»')} · автор теста</div></div><span class="btn sm">Профиль →</span></a></section>
+   ${other.length ? `<section class="sec more"><div class="k">Другие тесты</div><div class="tgrid" style="margin-top:12px">${other.map(x => raTestCard(x, PUB)).join('')}</div><p style="text-align:center;margin-top:18px"><a class="btn" href="tests.html">Все тесты →</a></p></section>` : ''}`;
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createImgTag(6, 0); } catch (e) { $('#qr').innerHTML = `<div style="width:200px;height:200px;display:grid;place-items:center;color:#0E0D11;font-size:12px;padding:10px">${esc(url)}</div>`; }
+  $('#copy').onclick = () => navigator.clipboard.writeText(url).then(() => raToast('Ссылка скопирована'));
+  $('#share').onclick = () => navigator.share ? navigator.share({ title: p.n + ' — тест РаДар', url }).catch(() => {}) : navigator.clipboard.writeText(url).then(() => raToast('Ссылка скопирована'));
+}
+render(null); RA.pub().then(render);
+})();
+</script>
+</body>
+</html>

@@ -227,6 +227,7 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
  <a class="lg" href="./" aria-label="РаДар"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар <span style="color:var(--mu);font-weight:600">· Рентген</span></a>
  <span class="sp"></span>
  <a class="ib" href="./" title="На РаДар" aria-label="На РаДар"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+ <a class="ib" href="tests.html" title="Все тесты" aria-label="Все тесты"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></a>
  <button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on1" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off1" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
  <button class="ib" id="bSet" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
 </div></header>
@@ -704,9 +705,15 @@ function raCard(el) {
   $('#folBtn').onclick = async () => { if (LS.get('ra-followed', false)) { location.href = 'ra.html'; return; } const b = $('#folBtn'); b.disabled = true; try { await RA.follow(me.name, me.contact, ST.pack ? ST.pack.id : 'test'); LS.set('ra-followed', true); b.textContent = '✓ Ты подписан'; b.classList.remove('pri'); toast('Готово! Александр увидит тебя в подписчиках'); } catch (e) { b.disabled = false; toast('Сервер пока недоступен — попробуй чуть позже'); } };
 }
 /* загрузка состояния платформы */
-RA.pub().then(p => { ST.pub = p; if (!p) return; const st = p.state || {};
+/* тематизация под выбранный тест и прямой старт со страницы теста */
+const QP = new URLSearchParams(location.search), QPK = QP.get('pack');
+function themeStart() { if (!QPK) return; const pk = RA.packs(ST.pub).find(x => x.id === QPK); if (!pk) return; ST.pack = ST.pack || pk;
+  const h = $('#start h1'); if (h) h.innerHTML = `${esc(pk.em || '')} ${esc(pk.n)}.<br><em>10 вопросов.</em><br>12 граней.`; const l = $('#start p.l'); if (l) l.textContent = pk.long || pk.d || ''; document.documentElement.style.setProperty('--ac', pk.c || '#FFB21A'); document.title = pk.n + ' · Рентген Ра'; }
+themeStart();
+if (QP.get('go') === '1') { let started = false; const go = () => { if (started) return; started = true; ST.pack = null; themeStart(); begin('simple'); }; RA.pub().then(p => { ST.pub = p; go(); }); setTimeout(go, 2500); }
+RA.pub().then(p => { ST.pub = p; themeStart(); if (!p) return; const st = p.state || {};
   if (st.announce) { const a = document.createElement('div'); a.className = 'annc'; a.innerHTML = `<b>📣</b> ${esc(st.announce)}`; $('#start').prepend(a); }
-  const strip = $('#packStrip'); if (strip) strip.innerHTML = RA.packs(p).map(x => `<a class="pkc${x.id === st.activePack ? ' on' : ''}" href="?pack=${esc(x.id)}" style="--pc:${esc(x.c || AC)}"><i>${esc(x.em || '✦')}</i><b>${esc(x.n)}</b>${x.id === st.activePack ? '<span class="liv">● в эфире</span>' : `<span>${esc(x.d || '')}</span>`}</a>`).join('');
+  const strip = $('#packStrip'); if (strip) strip.innerHTML = RA.packs(p).map(x => `<a class="pkc${x.id === st.activePack ? ' on' : ''}" href="test.html?p=${esc(x.id)}" style="--pc:${esc(x.c || AC)}"><i>${esc(x.em || '✦')}</i><b>${esc(x.n)}</b>${x.id === st.activePack ? '<span class="liv">● в эфире</span>' : `<span>${esc(x.d || '')}</span>`}</a>`).join('');
   raCard($('#raMini'));
 });
 /* ============ АРХЕТИПЫ, ЧЕРТЫ, ИНСАЙТЫ ============ */
@@ -897,7 +904,8 @@ async function result() {
   $('#dlCard').onclick = () => { const c = $('#card'); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rentgen-ra.png'; a.click(); }); };
   if ($('#dlVid')) $('#dlVid').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(ST.blob); a.download = 'rentgen-otvety.' + (/mp4/.test(ST.blob.type) ? 'mp4' : 'webm'); a.click(); };
   $('#again').onclick = () => location.reload();
-  $('#mkProf').onclick = () => { location.href = 'account.html?from=test'; };
+  $('#mkProf').onclick = () => { location.href = 'account.html?reg=1'; };
+  if (RA.session()) { const mp = $('#mkProf'); mp.textContent = 'Мой профиль →'; }
   raCard($('#raCard'));
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playAns(+b.dataset.play));
   $('#fmAll').onclick = () => { film(false); els.forEach(e => e.classList.add('on')); };

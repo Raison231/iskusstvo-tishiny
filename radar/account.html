@@ -4,25 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Профиль · РаДар</title>
-<meta name="theme-color" content="#07080A">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0E0D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ra-ui.css">
 <style>
-body{margin:0;background:radial-gradient(120% 70% at 100% 0%,#3a2706,#07080A 60%);color:#F1EEE6;font:16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh}
-.w{max-width:560px;margin:0 auto;padding:40px 20px}a{color:inherit}h1{font-size:40px;letter-spacing:-.04em;line-height:1.05;margin:10px 0}
-.k{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,238,230,.6)}
-.li{display:flex;gap:12px;padding:14px;border-radius:18px;border:1px solid rgba(241,238,230,.12);background:rgba(241,238,230,.045);margin:8px 0}.li i{font-style:normal;font-size:22px}.li b{display:block}.li span{font-size:14px;color:rgba(241,238,230,.6)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;font:700 16px Manrope;background:#FFB21A;color:#07080A;text-decoration:none;margin-top:14px}
+.auth{max-width:440px;margin:clamp(30px,8vh,80px) auto;padding:0 4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--cd);border:1px solid var(--ln);margin:20px 0 8px}.seg button{min-height:44px;border:0;border-radius:12px;background:none;font-weight:800;cursor:pointer;color:var(--mu)}.seg button.on{background:var(--fg);color:var(--bg)}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;font-size:14px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}
+.ph{padding:28px 0 8px;display:flex;gap:18px;align-items:center}.ph .ava{width:92px;height:92px;font-size:34px}
+.ph h1{font-size:clamp(28px,5vw,40px)}.ph .lg2{color:var(--mu);font-size:14px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.stats div{border:1px solid var(--ln);border-radius:18px;padding:12px;background:var(--cd)}.stats b{display:block;font:800 24px var(--num)}.stats span{font-size:12px;color:var(--mu)}
+.arch .btn{flex:none}.arch{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:22px;border:1px solid var(--ln);background:linear-gradient(120deg,color-mix(in srgb,var(--fg) 6%,transparent),transparent);margin-bottom:14px}.arch b{font-size:22px;display:block;letter-spacing:-.03em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:16px 0;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;border:0;background:none;padding:12px 14px;font-weight:800;color:var(--mu);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}.tabs button.on{color:var(--fg);border-color:var(--fg)}.tabs i{font-style:normal;background:#FF4B3E;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:4px}
+.rs{display:grid;gap:10px}.ri{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:20px;border:1px solid var(--ln);background:var(--cd)}
+.ri .em{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--pc) 16%,transparent)}.ri b{display:block}.ri span{font-size:13px;color:var(--mu)}.ri .f{font:800 20px var(--num);text-align:right}.ri .f small{display:block;font:700 11px var(--ui);color:var(--mu)}
+.pp{display:grid;gap:8px}.pu{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;border:1px solid var(--ln);background:var(--cd)}.pu .ava{width:50px;height:50px;font-size:18px}.pu b{display:block}.pu span{font-size:13px;color:var(--mu)}
+.pu.ra{border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--gold) 10%,transparent),transparent 60%)}
+.tagsel{display:flex;flex-wrap:wrap;gap:6px}
+.soon{padding:16px;border-radius:20px;border:1px dashed var(--ln);color:var(--mu);font-size:14px;margin-top:14px}
 </style>
 </head>
-<body><div class="w">
- <a href="rentgen.html">← К тестам</a>
- <div class="k" style="margin-top:24px">Профиль РаДар · скоро</div>
- <h1>Твой профиль открывается в следующем обновлении</h1>
- <p>Твои карточки уже сохраняются. Когда профили заработают, ты придумаешь логин и пароль, и всё пройденное соберётся в одном месте.</p>
- <div class="li"><i>🗂</i><div><b>Все тесты и архетипы</b><span>История прохождений и динамика радара</span></div></div>
- <div class="li"><i>⭐</i><div><b>Подписка на Александра</b><span>Новые темы, эфиры и разборы</span></div></div>
- <div class="li"><i>🌊</i><div><b>Потоки знакомств</b><span>Дружба, бизнес-партнёр, кофе в твоём городе — по тегам</span></div></div>
- <div class="li"><i>💬</i><div><b>Микрочат</b><span>Быстро связаться с тем, кто совпал по интересам</span></div></div>
- <a class="btn" href="ra.html">Подписаться на Александра</a>
-</div></body>
+<body>
+<header id="nav"></header>
+<main class="wrap" id="main"></main>
+<script src="packs.js"></script><script src="ra-api.js"></script><script src="ra-shell.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = raEsc, toast = raToast;
+const TAGS = ['Дружба', 'Бизнес-партнёр', 'Кофе и общение', 'Отношения', 'Наставник', 'Нетворкинг', 'Спорт', 'Путешествия', 'Саморазвитие', 'Инвестиции', 'Творчество', 'Эзотерика'];
+let ME = null, PUB = null, TAB = 'tests';
+const ava = (u, s = 50) => `<span class="ava" style="width:${s}px;height:${s}px;font-size:${s * .36}px">${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : esc((u.name || u.login || '?')[0].toUpperCase())}</span>`;
+const RAAVA = (s = 50) => `<span class="ava au" style="width:${s}px;height:${s}px"><span style="font-size:${s * .32}px">${PUB && PUB.profile && PUB.profile.avatar ? `<img src="${esc(PUB.profile.avatar)}" alt="">` : 'Ра'}</span></span>`;
+
+function authView() {
+  const reg = new URLSearchParams(location.search).get('reg') === '1' || RA.mine().length; let mode = reg ? 'reg' : 'login'; const me0 = RA.me() || {};
+  const draw = () => { $('#main').innerHTML = `<div class="auth"><div class="k">РаДар · профиль</div><h1 style="font-size:clamp(34px,7vw,52px);margin-top:10px">${mode === 'reg' ? 'Создай профиль' : 'С возвращением'}</h1>
+   <p class="mu">${mode === 'reg' ? (RA.mine().length ? `Твои пройденные тесты (${RA.mine().length}) сразу привяжутся к профилю.` : 'Все тесты, архетипы и динамика — в одном месте. Подписка на Александра и знакомства по интересам.') : 'Войди по логину или почте.'}</p>
+   <div class="seg"><button class="${mode === 'reg' ? 'on' : ''}" data-m="reg">Регистрация</button><button class="${mode === 'login' ? 'on' : ''}" data-m="login">Вход</button></div>
+   <form id="af">${mode === 'reg' ? `<label class="fl"><span>Имя</span><input class="f" id="aN" autocomplete="name" value="${esc(me0.name || '')}" placeholder="Как тебя зовут"></label>` : ''}
+    <label class="fl"><span>${mode === 'reg' ? 'Логин (латиница)' : 'Логин или почта'}</span><input class="f" id="aL" autocomplete="username" autocapitalize="off" placeholder="${mode === 'reg' ? 'например, maks_ra' : 'логин'}"></label>
+    ${mode === 'reg' ? '<label class="fl"><span>Почта</span><input class="f" id="aE" type="email" autocomplete="email" placeholder="для восстановления доступа"></label>' : ''}
+    <label class="fl"><span>Пароль</span><input class="f" id="aP" type="password" autocomplete="${mode === 'reg' ? 'new-password' : 'current-password'}" placeholder="минимум 6 символов"></label>
+    ${mode === 'reg' ? `<label class="fl"><span>Telegram или WhatsApp (необязательно)</span><input class="f" id="aC" value="${esc(me0.contact || '')}" placeholder="@username"></label><label class="chk"><input type="checkbox" id="aF" checked> Подписаться на Александра Ра</label>` : ''}
+    <div class="err" id="aErr"></div><button class="btn pri" style="width:100%;min-height:54px" id="aGo">${mode === 'reg' ? 'Создать профиль' : 'Войти'}</button></form></div>`;
+    $$('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+    $('#af').onsubmit = async e => { e.preventDefault(); $('#aGo').disabled = true; $('#aErr').textContent = '';
+      try { const d = { login: $('#aL').value, password: $('#aP').value }; if (mode === 'reg') Object.assign(d, { name: $('#aN').value, email: $('#aE').value, contact: $('#aC').value, followRa: $('#aF').checked });
+        await RA.auth(mode === 'reg' ? 'register' : 'login', d); if (mode === 'reg' && $('#aF') && $('#aF').checked) localStorage.setItem('ra-followed', 'true'); toast(mode === 'reg' ? 'Профиль создан 🎉' : 'Вход выполнен'); history.replaceState(null, '', 'account.html'); boot(); }
+      catch (x) { $('#aErr').textContent = x.status ? x.message : 'Сервер недоступен, попробуй позже'; $('#aGo').disabled = false; } };
+  }; draw();
+}
+
+async function boot() {
+  RAShell(''); ME = await RA.profile(); if (!ME) return authView();
+  const following = (ME.follows || []).includes('ra');
+  $('#main').innerHTML = `<section class="ph">${ava(ME, 92)}<div class="sp"><h1>${esc(ME.name || ME.login)}</h1><div class="lg2">@${esc(ME.login)}${ME.city ? ' · ' + esc(ME.city) : ''}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${RA.badge(ME.status)}${(ME.badges || []).map(b => `<span class="ra-st" style="--sc:#C9C2B6">${esc(b)}</span>`).join('')}</div></div></section>
+   ${ME.bio ? `<p style="margin:4px 0 0">${esc(ME.bio)}</p>` : ''}
+   <div class="stats"><div><b>${ME.tests || 0}</b><span>тестов</span></div><div><b>${ME.free != null ? Math.round(ME.free * 100) + '%' : '—'}</b><span>свобода</span></div><div><b>${(ME.follows || []).length}</b><span>подписки</span></div></div>
+   ${ME.arch ? `<div class="arch"><span style="font-size:30px">🧭</span><div><span class="k">твой архетип</span><b>${esc(ME.arch)}</b></div><span class="sp"></span><a class="btn sm" href="tests.html">Новый тест</a></div>` : `<div class="arch"><span style="font-size:30px">🧭</span><div><span class="k">архетип</span><b>Пройди первый тест</b></div><span class="sp"></span><a class="btn sm pri" href="tests.html">Выбрать тест</a></div>`}
+   <a class="pu ra" href="ra.html" style="margin-bottom:6px">${RAAVA(50)}<div class="sp"><b>Александр Ра <span style="color:var(--gold)">✓</span></b><span>Автор системы «РаДар»</span></div><button class="btn sm ${following ? '' : 'pri'}" id="folRa">${following ? '✓ Подписан' : 'Подписаться'}</button></a>
+   <nav class="tabs" id="tabs"></nav><section id="tab"></section>`;
+  $('#folRa').onclick = async e => { e.preventDefault(); const on = (ME.follows || []).includes('ra'); try { await RA.u('POST', '/api/me/follow', { target: 'ra', off: on }); ME.follows = on ? ME.follows.filter(x => x !== 'ra') : [...(ME.follows || []), 'ra']; localStorage.setItem('ra-followed', JSON.stringify(!on)); e.target.textContent = on ? 'Подписаться' : '✓ Подписан'; e.target.classList.toggle('pri', on); toast(on ? 'Подписка отменена' : 'Ты подписан на Александра'); } catch (x) { toast('Не получилось'); } };
+  tabs();
+}
+function tabs() {
+  const news = JSON.parse(localStorage.getItem('ra-news') || '[]'), unseen = news.filter(x => x.id > RA.newsSeen()).length;
+  const T = [['tests', 'Мои тесты'], ['news', 'Уведомления' + (unseen ? `<i>${unseen}</i>` : '')], ['people', 'Люди'], ['flow', 'Потоки'], ['set', 'Настройки']];
+  $('#tabs').innerHTML = T.map(([k, n]) => `<button class="${k === TAB ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
+  $$('[data-t]').forEach(b => b.onclick = () => { TAB = b.dataset.t; tabs(); }); VIEWS[TAB]();
+}
+const VIEWS = {};
+VIEWS.tests = async () => {
+  const el = $('#tab'); el.innerHTML = '<div class="empty">Загружаю…</div>'; let R = []; try { R = await RA.u('GET', '/api/me/results'); } catch (e) {}
+  const P = RA.packs(PUB);
+  el.innerHTML = R.length ? `<div class="rs">${R.map(r => { const p = P.find(x => x.id === r.pack) || {}; return `<a class="ri" href="test.html?p=${esc(r.pack)}" style="--pc:${esc(p.c || '#E8C27A')}"><span class="em">${esc(p.em || '✦')}</span><div><b>${esc(r.pack_title)} · ${esc(r.arch)}</b><span>${new Date(r.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })} · тормоза: ${esc((r.top || []).slice(0, 2).join(', '))}</span></div><div class="f">${Math.round(r.free * 100)}%<small>свобода</small></div></a>`; }).join('')}</div>
+   ${R.length > 1 ? `<div class="card" style="margin-top:12px"><div class="k">Динамика свободы</div>${spark(R.slice().reverse().map(r => r.free))}</div>` : ''}` : `<div class="empty">Здесь соберутся все твои тесты.<br><a class="btn pri" style="margin-top:14px" href="tests.html">Пройти первый</a></div>`;
+};
+const spark = v => { const W = 600, H = 120, mx = 1, pts = v.map((x, i) => [20 + i * (W - 40) / Math.max(1, v.length - 1), H - 20 - x / mx * (H - 40)]); return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><path d="${pts.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${p[0]}" y="${p[1] - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${Math.round(v[i] * 100)}</text>`).join('')}</svg>`; };
+VIEWS.news = async () => { const el = $('#tab'), n = await RA.news(), seen = RA.newsSeen(); el.innerHTML = n.length ? n.map(x => `<a class="ra-nw" href="${esc(x.link || '#')}" style="color:inherit">${x.id > seen ? '<i>NEW</i>' : ''}<b>${esc(x.title)}</b><span>${esc(x.text || '')}</span><small>${new Date(x.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</small></a>`).join('') : '<div class="empty">Пока тихо. Здесь появятся новые тесты и функции от Александра.</div>'; if (n[0]) RA.markNews(n[0].id); };
+VIEWS.people = async () => {
+  const el = $('#tab'); el.innerHTML = `<input class="f" id="uq" placeholder="Найти человека: имя, логин, город" style="margin-bottom:10px"><div class="pp" id="ul"></div>`;
+  const load = async q => { let L = []; try { L = await RA.call('GET', '/api/users' + (q ? '?q=' + encodeURIComponent(q) : '')); } catch (e) {}
+    $('#ul').innerHTML = (!q ? `<a class="pu ra" href="ra.html">${RAAVA(50)}<div class="sp"><b>Александр Ра <span style="color:var(--gold)">✓</span></b><span>${RA.badge('author')} · автор системы</span></div></a>` : '') + L.map(u => `<div class="pu">${ava(u)}<div class="sp"><b>${esc(u.name || u.login)} ${u.id === ME.id ? '<span class="mu" style="font-weight:600">· это ты</span>' : ''}</b><span>@${esc(u.login)}${u.city ? ' · ' + esc(u.city) : ''}${u.arch ? ' · ' + esc(u.arch) : ''}</span><div style="margin-top:4px">${RA.badge(u.status)}</div></div></div>`).join('') || '<div class="empty">Пока никого</div>'; };
+  let t; $('#uq').oninput = e => { clearTimeout(t); t = setTimeout(() => load(e.target.value.trim()), 300); }; load('');
+};
+VIEWS.flow = () => { const my = ME.tags || [];
+  $('#tab').innerHTML = `<div class="card"><div class="k">Потоки знакомств</div><h2 style="font-size:26px;margin:8px 0">Кого ты ищешь?</h2><p class="mu" style="margin:0 0 12px">Отметь интересы и город — по ним мы будем находить тебе людей с похожими запросами.</p>
+   <div class="tagsel" id="tg">${TAGS.map(t => `<button class="chip${my.includes(t) ? ' on' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <label class="fl" style="margin-top:14px"><span>Город (пусто — искать везде)</span><input class="f" id="fc" value="${esc(ME.city || '')}" placeholder="Батуми"></label><button class="btn pri" id="fs">Сохранить</button></div>
+   <div class="soon">🌊 Сами потоки и микрочаты включатся в следующем обновлении. Твои интересы уже сохранятся, и подбор сразу заработает.</div>`;
+  $$('[data-tg]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $('#fs').onclick = async () => { try { ME = { ...ME, ...await RA.u('PUT', '/api/me', { tags: $$('[data-tg].on').map(b => b.dataset.tg), city: $('#fc').value.trim() }) }; toast('Интересы сохранены'); } catch (e) { toast('Не сохранилось'); } };
+};
+VIEWS.set = () => {
+  $('#tab').innerHTML = `<div class="card"><div style="display:flex;gap:14px;align-items:center">${ava(ME, 72)}<label class="btn sm">Сменить фото<input type="file" accept="image/*" id="sf" hidden></label></div>
+   <label class="fl"><span>Имя</span><input class="f" id="sN" value="${esc(ME.name || '')}"></label><label class="fl"><span>О себе</span><textarea class="f" id="sB" rows="3" placeholder="Пара слов о себе">${esc(ME.bio || '')}</textarea></label>
+   <label class="fl"><span>Город</span><input class="f" id="sC" value="${esc(ME.city || '')}"></label><label class="fl"><span>Telegram или WhatsApp</span><input class="f" id="sT" value="${esc(ME.contact || '')}"></label><label class="fl"><span>Почта</span><input class="f" id="sE" value="${esc(ME.email || '')}"></label>
+   <button class="btn pri" id="sS">Сохранить</button></div>
+   <div class="card" style="margin-top:12px"><div class="k">Пароль</div><input class="f" type="password" id="pO" placeholder="Текущий пароль" style="margin-top:8px"><input class="f" type="password" id="pN" placeholder="Новый пароль" style="margin-top:8px"><button class="btn sm" id="pS" style="margin-top:10px">Сменить пароль</button></div>
+   <div style="display:flex;gap:8px;margin:14px 0 60px"><button class="btn" id="th">◐ Тема</button><button class="btn" id="out">Выйти</button></div>`;
+  let av = null;
+  $('#sf').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), s = 320, m = Math.min(img.width, img.height); c.width = c.height = s; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); av = c.toDataURL('image/jpeg', .85); toast('Фото выбрано — нажми «Сохранить»'); }; img.src = URL.createObjectURL(f); };
+  $('#sS').onclick = async () => { try { const d = { name: $('#sN').value.trim(), bio: $('#sB').value.trim(), city: $('#sC').value.trim(), contact: $('#sT').value.trim(), email: $('#sE').value.trim() }; if (av) d.avatar = av; await RA.u('PUT', '/api/me', d); toast('Сохранено'); boot(); } catch (e) { toast(e.message); } };
+  $('#pS').onclick = async () => { try { await RA.u('POST', '/api/me/password', { old: $('#pO').value, password: $('#pN').value }); toast('Пароль изменён'); } catch (e) { toast(e.message); } };
+  $('#th').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('ra-theme', JSON.stringify(r.dataset.theme)); };
+  $('#out').onclick = () => { RA.logout(); toast('Ты вышел'); boot(); };
+};
+RA.pub().then(p => { PUB = p; });
+boot();
+})();
+</script>
+</body>
 </html>

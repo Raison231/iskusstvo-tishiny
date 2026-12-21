@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Все тесты · РаДар</title>
+<meta name="description" content="Тесты системы «РаДар» Александра Ра: отношения, границы, страхи, деньги, успех, предназначение, семья, лидерство, самоценность. 10 вопросов, 12 граней, карточка-разбор.">
+<meta name="theme-color" content="#0E0D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ra-ui.css">
+<style>
+.hero{padding:clamp(34px,7vw,80px) 0 22px}.hero h1{font-size:clamp(42px,8vw,92px)}.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--iv0),var(--iv3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:46ch;color:var(--mu);font-size:clamp(16px,2vw,19px);margin:16px 0 0}
+.bar{display:flex;gap:10px;align-items:center;margin:26px 0 14px;flex-wrap:wrap}.bar input{flex:1;min-width:200px}
+.live{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:22px;border:1px solid color-mix(in srgb,#FF4B3E 40%,transparent);background:color-mix(in srgb,#FF4B3E 7%,transparent);margin-top:22px}
+.live i{width:10px;height:10px;border-radius:50%;background:#FF4B3E;box-shadow:0 0 0 0 #FF4B3E;animation:lv 1.6s infinite;flex:none}@keyframes lv{70%{box-shadow:0 0 0 12px transparent}}
+.live b{display:block}.live span{color:var(--mu);font-size:14px}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main class="wrap">
+ <section class="hero"><div class="k">РаДар · Александр Ра</div><h1 style="margin-top:12px">Выбери тест.<br><em>Узнай, что держит.</em></h1><p>Каждый тест — 10 вопросов, которые кажутся случайными, а на деле просвечивают 12 граней. Порядок и часть вопросов каждый раз новые.</p><div id="liveBox"></div></section>
+ <div class="bar"><input class="f" id="q" placeholder="Найти тест: деньги, отношения…"><div class="chips" id="flt"></div></div>
+ <div class="tgrid" id="grid"></div>
+ <p class="mu" style="text-align:center;margin:40px 0 60px;font-size:14px">Все тесты создаёт и обновляет Александр Ра. Новые появляются с меткой NEW — включи 🔔, чтобы не пропустить.</p>
+</main>
+<script src="packs.js"></script><script src="ra-api.js"></script><script src="ra-shell.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), esc = raEsc; let PUB = null, F = 'all';
+RAShell('tests');
+const FL = [['all', 'Все'], ['new', 'Новые'], ['hit', 'Хиты'], ['love', '❤️ Отношения'], ['money', '💰 Деньги'], ['fear', '🌑 Страхи']];
+$('#flt').innerHTML = FL.map(([k, n]) => `<button class="chip${k === F ? ' on' : ''}" data-f="${k}">${n}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+$('#q').oninput = draw;
+function draw() {
+  const q = $('#q').value.trim().toLowerCase();
+  let P = RA.packs(PUB).filter(p => !q || (p.n + ' ' + (p.d || '')).toLowerCase().includes(q));
+  if (F === 'new') P = P.filter(RA.isNew); else if (F === 'hit') P = P.filter(p => p.st === 'hit' || ((PUB && PUB.packCounts && PUB.packCounts[p.id]) || 0) > 0); else if (!['all'].includes(F)) P = P.filter(p => p.id === F);
+  const live = PUB && PUB.state && PUB.state.activePack; P.sort((a, b) => (b.id === live) - (a.id === live));
+  $('#grid').innerHTML = P.map(p => raTestCard(p, PUB)).join('') || '<div class="empty">Ничего не нашлось</div>';
+  const lp = live && RA.packs(PUB).find(p => p.id === live);
+  $('#liveBox').innerHTML = lp ? `<a class="live" href="test.html?p=${esc(lp.id)}"><i></i><div><b>Сейчас в эфире у Александра: ${esc(lp.em || '')} ${esc(lp.n)}</b><span>Пройди сейчас — твоя карточка появится прямо в трансляции</span></div></a>` : '';
+}
+draw(); RA.pub().then(p => { PUB = p; draw(); });
+})();
+</script>
+</body>
+</html>
