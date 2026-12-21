@@ -36,11 +36,8 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
 .nav .btn{min-height:42px;padding:0 18px;font-size:15px}.th{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--fg);cursor:pointer}
 @media(max-width:980px){.nav nav{display:none}.nav .btn{margin-left:auto}}
 </style>
-<header class="nav"><div class="w">
- <a class="lg" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар</a>
- <nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#pair">Совместимость</a><a href="tests.html">Тесты</a><a href="ra.html">Ра</a><a href="#tracker">Трекер</a><a href="#scan">Считывание</a><a href="#system">Система</a><a href="#products">Продукты</a><a href="#community">Сообщество</a></nav>
- <button class="th" id="th" aria-label="Тема" style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/></svg></button><a class="btn pri" href="#calc">Рассчитать</a>
-</div></header>
+<header id="nav"></header>
+<section id="acc" class="acc"></section>
 
 <style>
 .hero{padding:clamp(28px,5vw,64px) 0 30px}
@@ -62,7 +59,7 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
   <p class="l">Методика диагностики и прогнозирования модели поведения человека: цифровая психология, профайлинг и физиогномика в одной системе.</p>
   <form class="qf" id="qf"><input id="qd" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" aria-label="Дата рождения"><button class="btn pri" type="submit">Построить матрицу →</button></form>
   <p class="err" id="qe"></p><p class="hint">Расчёт мгновенный и бесплатный. Дата никуда не отправляется.</p>
-  <a class="rgx" href="tests.html"><span>NEW</span>Рентген Ра — 10 вопросов, 12 граней →</a>
+  <a class="rgx" href="tests"><span>NEW</span>Рентген Ра — 10 вопросов, 12 граней →</a>
  </div>
  <div class="radar"><canvas id="rc" aria-label="Радар четырёх чисел"></canvas></div>
 </div></section>
@@ -86,13 +83,14 @@ input{font:600 18px var(--num);}#cn{font-family:var(--ui)}input{color:inherit;mi
 <section class="tools" id="tools"><div class="w">
  <div class="k">Инструменты Александра Ра</div>
  <div class="g" style="margin-top:14px">
-  <a class="tool big" href="tests.html"><svg class="deco" viewBox="0 0 100 100" fill="none" stroke="#FFB21A" stroke-width="1.2"><circle cx="50" cy="50" r="46" stroke-dasharray="2 5"/><polygon points="50,10 70,22 88,40 80,62 66,84 50,74 32,86 18,62 12,40 28,24"/></svg>
+  <a class="tool big" href="tests"><svg class="deco" viewBox="0 0 100 100" fill="none" stroke="#FFB21A" stroke-width="1.2"><circle cx="50" cy="50" r="46" stroke-dasharray="2 5"/><polygon points="50,10 70,22 88,40 80,62 66,84 50,74 32,86 18,62 12,40 28,24"/></svg>
    <div class="k">Тренажёр · для эфиров</div><h3>Рентген Ра</h3>
    <p>10 вопросов, которые кажутся случайными, а на деле просвечивают 12 граней: страхи, самосаботаж, где ты скинул ответственность и где тащишь чужую, деньги, границы, прошлое. Ответ голосом, на видео или текстом — можно со считыванием лица.</p>
    <div class="chips"><span>12 граней</span><span>голос · видео · текст</span><span>считывание лица</span><span>режим эфира 9:16</span></div>
    <span class="go">Пройти рентген →</span></a>
   <a class="tool" href="#tracker"><div class="k">Календарь привычек</div><h3>Трекер 21 день</h3><p>Авторская таблица Ра: тело, финансы, аффирмации, знакомства, эфиры. Заполняй каждый день и смотри серию.</p><span class="go">Открыть трекер →</span></a>
-  <a class="tool" href="ra.html"><div class="k">Автор</div><h3>Александр Ра</h3><p>Страница автора: все тесты, инструменты, лента прохождений и подписка.</p><span class="go">Открыть страницу →</span></a>
+  <a class="tool" href="ra"><div class="k">Автор</div><h3>Александр Ра</h3><p>Страница автора: все тесты, инструменты, лента прохождений и подписка.</p><span class="go">Открыть страницу →</span></a>
+  <a class="tool" href="https://ra-dar.club/cabinet"><div class="k">Личный кабинет</div><h3>Твой архетип</h3><p>Бесплатный разбор по дате рождения, 84 психотипа, челленджи 3 · 7 · 21 день, профиль с бизнесом и поиск людей.</p><span class="go">Узнать архетип →</span></a>
  </div>
 </div></section>
 
@@ -178,11 +176,11 @@ svg .dna{transition:opacity .6s}
  <div class="k">Модуль «Считывание»</div><h2>Профайлинг по лицу — прямо в браузере</h2><p class="sub">Цифры показывают модель. Камера показывает человека в моменте: эмоции, взгляд, микровыражения, голос, позу. Всё считается на устройстве — видео никуда не уходит.</p>
  <div class="scan"><div class="scanbox" aria-label="Анимация считывания"><canvas id="sc"></canvas></div>
   <div class="mods">
-   <a class="mod" href="../scan/app.html#minute"><b>Разбор минуты ↗</b><span>Минута разговора — и каждый момент, где выдали лицо, взгляд, голос или слово. С замедленным повтором.</span></a>
-   <a class="mod" href="../scan/app.html#det"><b>Детектор ↗</b><span>Калибровка на честных ответах, потом вопросы. Вероятность неправды по 17 признакам.</span></a>
-   <a class="mod" href="../scan/app.html#face"><b>Физиогномика ↗</b><span>Портрет по 14 чертам лица: брови, глаза, губы, пропорции.</span></a>
-   <a class="mod" href="../scan/app.html#pair"><b>Двое в кадре ↗</b><span>Совместимость пары по реакциям, эмпатия, кто ведёт разговор.</span></a>
-   <a class="mod" href="../scan/app.html#client"><b>Клиент ↗</b><span>Интерес, согласие и сомнение собеседника на встрече — с подсказками.</span></a>
+   <a class="mod" href="../scan/app#minute"><b>Разбор минуты ↗</b><span>Минута разговора — и каждый момент, где выдали лицо, взгляд, голос или слово. С замедленным повтором.</span></a>
+   <a class="mod" href="../scan/app#det"><b>Детектор ↗</b><span>Калибровка на честных ответах, потом вопросы. Вероятность неправды по 17 признакам.</span></a>
+   <a class="mod" href="../scan/app#face"><b>Физиогномика ↗</b><span>Портрет по 14 чертам лица: брови, глаза, губы, пропорции.</span></a>
+   <a class="mod" href="../scan/app#pair"><b>Двое в кадре ↗</b><span>Совместимость пары по реакциям, эмпатия, кто ведёт разговор.</span></a>
+   <a class="mod" href="../scan/app#client"><b>Клиент ↗</b><span>Интерес, согласие и сомнение собеседника на встрече — с подсказками.</span></a>
   </div></div>
 </div></section>
 
@@ -211,6 +209,10 @@ svg .dna{transition:opacity .6s}
 .tks>div{border:1px solid var(--ln);border-radius:20px;padding:14px}.tks b{display:block;font:800 34px/1 var(--num);color:var(--acT);letter-spacing:-.04em}.tks span{font-size:13px;color:var(--mu)}
 #tkC{width:100%;height:150px;display:block;margin-top:12px;border-radius:18px;border:1px solid var(--ln)}
 </style>
+<section class="sec" id="cabinet"><div class="w">
+ <div class="k">Личный кабинет · бесплатно</div><h2>Твой архетип, челленджи и люди твоего кода</h2><p class="sub">Вводишь дату рождения — получаешь архетип из 84 психотипов РаДар и короткий разбор. Создаёшь аккаунт — открываются 12 граней, челленджи на 3, 7 и 21 день с трекером, тесты-навыки, профиль с твоим бизнесом и поиск людей.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="https://ra-dar.club/cabinet">Узнать архетип →</a><a class="btn" href="https://ra-dar.club/cabinet#login" onclick="try{localStorage.setItem('rc-funnel',JSON.stringify({step:'login'}))}catch(e){}">Войти в кабинет</a></div>
+</div></section>
 <section class="sec" id="tracker"><div class="w">
  <div class="k">Тренажёр · авторская таблица</div><h2>Трекер 21 дня</h2><p class="sub">Таблица Александра для привычек и целей: строки — сферы жизни, столбцы — дни. Нажми на клетку: крестик — сделано, красная черта — пропуск. Можно создать свою доску, переименовать строки и добавить свои.</p>
  <div class="tk-top"><select id="tkB" aria-label="Доска"></select><button class="btn" id="tkNew">+ Своя доска</button><label class="k">Старт <input type="date" id="tkS"></label><select id="tkL" aria-label="Длина"><option value="21">21 день</option><option value="30">30 дней</option><option value="40">40 дней</option><option value="66">66 дней</option></select><button class="btn" id="tkAdd">+ Строка</button><button class="btn" id="tkCp">Копировать</button><button class="btn" id="tkDel">Удалить доску</button></div>
@@ -284,8 +286,8 @@ footer{border-top:1px solid var(--ln);margin-top:60px;padding:24px 0 40px;font-s
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const r=document.documentElement;const t0=LS.get('radar-theme','');if(t0)r.dataset.theme=t0;
-$('#th').onclick=()=>{r.dataset.theme=r.dataset.theme==='light'?'dark':'light';LS.set('radar-theme',r.dataset.theme)};
+const r=document.documentElement;const t0=LS.get('ra-theme','')||LS.get('radar-theme','');if(t0)r.dataset.theme=t0;
+
 const DP={
 0:['Внутри — огромное пространство: ты заряжаешься тишиной и свободой, а не событиями.','Действуешь скачками: долго копишь — потом взрыв. Твой режим — «всё или ничего».','Результат приходит рывками после пауз. Пауза — не простой, а разгон.','Твоя суть — давать место другим. Рядом с тобой людям становится просторно.'],
 1:['Внутри у тебя лазер: состояние само по себе — вектор. Ты не умеешь «никуда».','Действуешь первым. Ты тот, кто начинает, когда остальные ещё обсуждают.','Реализуешься через прямой прорыв: делаешь то, чего до тебя не было.','Миссия — менять мировоззрения. Ты первичный создатель: кирпич, из которого потом строят.'],
@@ -511,7 +513,7 @@ function blocksOf(o,n){
 function planOf(o){const [L,R,B,T]=o.v,cut=s=>{s=String(s).split(/[,;:—.]/)[0].trim();return s.length>26?s.slice(0,25)+'…':s};return[{s:'⚡',n:'Заряд: '+cut(F18[L][3])},{s:'➜',n:'Своё: '+cut(MINE18[R][0])},{s:'$',n:'Деньги: '+cut(SELL20[R])},{s:'✚',n:'Шаг к результату'},{s:'♡',n:'Связь: '+cut(TALK19[T])},{s:'A',n:'«'+cut(AFF19[T])+'»'},{s:'Δ',n:cut(HACK17[L][0])}]}
 
 function show(o,name){o=rd(o.ds||o);if(!o)return;CUR=o;LS.set('radar-last',{d:o.ds,n:name||''});
- const res=$('#res');res.innerHTML=`<div class="mx" id="mx"></div><div class="blocks" id="bks"></div><div class="tools"><button class="btn" id="cp">Копировать</button><a class="btn" href="#pair">Наложить на другого человека</a><a class="btn" href="../scan/app.html#minute">Добавить считывание лица ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Полный разбор с Александром Ра</a></div><p class="note">Матрица собрана по схеме РаДар с фото расчётов Александра Ра. Трактовки — из общей базы MIGI × РаДар.</p>`;
+ const res=$('#res');res.innerHTML=`<div class="mx" id="mx"></div><div class="blocks" id="bks"></div><div class="tools"><button class="btn" id="cp">Копировать</button><a class="btn" href="#pair">Наложить на другого человека</a><a class="btn" href="../scan/app#minute">Добавить считывание лица ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Полный разбор с Александром Ра</a></div><p class="note">Матрица собрана по схеме РаДар с фото расчётов Александра Ра. Трактовки — из общей базы MIGI × РаДар.</p>`;
  const dur=buildMatrix($('#mx'),o,name);const B=blocksOf(o,name);
  $('#bks').innerHTML=B.map(b=>`<div class="bk"><div class="hd"><span class="ic">${b[0]}</span><div><small>${esc(b[1])}</small><b>${esc(b[2])}</b></div></div>${b[3]}</div>`).join('');
  const tt=$('#toTrack');if(tt)tt.onclick=()=>{const id='p'+Date.now().toString(36);TK.boards.push({id,name:'План: '+(name||o.ds),start:iso(new Date()),len:21,rows:planOf(o),cells:{}});TK.cur=id;saveTK();tkRender();$('#tracker').scrollIntoView()};
@@ -534,7 +536,7 @@ $('#pf').onsubmit=e=>{e.preventDefault();const A=rd($('#pa').value),B=rd($('#pb'
  <div class="rl" id="rl">${rows.map(r=>`<div><div><b>${r.p}</b><br><span class="t" style="background:${r.R[3]}">${r.t}</span></div><div class="ab">${r.a} × ${r.b}</div><div><p><b>Сила:</b> ${esc(r.R[0])}.</p><p><b>Риск:</b> ${esc(r.R[1])}.</p><p class="dim"><b>Как договориться:</b> ${esc(r.R[2])}.</p></div></div>`).join('')}
  <div><div><b>Перекрёст</b><br><span class="t" style="background:${REL23[cross[0]][3]}">${cross[0]}</span></div><div class="ab">${A.top} × ${B.L}</div><div><p>Суть ${an} и сознание ${bn}: ${esc(cross[1])}. Суть ${bn} и сознание ${an}: ${esc(cross2[1])}.</p></div></div>
  <div><div><b>В споре</b></div><div class="ab">${A.L} · ${B.L}</div><div><p>${an} ${esc(ARGUE23[A.L])}. ${bn} ${esc(ARGUE23[B.L])}.</p><p class="dim">Каждый приносит: ${an} — ${esc(GIVE19[A.top])}; ${bn} — ${esc(GIVE19[B.top])}.</p></div></div></div>
- <div class="tools"><a class="btn" href="../scan/app.html#pair">Проверить вживую камерой ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Курс «Совместимость»</a></div>`;
+ <div class="tools"><a class="btn" href="../scan/app#pair">Проверить вживую камерой ↗</a><a class="btn pri" href="https://t.me/radar_cena" target="_blank" rel="noopener">Курс «Совместимость»</a></div>`;
  [...document.querySelectorAll('#rl>div')].forEach((x,i)=>RM?x.classList.add('on'):setTimeout(()=>x.classList.add('on'),200+i*220))};
 /* ---------- трекер ---------- */
 const ROWS0=[['S','Тело'],['S','Ноги'],['S','Руки'],['S','Пресс'],['A','Аффирмации'],['$','Финансы'],['♡','Здоровье'],['K','Чтение'],['B','Дела'],['Z','Знакомства'],['Δ','Порядок'],['T','Творчество'],['M','Эфир'],['M','Пост'],['+','Добро'],['E','Ежедневник'],['Ψ','Игра']];
@@ -608,6 +610,20 @@ function sdraw(t){sg.clearRect(0,0,SW,SH);const s=Math.min(SW,SH)*.8,ox=(SW-s)/2
  if(!RM)requestAnimationFrame(sdraw)}
 requestAnimationFrame(sdraw);
 }
+</script>
+<style>
+.acc{max-width:1180px;margin:14px auto 0;padding:0 18px}
+.acc .in{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:24px;border:1px solid var(--ln);background:linear-gradient(110deg,rgba(255,178,26,.10),transparent 60%),var(--cd)}
+.acc .in b{font-size:17px}.acc .in span{color:var(--mu);font-size:14px}.acc .sp{flex:1}.acc .bt{display:flex;gap:8px;flex-wrap:wrap}
+.acc a.b,.acc button.b{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:none;color:inherit;font:800 14px var(--ui);cursor:pointer;text-decoration:none}.acc .b.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+<script src="ra-api.js"></script><script src="ra-shell.js"></script><script src="ra-emblem.js"></script>
+<script>
+RAShell('home');
+(async()=>{const el=document.getElementById('acc'),e=raEsc;const draw=u=>{el.innerHTML=u?`<div class="in">${RAEmblem(u.arch||'Пилот',46)}<div><b>Привет, ${e(u.name||u.login)}</b><br><span>${u.tests?`Тестов: ${u.tests}`:'Пройди первый тест — откроется твой архетип'}${u.arch?' · '+e(u.arch):''}</span></div><span class="sp"></span><div class="bt"><a class="b p" href="account">Мой профиль</a><a class="b" href="${RAShell.href.cab}">Кабинет</a><a class="b" href="tests">Тесты</a></div></div>`
+ :`<div class="in"><div><b>Единый аккаунт РаДар</b><br><span>Тесты, кабинет, люди и подписки — в одном профиле</span></div><span class="sp"></span><div class="bt"><button class="b p" id="aR">Регистрация</button><button class="b" id="aL">Войти</button></div></div>`;
+ const r=document.getElementById('aR'),l=document.getElementById('aL');if(r)r.onclick=()=>RAShell.auth('reg');if(l)l.onclick=()=>RAShell.auth('login');};
+ const s=RA.session();draw(s&&s.user);if(s)draw(await RA.profile());})();
 </script>
 </body>
 </html>

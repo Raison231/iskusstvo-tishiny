@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Кабинет Ра · РаДар</title>
 <meta name="robots" content="noindex">
@@ -100,7 +101,7 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--
 </div></div>
 
 <div id="appW" class="hide">
- <header class="top"><span class="dot" id="conn" title="Связь"></span><h1 id="ttl">Эфир</h1><button class="ib" id="snd" title="Звук уведомлений">🔔</button><a class="ib" href="ra.html" target="_blank" title="Моя страница">👤</a></header>
+ <header class="top"><span class="dot" id="conn" title="Связь"></span><h1 id="ttl">Эфир</h1><button class="ib" id="snd" title="Звук уведомлений">🔔</button><a class="ib" href="ra" target="_blank" title="Моя страница">👤</a></header>
  <main id="pages">
   <section class="pg" data-p="live"></section>
   <section class="pg hide" data-p="people"></section>
@@ -207,7 +208,7 @@ RENDER.live = (onlyFeed) => {
       <div class="ctl2"><button class="btn" id="qPrev" aria-label="Назад">←</button><button class="btn pri" id="qNext">Вопрос →</button><button class="btn" id="qRnd" title="Случайный по золотому сечению">φ</button></div>
       <details class="qlist"><summary>Все вопросы темы · ${list.length}</summary><div>${list.map((q, i) => `<button data-qi="${i}" class="${i === qi ? 'on' : ''}"><b>${i + 1}</b>${esc(q.t)}${q.res ? ' <em>резерв</em>' : ''}</button>`).join('')}</div></details>
      </div>
-     <div class="qa4"><button class="qa" id="aQR"><i>🔗</i><b>QR темы</b><span>ссылка на тест</span></button><button class="qa" id="aSite"><i>🌐</i><b>${st.activePack === pack.id ? 'Тема сайта ✓' : 'На сайт'}</b><span>по умолчанию</span></button><button class="qa" id="aAnn"><i>📣</i><b>Баннер</b><span>${st.announce ? 'включён' : 'на сайте'}</span></button><button class="qa" id="aNews"><i>🔔</i><b>Новость</b><span>всем пользователям</span></button><a class="qa" href="live.html" target="_blank"><i>📺</i><b>Оверлей</b><span>для OBS</span></a><a class="qa" href="test.html?p=${esc(pack.id)}" target="_blank"><i>👁</i><b>Страница</b><span>как видят люди</span></a></div>
+     <div class="qa4"><button class="qa" id="aQR"><i>🔗</i><b>QR темы</b><span>ссылка на тест</span></button><button class="qa" id="aSite"><i>🌐</i><b>${st.activePack === pack.id ? 'Тема сайта ✓' : 'На сайт'}</b><span>по умолчанию</span></button><button class="qa" id="aAnn"><i>📣</i><b>Баннер</b><span>${st.announce ? 'включён' : 'на сайте'}</span></button><button class="qa" id="aNews"><i>🔔</i><b>Новость</b><span>всем пользователям</span></button><a class="qa" href="live" target="_blank"><i>📺</i><b>Оверлей</b><span>для OBS</span></a><a class="qa" href="test?p=${esc(pack.id)}" target="_blank"><i>👁</i><b>Страница</b><span>как видят люди</span></a></div>
      <div class="card" id="pulse" style="margin-top:12px"></div>
     </div><div>
      <div class="row" style="margin:2px 2px 10px"><div class="k sp">Живая лента</div><div class="chips"><button class="chip${ST.ff === 'all' ? ' on' : ''}" data-ff="all">Все</button><button class="chip${ST.ff === 'c' ? ' on' : ''}" data-ff="c">С контактом</button><button class="chip${ST.ff === 'u' ? ' on' : ''}" data-ff="u">Аккаунты</button></div></div>
@@ -220,7 +221,7 @@ RENDER.live = (onlyFeed) => {
     $('#qRnd').onclick = () => { $('#qOn').checked = true; qi = Math.floor(((Date.now() / 1000 * 0.6180339887) % 1) * list.length); push(true); };
     $$('.qlist [data-qi]').forEach(b => b.onclick = () => { qi = +b.dataset.qi; $('#qOn').checked = true; push(true); });
     $('#qOn').onchange = () => { if (qi < 0) qi = 0; push($('#qOn').checked); };
-    $('#aQR').onclick = () => shareLink(new URL('test.html?p=' + pack.id, location.href).href, `${pack.em || ''} ${pack.n} — QR для эфира`);
+    $('#aQR').onclick = () => shareLink(new URL('test?p=' + pack.id, location.href).href, `${pack.em || ''} ${pack.n} — QR для эфира`);
     $('#aSite').onclick = () => api('PUT', '/api/admin/state', { activePack: pack.id }).then(s => { ST.state = s; toast(`На сайте по умолчанию «${pack.n}»`); RENDER.live(); });
     $('#aAnn').onclick = () => annSheet(); $('#aNews').onclick = () => newsSheet({ title: '', text: '', link: '' });
     $$('[data-ff]').forEach(b => b.onclick = () => { ST.ff = b.dataset.ff; RENDER.live(); });
@@ -235,7 +236,7 @@ function annSheet() { const st = ST.state || {}; sheet(`<h2>Баннер на с
   d.querySelector('#anS').onclick = () => set(d.querySelector('.an').value.trim()); d.querySelector('#anC').onclick = () => set(''); }); }
 function newsSheet(n) { sheet(`<h2>Новость для пользователей</h2><p style="color:var(--mu);font-size:14px">Придёт в колокольчик 🔔 у всех и будет гореть NEW.</p>
   <label class="fl"><span>Заголовок</span>${field('nt', n.title, 'Например: Новый тест «Деньги»', false)}</label><label class="fl"><span>Текст</span>${field('nx', n.text, 'Пара строк о том, что нового', true)}</label>
-  <label class="fl"><span>Ссылка (необязательно)</span><select class="f" id="nl"><option value="">— без ссылки —</option><option value="tests.html">Все тесты</option>${RA.packs(ST.pub).map(p => `<option value="test.html?p=${esc(p.id)}">${esc(p.em || '')} ${esc(p.n)}</option>`).join('')}<option value="ra.html">Мой профиль</option></select></label>
+  <label class="fl"><span>Ссылка (необязательно)</span><select class="f" id="nl"><option value="">— без ссылки —</option><option value="tests">Все тесты</option>${RA.packs(ST.pub).map(p => `<option value="test?p=${esc(p.id)}">${esc(p.em || '')} ${esc(p.n)}</option>`).join('')}<option value="ra">Мой профиль</option></select></label>
   <div class="row"><button class="btn pri" id="nS">Отправить всем</button><button class="btn" data-close>Отмена</button></div>`, (d, close) => {
   d.querySelectorAll('.inp').forEach(w => micFor(w.querySelector('input,textarea'), w.querySelector('.mic')));
   d.querySelector('#nS').onclick = async () => { const t = d.querySelector('.nt').value.trim(); if (!t) { toast('Нужен заголовок'); return; } try { await api('POST', '/api/admin/news', { title: t, text: d.querySelector('.nx').value.trim(), link: d.querySelector('#nl').value }); close(); toast('Новость отправлена 🔔'); } catch (e) { toast(e.message); } }; }); }
@@ -273,8 +274,8 @@ RENDER.people = async () => {
   $$('[data-sg]').forEach(b => b.onclick = () => { ST.pseg = b.dataset.sg; RENDER.people(); });
   const B = $('#pBody');
   if (seg === 'users') {
-    B.innerHTML = `<div class="srch"><input class="f" id="uq" placeholder="Имя, логин, почта, контакт"></div><a class="li ra-me" href="ra.html" target="_blank"><span class="av" style="background:linear-gradient(140deg,#E8C27A,#7a6136);color:#0E0D11">Ра</span><span class="sp"><b>Александр Ра <span style="color:#E8C27A">✓</span></b><span>${RA.badge('author')} · это ты · суперадмин</span></span></a><div class="feed" id="ul" style="margin-top:8px"><div class="empty">Загружаю…</div></div>`;
-    const load = async q => { try { const L = await api('GET', '/api/admin/users' + (q ? '?q=' + encodeURIComponent(q) : '')); $('#ul').innerHTML = L.length ? L.map(u => `<button class="rc" data-uid="${u.id}"><span class="av" style="background:${colorOf(u.login)}">${u.avatar ? `<img src="${esc(u.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc((u.name || u.login)[0].toUpperCase())}</span><span><b>${esc(u.name)} <span style="color:var(--mu);font-weight:600">@${esc(u.login)}</span></b><span class="m">${u.status ? RA.badge(u.status) + ' ' : ''}${esc(u.city || '')}${u.arch ? ' · ' + esc(u.arch) : ''}</span><span class="m">${u.tests} тестов · ${u.followsRa ? '⭐ подписан · ' : ''}был ${ago(u.seen || u.at)}</span></span><span class="r"><b>${u.free != null ? pct(u.free) + '%' : '—'}</b><span>свобода</span></span></button>`).join('') : '<div class="empty">Аккаунтов пока нет. Люди регистрируются после теста или на ra-dar.club/account.html</div>'; $$('[data-uid]').forEach(b => b.onclick = () => openUser(+b.dataset.uid)); } catch (e) { $('#ul').innerHTML = '<div class="empty">Нет связи с сервером</div>'; } };
+    B.innerHTML = `<div class="srch"><input class="f" id="uq" placeholder="Имя, логин, почта, контакт"></div><a class="li ra-me" href="ra" target="_blank"><span class="av" style="background:linear-gradient(140deg,#E8C27A,#7a6136);color:#0E0D11">Ра</span><span class="sp"><b>Александр Ра <span style="color:#E8C27A">✓</span></b><span>${RA.badge('author')} · это ты · суперадмин</span></span></a><div class="feed" id="ul" style="margin-top:8px"><div class="empty">Загружаю…</div></div>`;
+    const load = async q => { try { const L = await api('GET', '/api/admin/users' + (q ? '?q=' + encodeURIComponent(q) : '')); $('#ul').innerHTML = L.length ? L.map(u => `<button class="rc" data-uid="${u.id}"><span class="av" style="background:${colorOf(u.login)}">${u.avatar ? `<img src="${esc(u.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc((u.name || u.login)[0].toUpperCase())}</span><span><b>${esc(u.name)} <span style="color:var(--mu);font-weight:600">@${esc(u.login)}</span></b><span class="m">${u.status ? RA.badge(u.status) + ' ' : ''}${esc(u.city || '')}${u.arch ? ' · ' + esc(u.arch) : ''}</span><span class="m">${u.tests} тестов · ${u.followsRa ? '⭐ подписан · ' : ''}был ${ago(u.seen || u.at)}</span></span><span class="r"><b>${u.free != null ? pct(u.free) + '%' : '—'}</b><span>свобода</span></span></button>`).join('') : '<div class="empty">Аккаунтов пока нет. Люди регистрируются после теста или на ra-dar.club/account</div>'; $$('[data-uid]').forEach(b => b.onclick = () => openUser(+b.dataset.uid)); } catch (e) { $('#ul').innerHTML = '<div class="empty">Нет связи с сервером</div>'; } };
     let t; $('#uq').oninput = e => { clearTimeout(t); t = setTimeout(() => load(e.target.value.trim()), 300); }; load(''); return;
   }
   if (seg === 'fol') { B.innerHTML = '<div class="empty">Загружаю…</div>'; try { const f = await api('GET', '/api/admin/followers'); B.innerHTML = `<p style="color:var(--mu);font-size:14px">Подписались без аккаунта (по имени и контакту). Подписчики с аккаунтом — во вкладке «Аккаунты».</p><div class="list">${f.map(x => { const l = contactLink(x.contact); return `<${l ? `a href="${esc(l)}" target="_blank"` : 'div'} class="li"><i>${x.contact ? contactIcon(x.contact) : '⭐'}</i><span class="sp"><b>${esc(x.name || x.contact)}</b><span>${esc(x.contact || '')} · ${ago(x.at)} · ${esc(x.source || '')}</span></span></${l ? 'a' : 'div'}>`; }).join('') || '<div class="empty">Пока никого</div>'}</div>`; } catch (e) { B.innerHTML = '<div class="empty">Нет связи</div>'; } return; }
@@ -297,10 +298,12 @@ async function openUser(id) {
    ${u.bio ? `<p style="font-size:14px">${esc(u.bio)}</p>` : ''}
    <div class="row" style="margin:12px 0">${link ? `<a class="btn pri" href="${esc(link)}" target="_blank">${contactIcon(u.contact)} ${esc(u.contact)}</a>` : ''}${u.email ? `<a class="btn" href="mailto:${esc(u.email)}">✉️ ${esc(u.email)}</a>` : ''}</div>
    <div class="card"><div class="k">Статус от тебя</div><p style="font-size:13px;color:var(--mu);margin:6px 0 10px">Виден в профиле человека и в сообществе.</p><div class="chips" style="flex-wrap:wrap"><button class="chip${!u.status ? ' on' : ''}" data-us="">Без статуса</button>${Object.entries(RA.STATUS).filter(([k]) => k !== 'author').map(([k, v]) => `<button class="chip${u.status === k ? ' on' : ''}" data-us="${k}">${v[1]} ${v[0]}</button>`).join('')}</div></div>
+   <div class="card"><div class="k">Роль и доступ</div><p style="font-size:13px;color:var(--mu);margin:6px 0 10px">Роль открывает человеку отдельный рабочий интерфейс. Сейчас: модератор видит ленту карточек без контактов.</p><div class="chips" style="flex-wrap:wrap">${[['user', 'Участник'], ['moderator', '⛨ Модератор']].map(([k, n]) => `<button class="chip${(u.role || 'user') === k ? ' on' : ''}" data-ur="${k}">${n}</button>`).join('')}</div></div>
    ${(u.tags || []).length ? `<div class="card"><div class="k">Ищет</div><div class="chips" style="flex-wrap:wrap;margin-top:6px">${u.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
    <div class="card"><div class="k">Тесты · ${u.results.length}</div><div class="feed" style="margin-top:8px">${u.results.map(r => rc({ ...r, name: r.pack_title, packTitle: new Date(r.at).toLocaleDateString('ru-RU') })).join('') || '<div class="empty">Ещё не проходил</div>'}</div></div>
    <div class="row"><span class="sp"></span><button class="btn sm bad" id="uDel">Удалить аккаунт</button></div>`, (d, close) => {
     d.querySelectorAll('[data-us]').forEach(b => b.onclick = async () => { try { const r = await api('PATCH', '/api/admin/users/' + id, { status: b.dataset.us }); d.querySelectorAll('[data-us]').forEach(x => x.classList.toggle('on', x === b)); d.querySelector('#uSt').innerHTML = RA.badge(r.status); toast(r.status ? 'Статус выдан: ' + RA.STATUS[r.status][0] : 'Статус снят'); if (ST.pseg === 'users') RENDER.people(); } catch (e) { toast(e.message); } });
+    d.querySelectorAll('[data-ur]').forEach(b => b.onclick = async () => { try { await api('PATCH', '/api/admin/users/' + id, { role: b.dataset.ur }); d.querySelectorAll('[data-ur]').forEach(x => x.classList.toggle('on', x === b)); toast(b.dataset.ur === 'moderator' ? 'Права модератора выданы' : 'Права сняты'); } catch (e) { toast(e.message); } });
     d.querySelectorAll('.rc').forEach(b => b.onclick = () => { close(); openResult(+b.dataset.id); });
     d.querySelector('#uDel').onclick = async () => { if (!confirm('Удалить аккаунт @' + u.login + '? Его карточки тестов останутся.')) return; await api('DELETE', '/api/admin/users/' + id); close(); RENDER.people(); toast('Аккаунт удалён'); };
   });
@@ -333,7 +336,7 @@ RENDER.packs = () => {
     <div class="row"><button class="btn sm" data-ed="${esc(p.id)}">Изменить</button><button class="btn sm" data-ln="${esc(p.id)}">Ссылка</button></div></div>`).join('')}</div>`;
   $('#pNew').onclick = () => editPack({ id: 'p' + Date.now().toString(36), n: '', em: '✨', c: PAL[Math.floor(Math.random() * PAL.length)], d: '', q: [], r: [] }, true);
   $$('[data-ed]').forEach(b => b.onclick = () => { const p = packs.find(x => x.id === b.dataset.ed); editPack(JSON.parse(JSON.stringify(p))); });
-  $$('[data-ln]').forEach(b => b.onclick = () => shareLink(new URL('test.html?p=' + b.dataset.ln, location.href).href, 'Страница теста + QR'));
+  $$('[data-ln]').forEach(b => b.onclick = () => shareLink(new URL('test?p=' + b.dataset.ln, location.href).href, 'Страница теста + QR'));
 };
 function shareLink(url, title) {
   let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createImgTag(5, 8); } catch (e) {}
@@ -393,14 +396,15 @@ function editPack(p, isNew) {
 /* ---------- ЕЩЁ ---------- */
 RENDER.more = () => {
   const el = $('[data-p=more]'), pr = (ST.pub && ST.pub.profile) || {}, st = ST.state || {};
-  const site = new URL('rentgen.html', location.href).href;
+  const site = new URL('rentgen', location.href).href;
   el.innerHTML = `<div class="card"><div class="k">Объявление на сайте</div><div class="row" style="margin-top:8px">${field('an sp', st.announce || '', 'Например: «Сегодня в 20:00 эфир — проходи тест заранее»', false)}</div><div class="row" style="margin-top:8px"><button class="btn pri sm" id="anS">Опубликовать</button><button class="btn sm" id="anC">Убрать</button></div></div>
    <div class="card"><div class="k">Выдача вопросов на сайте</div><div class="chips" style="margin-top:8px"><button class="chip${st.deal !== 'order' ? ' on' : ''}" data-dl="phi">φ Золотое сечение + резерв</button><button class="chip${st.deal === 'order' ? ' on' : ''}" data-dl="order">По порядку</button></div></div>
    <div class="card"><div class="row"><div class="k sp">Новости для пользователей 🔔</div><button class="btn sm pri" id="nwAdd">＋ Новость</button></div><div id="nwL" style="display:grid;gap:8px;margin-top:10px"><div class="empty">…</div></div></div>
    <div class="list">
     <button class="li" id="lkT"><i>🔗</i><span class="sp"><b>Ссылка на тест + QR</b><span>Для эфира, сторис и шапки профиля</span></span></button>
     <button class="li" id="lkO"><i>📺</i><span class="sp"><b>Оверлей для эфира</b><span>Вопрос и карточки зрителей поверх трансляции</span></span></button>
-    <a class="li" href="ra.html" target="_blank"><i>👤</i><span class="sp"><b>Моя страница</b><span>Как её видят люди</span></span></a>
+    <a class="li" href="ra" target="_blank"><i>👤</i><span class="sp"><b>Моя страница</b><span>Как её видят люди</span></span></a>
+    <a class="li" href="admin-cab"><i>✦</i><span class="sp"><b>Эксклюзивный челлендж</b><span>Включить свой челлендж в кабинетах людей</span></span></a>
     <button class="li" id="lkP"><i>✏️</i><span class="sp"><b>Профиль</b><span>Фото, имя, описание, ссылки</span></span></button>
     <button class="li" id="lkF"><i>⭐</i><span class="sp"><b>Подписчики</b><span>${(ST.stats && ST.stats.followers) || 0} человек</span></span></button>
     <a class="li" id="lkCsv"><i>⬇️</i><span class="sp"><b>Выгрузить все карточки</b><span>Таблица CSV для Excel и Google Sheets</span></span></a>
@@ -413,10 +417,10 @@ RENDER.more = () => {
   $('#anS').onclick = () => setSt({ announce: $('.an').value.trim() }).then(() => toast('Объявление на сайте'));
   $('#anC').onclick = () => setSt({ announce: '' }).then(() => toast('Объявление убрано'));
   $$('[data-dl]').forEach(b => b.onclick = () => setSt({ deal: b.dataset.dl }).then(() => toast(b.dataset.dl === 'order' ? 'Вопросы идут по порядку' : 'Вопросы по золотому сечению')));
-  $('#lkT').onclick = () => shareLink(new URL('tests.html', location.href).href, 'Все тесты');
+  $('#lkT').onclick = () => shareLink(new URL('tests', location.href).href, 'Все тесты');
   $('#nwAdd').onclick = () => newsSheet({ title: '', text: '', link: '' });
   RA.news().then(n => { const L = $('#nwL'); if (!L) return; L.innerHTML = n.length ? n.map(x => `<div class="nw"><span class="sp"><b>${esc(x.title)}</b><span>${esc(x.text || '')} · ${ago(x.at)}</span></span><button class="btn sm bad" data-nd="${x.id}">✕</button></div>`).join('') : '<div class="empty" style="padding:10px">Новостей пока нет. Новые тесты с галочкой «Уведомить» попадают сюда сами.</div>'; L.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => api('DELETE', '/api/admin/news/' + b.dataset.nd).then(() => RENDER.more())); });
-  $('#lkO').onclick = () => shareLink(new URL('live.html', location.href).href, 'Оверлей эфира');
+  $('#lkO').onclick = () => shareLink(new URL('live', location.href).href, 'Оверлей эфира');
   $('#lkCsv').href = RA.base + '/api/admin/export.csv?token=' + encodeURIComponent(TOK);
   $('#lkTh').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; LS.set('ra-admin-theme', r.dataset.theme); };
   $('#lkOut').onclick = () => { api('POST', '/api/admin/logout').finally(logout); };

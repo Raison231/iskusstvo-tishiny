@@ -44,14 +44,14 @@ const RQ = ['Если бы завтра все забыли, кто ты, — ч
 RAShell('tests');
 function render(PUB) {
   const P = RA.packs(PUB), p = P.find(x => x.id === id);
-  if (!p) { $('#main').innerHTML = '<div class="empty" style="padding:120px 0">Такого теста нет. <a href="tests.html" style="text-decoration:underline">Все тесты →</a></div>'; return; }
+  if (!p) { $('#main').innerHTML = '<div class="empty" style="padding:120px 0">Такого теста нет. <a href="tests" style="text-decoration:underline">Все тесты →</a></div>'; return; }
   document.title = `${p.n} — тест · РаДар`; document.documentElement.style.setProperty('--pc', p.c || '#E8C27A');
   const qs = (p.q || []).map(RA_PARSE), n = (PUB && PUB.packCounts && PUB.packCounts[p.id]) || 0, live = PUB && PUB.state && PUB.state.activePack === p.id;
   const fac = {}; qs.forEach(q => (q.o || []).forEach(o => Object.entries(o[1]).forEach(([k, w]) => { if (w > 0) fac[k] = (fac[k] || 0) + w; })));
   const topF = Object.entries(fac).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => FN[x[0]]);
   const prev = qs.length ? qs.slice(0, 3).map(q => q.t) : RQ, tags = [];
   if (live) tags.push(['● В эфире', '#FF4B3E']); if (RA.isNew(p)) tags.push(['NEW', '#FF6A55']); if (p.st && RA.PST[p.st] && p.st !== 'new') tags.push(RA.PST[p.st]);
-  const url = new URL('test.html?p=' + p.id, location.href).href, start = 'rentgen.html?pack=' + encodeURIComponent(p.id) + '&go=1', other = P.filter(x => x.id !== p.id).slice(0, 3), prof = (PUB && PUB.profile) || {};
+  const url = new URL('test?p=' + p.id, location.href).href, start = 'rentgen?pack=' + encodeURIComponent(p.id) + '&go=1', other = P.filter(x => x.id !== p.id).slice(0, 3), prof = (PUB && PUB.profile) || {};
   $('#main').innerHTML = `<section class="th"><div class="tg"><div>
      <div class="meta">${tags.map(t => `<span class="pst" style="--pc:${t[1]}">${t[0]}</span>`).join('')}${p.au !== false ? '<span class="by"><span class="ava au" style="width:22px;height:22px"><span style="font-size:8px">Ра</span></span>Создал <b>Александр Ра</b><span class="ck">✓</span></span>' : ''}</div>
      <div class="bigem">${esc(p.em || '✦')}</div><h1>${esc(p.n)}</h1><p class="ld">${esc(p.long || p.d || '')}</p>
@@ -61,8 +61,8 @@ function render(PUB) {
     <div class="qrb"><div class="qr" id="qr"></div><p>Наведи камеру — тест откроется на телефоне</p><button class="btn sm" id="copy" style="margin-top:12px">Скопировать ссылку</button></div></div></section>
    ${topF.length ? `<section class="sec"><div class="k">Что просвечивает этот тест</div><h2 style="margin-top:8px">Грани, которые он затрагивает</h2><div class="fac">${topF.map(f => `<span>${f}</span>`).join('')}</div></section>` : ''}
    <section class="sec"><div class="k">Примеры вопросов</div><h2 style="margin-top:8px">Кажутся простыми. Не верь.</h2><div class="qp">${prev.map((t, i) => `<div><i>0${i + 1}</i><span>${esc(t)}</span></div>`).join('')}<div><i>04</i><span class="bl">Остальные вопросы откроются в тесте — каждый раз в новом порядке</span></div></div></section>
-   <section class="sec"><a class="auth" href="ra.html"><span class="ava au"><span>${prof.avatar ? `<img src="${esc(prof.avatar)}" alt="">` : 'Ра'}</span></span><div class="sp"><b>${esc(prof.name || 'Александр Ра')}</b> <span class="ck" style="color:var(--gold)">✓</span><div class="mu" style="font-size:14px">${esc(prof.role || 'Автор системы «РаДар»')} · автор теста</div></div><span class="btn sm">Профиль →</span></a></section>
-   ${other.length ? `<section class="sec more"><div class="k">Другие тесты</div><div class="tgrid" style="margin-top:12px">${other.map(x => raTestCard(x, PUB)).join('')}</div><p style="text-align:center;margin-top:18px"><a class="btn" href="tests.html">Все тесты →</a></p></section>` : ''}`;
+   <section class="sec"><a class="auth" href="ra"><span class="ava au"><span>${prof.avatar ? `<img src="${esc(prof.avatar)}" alt="">` : 'Ра'}</span></span><div class="sp"><b>${esc(prof.name || 'Александр Ра')}</b> <span class="ck" style="color:var(--gold)">✓</span><div class="mu" style="font-size:14px">${esc(prof.role || 'Автор системы «РаДар»')} · автор теста</div></div><span class="btn sm">Профиль →</span></a></section>
+   ${other.length ? `<section class="sec more"><div class="k">Другие тесты</div><div class="tgrid" style="margin-top:12px">${other.map(x => raTestCard(x, PUB)).join('')}</div><p style="text-align:center;margin-top:18px"><a class="btn" href="tests">Все тесты →</a></p></section>` : ''}`;
   try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createImgTag(6, 0); } catch (e) { $('#qr').innerHTML = `<div style="width:200px;height:200px;display:grid;place-items:center;color:#0E0D11;font-size:12px;padding:10px">${esc(url)}</div>`; }
   $('#copy').onclick = () => navigator.clipboard.writeText(url).then(() => raToast('Ссылка скопирована'));
   $('#share').onclick = () => navigator.share ? navigator.share({ title: p.n + ' — тест РаДар', url }).catch(() => {}) : navigator.clipboard.writeText(url).then(() => raToast('Ссылка скопирована'));

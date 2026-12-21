@@ -220,17 +220,25 @@ body.air .qt{font-size:clamp(34px,5.4vw,60px)}
 body.vert #app{max-width:min(560px,calc((100vh - 70px) * .5625))}
 body.vert .ans{grid-template-columns:minmax(0,1fr)}body.vert .side{flex-direction:row;justify-content:space-between}body.vert .cam{width:140px}
 body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
+
+/* мини-квиз старта — одинаковый для всех тестов */
+.wz{max-width:620px;margin:0 auto;text-align:center;overflow:hidden}
+.wz-dots{display:flex;gap:6px;justify-content:center;margin:2px 0 16px}.wz-dots i{width:26px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent);transition:all .4s}.wz-dots i.on{width:46px;background:var(--ac)}.wz-dots i.done{background:color-mix(in srgb,var(--ac) 55%,transparent)}
+.wz-acc{display:inline-flex;gap:10px;align-items:center;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--ln);background:var(--cd);font-size:14px;margin-bottom:14px}
+.wz-st h2{font-size:clamp(30px,6vw,46px);margin:10px 0 8px;letter-spacing:-.04em}.wz-st p{color:var(--mu);max-width:42ch;margin:0 auto 18px}
+.wz-st.fw{animation:wzF .5s cubic-bezier(.2,.8,.2,1)}.wz-st.bw{animation:wzB .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes wzF{from{opacity:0;transform:translateX(40px) scale(.98);filter:blur(4px)}}@keyframes wzB{from{opacity:0;transform:translateX(-40px) scale(.98);filter:blur(4px)}}
+.wz-in{width:100%;max-width:440px;min-height:62px;border-radius:20px;border:1px solid var(--ln);background:color-mix(in srgb,var(--fg) 5%,transparent);color:var(--fg);font:700 21px var(--ui);text-align:center;padding:0 18px;outline:0;transition:border-color .2s,box-shadow .2s}
+.wz-in:focus{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}.wz-in.err{border-color:#FF5C5C}
+.wz-ln{display:block;margin:14px auto 0;background:none;border:0;color:var(--mu);font:700 14px var(--ui);text-decoration:underline;cursor:pointer}
+.wz-ins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}.wz-ins button{display:flex;flex-direction:column;gap:3px;align-items:center;padding:14px 6px;border-radius:18px;border:1px solid var(--ln);background:var(--cd);color:inherit;font:800 15px var(--ui);cursor:pointer;transition:all .2s}.wz-ins button small{font:600 11.5px var(--ui);color:var(--mu)}.wz-ins button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);transform:translateY(-2px)}
+.wz-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}.wz-nav .btn.pri{flex:1 1 180px;max-width:320px}
+.wz .packrow{text-align:left}
 </style>
 </head>
 <body>
-<header class="nav"><div class="w">
- <a class="lg" href="./" aria-label="РаДар"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>РаДар <span style="color:var(--mu);font-weight:600">· Рентген</span></a>
- <span class="sp"></span>
- <a class="ib" href="./" title="На РаДар" aria-label="На РаДар"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
- <a class="ib" href="tests.html" title="Все тесты" aria-label="Все тесты"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></a>
- <button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on1" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off1" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
- <button class="ib" id="bSet" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
-</div></header>
+<header id="nav"></header>
+<div id="rsTools"><button class="ib" id="bVoice" title="Голос ведущего" aria-label="Голос ведущего"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on1" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off1" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button class="ib" id="bSet" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></div>
 
 <main id="start">
  <section class="hero"><div class="w">
@@ -280,14 +288,14 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
 <div class="toast" id="toast"></div>
 
 <script src="packs.js"></script>
-<script src="ra-api.js"></script>
+<script src="ra-api.js"></script><script src="ra-shell.js"></script><script src="ra-emblem.js"></script><script>RAShell('tests', { bar: false })</script>
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0, pct = x => Math.round((x || 0) * 100);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-const SB = location.pathname.includes('/radar/') ? '../scan/' : 'scan/';
+const SB = location.pathname.includes('/radar/') ? '../scan/' : '../scan/';
 window.ME_BASE = SB;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); };
 const AC = '#FFB21A', BAD = '#FF6A55', OK = '#7BE0A6';
@@ -491,35 +499,54 @@ async function begin(mode) {
   intro();
 }
 function intro() {
-  const host = ST.role === 'host';
-  $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${host ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${host ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
-   <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${host ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами, потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
-   <div class="who"><label><span>${host ? 'Имя гостя' : 'Как тебя зовут'} *</span><input id="iName" autocomplete="name" maxlength="60" placeholder="Имя" value="${esc(host ? '' : RA.me().name)}"></label>
-    <label><span>Telegram или WhatsApp</span><input id="iCont" maxlength="80" placeholder="@username или +995…" value="${esc(host ? '' : RA.me().contact)}"></label>
-    <small>${host ? 'Карточка гостя попадёт в кабинет Александра.' : 'Без регистрации. Имя увидит Александр в эфире, контакт — только он, чтобы связаться с тобой.'}</small></div>
-   <div class="k" style="margin:16px 0 8px">Тема</div><div class="packrow" id="packRow"></div>
-   <div class="k" style="margin:16px 0 8px">Как отвечать</div>
-   <div class="tabs" role="tablist" style="max-width:520px;margin:0 auto 12px">${INS.map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
-   <div id="inDesc" class="indesc"></div>
-   <button class="btn pri" id="go" style="min-width:240px">Начать — вопрос 1 →</button></div>`;
-  const desc = () => {
-    const el = $('#inDesc'); micStop();
-    if (ST.input === 'text') el.innerHTML = `<p>Пишешь ответ в поле. <b>Совет:</b> на iPhone нажми 🎙 на клавиатуре — диктовка Apple распознаёт речь точнее всего.</p>`;
-    else if (ST.input === 'voice') { el.innerHTML = `<p>Говоришь — слова сразу появляются на экране. В каждом вопросе есть кнопка «Очистить».</p><div id="introMic"></div>`; micCheck($('#introMic')); }
-    else el.innerHTML = `<div class="vfeat"><div><b>👁 Лицо</b><span>478 точек, глаза, брови, губы</span></div><div><b>😮 Эмоции</b><span>радость, удивление, страх, напряжение</span></div><div><b>📝 Журнал</b><span>каждая реакция с секундой и кадром</span></div><div><b>🎙 Голос</b><span>твои слова в текст</span></div></div><p>Сначала 6 секунд калибровки: камера запоминает твоё спокойное лицо. Всё считается на телефоне, видео никуда не уходит.</p>`;
+  const host = ST.role === 'host', acc = RA.session() && RA.session().user, QS = new URLSearchParams(location.search);
+  const PK = RA.packs(ST.pub); if (!ST.pack) ST.pack = PK.find(p => p.id === (QS.get('pack') || (ST.pub && ST.pub.state && ST.pub.state.activePack))) || PK[0];
+  const W = { name: host ? '' : (acc ? (acc.name || acc.login) : RA.me().name || ''), contact: host ? '' : (acc ? (acc.contact || '') : RA.me().contact || '') };
+  const STEPS = [...(host || !acc ? ['name'] : []), ...(host || !acc ? ['contact'] : []), 'mode'];
+  let k = 0, dir = 1;
+  const draw = () => {
+    const st = STEPS[k], N = STEPS.length, dots = `<div class="wz-dots">${STEPS.map((_, i) => `<i class="${i < k ? 'done' : i === k ? 'on' : ''}"></i>`).join('')}</div>`;
+    const head = acc && !host && k === 0 ? `<div class="wz-acc">${window.RAEmblem ? RAEmblem(acc.arch || 'Пилот', 40) : ''}<span>Привет, <b>${esc(acc.name || acc.login)}</b> · результат сохранится в профиль</span></div>` : '';
+    let body = '';
+    if (st === 'name') body = `<div class="k">Шаг ${k + 1} из ${N}</div><h2>${host ? 'Как зовут гостя?' : 'Как тебя зовут?'}</h2><p>${host ? 'Карточка гостя попадёт в кабинет Александра.' : 'Имя увидит Александр в эфире.'}</p>
+      <input class="wz-in" id="wzV" autocomplete="name" maxlength="60" placeholder="Имя" value="${esc(W.name)}" enterkeyhint="next">
+      ${!host && !acc ? `<button class="wz-ln" id="wzLog">Есть аккаунт? Войти</button>` : ''}`;
+    else if (st === 'contact') body = `<div class="k">Шаг ${k + 1} из ${N}</div><h2>${host ? 'Контакт гостя' : `Куда написать, ${esc(W.name.split(' ')[0])}?`}</h2><p>Telegram или WhatsApp. Видит только Александр — чтобы связаться с тобой. Можно пропустить.</p>
+      <input class="wz-in" id="wzV" maxlength="80" placeholder="@username или +995…" value="${esc(W.contact)}" enterkeyhint="next" autocapitalize="off">`;
+    else body = `<div class="k">${N > 1 ? `Шаг ${k + 1} из ${N}` : 'Последний штрих'}</div><h2>${host ? 'Тема и способ ответа' : 'Выбери тему и как отвечать'}</h2>
+      <div class="packrow" id="packRow"></div>
+      <div class="wz-ins">${INS.map(([kk, n]) => `<button data-in="${kk}" class="${ST.input === kk ? 'on' : ''}">${n.replace(' · лицо', '')}<small>${{ text: 'пишу ответы', voice: 'говорю вслух', video: 'камера читает лицо' }[kk]}</small></button>`).join('')}</div>
+      <div id="inDesc" class="indesc"></div>`;
+    $('#app').innerHTML = `<div class="qcard wz">${dots}${head}<div class="wz-st ${dir > 0 ? 'fw' : 'bw'}">${body}</div>
+      <div class="wz-nav">${k ? '<button class="btn" id="wzB">←</button>' : ''}${st === 'contact' ? '<button class="btn" id="wzS">Пропустить</button>' : ''}<button class="btn pri" id="wzN">${st === 'mode' ? 'Начать — вопрос 1 →' : 'Дальше →'}</button></div></div>`;
+    const v = $('#wzV'); if (v) { setTimeout(() => { try { v.focus({ preventScroll: true }); } catch (e) {} }, 380); v.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); next(); } }; }
+    if ($('#wzB')) $('#wzB').onclick = () => { save(); k--; dir = -1; draw(); };
+    if ($('#wzS')) $('#wzS').onclick = () => { W.contact = ''; k++; dir = 1; draw(); };
+    if ($('#wzLog')) $('#wzLog').onclick = () => RAShell.auth('login', () => { RAShell('tests', { bar: false }); intro(); });
+    $('#wzN').onclick = next;
+    if (st === 'mode') {
+      const desc = () => { const el = $('#inDesc'); micStop();
+        if (ST.input === 'text') el.innerHTML = `<p>Пишешь ответ в поле. <b>Совет:</b> на iPhone нажми 🎙 на клавиатуре — диктовка Apple распознаёт речь точнее всего.</p>`;
+        else if (ST.input === 'voice') { el.innerHTML = `<p>Говоришь — слова сразу появляются на экране. В каждом вопросе есть кнопка «Очистить».</p><div id="introMic"></div>`; micCheck($('#introMic')); }
+        else el.innerHTML = `<div class="vfeat"><div><b>👁 Лицо</b><span>478 точек, глаза, брови, губы</span></div><div><b>😮 Эмоции</b><span>радость, удивление, страх, напряжение</span></div><div><b>📝 Журнал</b><span>каждая реакция с секундой</span></div><div><b>🎙 Голос</b><span>твои слова в отчёте</span></div></div>`; };
+      document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.classList.toggle('on', x === b)); desc(); });
+      desc();
+      const prow = () => { $('#packRow').innerHTML = PK.map(p => `<button class="pkc${p.id === ST.pack.id ? ' on' : ''}" data-pk="${esc(p.id)}" style="--pc:${esc(p.c || AC)}"><i>${esc(p.em || '✦')}</i><b>${esc(p.n)}</b><span>${esc(p.d || '')}</span></button>`).join(''); document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { ST.pack = PK.find(p => p.id === b.dataset.pk); prow(); }); const on = $('#packRow .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+      prow();
+    }
   };
-  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); desc(); });
-  desc();
-  const PK = RA.packs(ST.pub); if (!ST.pack) ST.pack = PK.find(p => p.id === (new URLSearchParams(location.search).get('pack') || (ST.pub && ST.pub.state && ST.pub.state.activePack))) || PK[0];
-  const prow = () => { $('#packRow').innerHTML = PK.map(p => `<button class="pkc${p.id === ST.pack.id ? ' on' : ''}" data-pk="${esc(p.id)}" style="--pc:${esc(p.c || AC)}"><i>${esc(p.em || '✦')}</i><b>${esc(p.n)}</b><span>${esc(p.d || '')}</span></button>`).join(''); document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { ST.pack = PK.find(p => p.id === b.dataset.pk); prow(); }); const on = $('#packRow .on'); on && on.scrollIntoView({ block: 'nearest', inline: 'center' }); };
-  prow();
-  $('#go').onclick = () => {
-    const nm = $('#iName').value.trim(), ct = $('#iCont').value.trim(); if (!nm) { $('#iName').focus(); $('#iName').classList.add('err'); toast('Напиши имя — так Александр увидит карточку'); return; }
-    ST.who = { name: nm, contact: ct }; if (!host) RA.setMe({ name: nm, contact: ct });
+  const save = () => { const v = $('#wzV'); if (!v) return; if (STEPS[k] === 'name') W.name = v.value.trim(); else W.contact = v.value.trim(); };
+  const next = () => {
+    save(); const st = STEPS[k];
+    if (st === 'name' && !W.name) { const v = $('#wzV'); v.classList.add('err'); v.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 }); toast('Напиши имя — так Александр увидит карточку'); return; }
+    if (st !== 'mode') { k++; dir = 1; return draw(); }
+    ST.who = { name: W.name || 'Гость', contact: W.contact }; if (!host && !acc) RA.setMe({ name: W.name, contact: W.contact });
     const P = ST.pack, core = P.id === 'rentgen' && !(P.q && P.q.length) ? Q_RENTGEN : (P.q || []).map(RA_PARSE), res = (P.r || []).map(RA_PARSE);
     if (core.length < 3) { toast('В этом пакете мало вопросов'); return; }
     Q = (ST.pub && ST.pub.state && ST.pub.state.deal === 'order') ? core.slice(0, 10) : RA_DEAL(core, res).slice(0, 10);
-    micStop(); ST.mode = ST.input === 'video' ? 'face' : 'simple'; ST.started = Date.now(); if (ST.mode === 'face') calib(); else show(0); };
+    micStop(); ST.mode = ST.input === 'video' ? 'face' : 'simple'; ST.started = Date.now(); if (ST.mode === 'face') calib(); else show(0);
+  };
+  draw();
 }
 function startRec(stream) {
   try { const mt = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; ST.rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}); ST.chunks = []; ST.rec.ondataavailable = e => e.data.size && ST.chunks.push(e.data); ST.rec.onstop = () => { ST.blob = new Blob(ST.chunks, { type: ST.rec.mimeType || 'video/webm' }); }; ST.rec.start(1000); ST.recT0 = nowT(); } catch (e) { ST.rec = null; }
@@ -700,9 +727,9 @@ async function submitResult(v, free, top, R) {
 }
 function raCard(el) {
   if (!el) return; const P = (ST.pub && ST.pub.profile) || { name: 'Александр Ра', role: 'Автор системы «РаДар»', bio: '' }, me = ST.who || RA.me(), done = LS.get('ra-followed', false);
-  el.innerHTML = `<a class="rac-ava" href="ra.html">${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : '<span>Ра</span>'}</a><div class="rac-tx"><b>${esc(P.name)}</b><span>${esc(P.role || '')}</span><small>${ST.pub ? `${ST.pub.total || 0} прошли тесты · ${ST.pub.followers || 0} подписчиков` : 'Разборы, эфиры, система РаДар'}</small></div>
+  el.innerHTML = `<a class="rac-ava" href="ra">${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : '<span>Ра</span>'}</a><div class="rac-tx"><b>${esc(P.name)}</b><span>${esc(P.role || '')}</span><small>${ST.pub ? `${ST.pub.total || 0} прошли тесты · ${ST.pub.followers || 0} подписчиков` : 'Разборы, эфиры, система РаДар'}</small></div>
    <button class="btn ${done ? '' : 'pri'} sm" id="folBtn">${done ? '✓ Ты подписан' : 'Подписаться'}</button>`;
-  $('#folBtn').onclick = async () => { if (LS.get('ra-followed', false)) { location.href = 'ra.html'; return; } const b = $('#folBtn'); b.disabled = true; try { await RA.follow(me.name, me.contact, ST.pack ? ST.pack.id : 'test'); LS.set('ra-followed', true); b.textContent = '✓ Ты подписан'; b.classList.remove('pri'); toast('Готово! Александр увидит тебя в подписчиках'); } catch (e) { b.disabled = false; toast('Сервер пока недоступен — попробуй чуть позже'); } };
+  $('#folBtn').onclick = async () => { if (LS.get('ra-followed', false)) { location.href = 'ra'; return; } const b = $('#folBtn'); b.disabled = true; try { await RA.follow(me.name, me.contact, ST.pack ? ST.pack.id : 'test'); LS.set('ra-followed', true); b.textContent = '✓ Ты подписан'; b.classList.remove('pri'); toast('Готово! Александр увидит тебя в подписчиках'); } catch (e) { b.disabled = false; toast('Сервер пока недоступен — попробуй чуть позже'); } };
 }
 /* загрузка состояния платформы */
 /* тематизация под выбранный тест и прямой старт со страницы теста */
@@ -713,7 +740,7 @@ themeStart();
 if (QP.get('go') === '1') { let started = false; const go = () => { if (started) return; started = true; ST.pack = null; themeStart(); begin('simple'); }; RA.pub().then(p => { ST.pub = p; go(); }); setTimeout(go, 2500); }
 RA.pub().then(p => { ST.pub = p; themeStart(); if (!p) return; const st = p.state || {};
   if (st.announce) { const a = document.createElement('div'); a.className = 'annc'; a.innerHTML = `<b>📣</b> ${esc(st.announce)}`; $('#start').prepend(a); }
-  const strip = $('#packStrip'); if (strip) strip.innerHTML = RA.packs(p).map(x => `<a class="pkc${x.id === st.activePack ? ' on' : ''}" href="test.html?p=${esc(x.id)}" style="--pc:${esc(x.c || AC)}"><i>${esc(x.em || '✦')}</i><b>${esc(x.n)}</b>${x.id === st.activePack ? '<span class="liv">● в эфире</span>' : `<span>${esc(x.d || '')}</span>`}</a>`).join('');
+  const strip = $('#packStrip'); if (strip) strip.innerHTML = RA.packs(p).map(x => `<a class="pkc${x.id === st.activePack ? ' on' : ''}" href="test?p=${esc(x.id)}" style="--pc:${esc(x.c || AC)}"><i>${esc(x.em || '✦')}</i><b>${esc(x.n)}</b>${x.id === st.activePack ? '<span class="liv">● в эфире</span>' : `<span>${esc(x.d || '')}</span>`}</a>`).join('');
   raCard($('#raMini'));
 });
 /* ============ АРХЕТИПЫ, ЧЕРТЫ, ИНСАЙТЫ ============ */
@@ -894,7 +921,7 @@ async function result() {
   // 10 карточка
   blk.push({ k: 'ачивка', t: `«${esc(ST.pack ? ST.pack.n : 'Рентген')}» пройден`, say: 'Твоя карточка улетела Александру. Подпишись, чтобы не пропустить разборы.',
     h: `<div class="ach"><div class="medal"><span>${esc(ST.pack ? ST.pack.em : '🩻')}</span></div><div><div class="sendst" id="sendSt"><i></i>Отправляю карточку Александру…</div><p class="lead" style="margin-top:8px">Ачивка «${esc(ST.pack ? ST.pack.n : 'Рентген')}» открыта. Профиль соберёт все твои тесты, архетипы и динамику — и откроет поток знакомств по интересам.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="mkProf">Завершить регистрацию →</button><a class="btn" href="rentgen.html">Другая тема</a></div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="mkProf">Завершить регистрацию →</button><a class="btn" href="rentgen">Другая тема</a></div></div></div>
       <div class="racard" id="raCard"></div>` });
   blk.push({ k: 'карточка', t: 'Сохрани и поделись', say: 'Финал. Сохрани карточку для сторис.', h: `<div class="cardp"><canvas id="card" width="1080" height="1920"></canvas><div style="flex:1;min-width:220px"><p class="lead">Карточка 9:16 для сторис и эфира.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn pri" id="dlCard">Скачать карточку</button>${ST.blob ? '<button class="btn" id="dlVid">Скачать видео ответов</button>' : ''}<button class="btn" id="again">Пройти ещё раз</button><a class="btn" href="./">На РаДар</a></div><div class="box" style="margin-top:14px"><small>для ведущего</small>Скажи в эфире: «Свобода ${pct(free)}%. Главный тормоз — ${esc(f0.n.toLowerCase())}. Вопрос на подумать: ${esc(f0.ask)}»</div></div></div>` });
 
@@ -904,7 +931,7 @@ async function result() {
   $('#dlCard').onclick = () => { const c = $('#card'); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rentgen-ra.png'; a.click(); }); };
   if ($('#dlVid')) $('#dlVid').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(ST.blob); a.download = 'rentgen-otvety.' + (/mp4/.test(ST.blob.type) ? 'mp4' : 'webm'); a.click(); };
   $('#again').onclick = () => location.reload();
-  $('#mkProf').onclick = () => { location.href = 'account.html?reg=1'; };
+  $('#mkProf').onclick = () => { if (RA.session()) location.href = 'account#tests'; else RAShell.auth('reg', async () => { await RA.flush().catch(() => {}); location.href = 'account#tests'; }); };
   if (RA.session()) { const mp = $('#mkProf'); mp.textContent = 'Мой профиль →'; }
   raCard($('#raCard'));
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playAns(+b.dataset.play));

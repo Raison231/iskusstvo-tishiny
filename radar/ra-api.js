@@ -26,10 +26,10 @@
     /* аккаунт пользователя */
     session: () => LSg('ra-user', null), tok: () => (LSg('ra-user', null) || {}).token || '',
     mine: () => LSg('ra-mine', []),
-    async auth(kind, data) { const r = await call('POST', '/api/auth/' + kind, { ...data, claim: RA.mine() }); LSs('ra-user', r); return r.user; },
+    async auth(kind, data) { const r = await call('POST', '/api/auth/' + kind, { ...data, claim: RA.mine() }); LSs('ra-user', r); LSs('rc-token', r.token); return r.user; },
     async profile() { if (!RA.tok()) return null; try { const m = await call('GET', '/api/me', null, RA.tok()); LSs('ra-user', { token: RA.tok(), user: m }); return m; } catch (e) { if (e.status === 401) LSs('ra-user', null); return (LSg('ra-user', null) || {}).user || null; } },
     u: (m, p, d) => call(m, p, d, RA.tok()),
-    logout() { RA.u('POST', '/api/me/logout').catch(() => {}); LSs('ra-user', null); },
+    logout() { RA.u('POST', '/api/me/logout').catch(() => {}); LSs('ra-user', null); try { localStorage.removeItem('rc-token'); } catch (e) {} },
     async news() { try { const n = await call('GET', '/api/news', null, null, 6000); LSs('ra-news', n); return n; } catch (e) { return LSg('ra-news', []); } },
     newsSeen: () => LSg('ra-news-seen', 0), markNews: id => LSs('ra-news-seen', id),
     isNew: p => !!p && (p.st === 'new' || (p.created && Date.now() - p.created < 14 * 864e5)),

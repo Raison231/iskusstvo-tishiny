@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Люди · РаДар</title>
+<meta name="theme-color" content="#0E0D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ra-ui.css">
+<style>
+.top{padding:28px 0 6px}.top h1{font-size:clamp(34px,7vw,54px)}
+.srch{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:5;padding:10px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+.pp{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:30px}
+.ra{display:flex;gap:12px;align-items:center;padding:14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--gold) 10%,transparent),transparent 60%);margin:10px 0}.ra b{display:block}.ra span{font-size:13px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main class="wrap">
+ <section class="top"><div class="k">Сообщество РаДар</div><h1>Люди</h1><p class="mu" style="margin:8px 0 0">Подписывайся, отмечай ♥ и знакомься по архетипам и интересам.</p></section>
+ <a class="ra" href="ra"><span class="ava au" style="width:52px;height:52px"><span style="font-size:16px">Ра</span></span><div class="sp"><b>Александр Ра <span style="color:var(--gold)">✓</span></b><span>Автор системы «РаДар»</span></div><span class="btn sm">Профиль</span></a>
+ <div class="srch"><input class="f" id="q" placeholder="Имя, логин или город" autocomplete="off"><div class="chips" id="seg" style="margin-top:10px"></div></div>
+ <div id="list"></div>
+</main>
+<script src="ra-api.js"></script><script src="ra-shell.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), me = RA.session() && RA.session().user;
+RAShell('people');
+let K = new URLSearchParams(location.search).get('k') || 'all';
+const KS = me ? [['all', 'Все'], ['followers', 'Мои подписчики'], ['following', 'Мои подписки'], ['likes', 'Отметили меня']] : [['all', 'Все']];
+const seg = () => { $('#seg').innerHTML = KS.map(([k, n]) => `<button class="chip${k === K ? ' on' : ''}" data-k="${k}">${n}</button>`).join(''); document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { K = b.dataset.k; seg(); load(); }); };
+const show = L => { const f = $('#q').value.trim().toLowerCase(); if (K !== 'all' && f) L = L.filter(u => [u.name, u.login, u.city].join(' ').toLowerCase().includes(f));
+  $('#list').innerHTML = L.length ? `<div class="pp">${L.map(u => raUserRow(u, { me: me ? me.login : '-' })).join('')}</div>` : '<div class="empty">Никого не нашли</div>'; raBindFollow($('#list')); };
+async function load() {
+  $('#list').innerHTML = '<div class="empty">Загружаю…</div>';
+  try {
+    if (K === 'all') { const q = $('#q').value.trim(); let L = await RA.call('GET', '/api/users' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      if (me) { try { const mine = new Set((await RA.u('GET', '/api/me/social?kind=following')).map(u => u.login)); L = L.map(u => ({ ...u, iFollow: mine.has(u.login) })); } catch (e) {} }
+      show(L);
+    } else show(await RA.u('GET', '/api/me/social?kind=' + K));
+  } catch (e) { $('#list').innerHTML = '<div class="empty">Сервер недоступен, попробуй позже</div>'; }
+}
+let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+seg(); load();
+})();
+</script>
+</body>
+</html>

@@ -42,7 +42,7 @@ function draw() {
   const live = PUB && PUB.state && PUB.state.activePack; P.sort((a, b) => (b.id === live) - (a.id === live));
   $('#grid').innerHTML = P.map(p => raTestCard(p, PUB)).join('') || '<div class="empty">Ничего не нашлось</div>';
   const lp = live && RA.packs(PUB).find(p => p.id === live);
-  $('#liveBox').innerHTML = lp ? `<a class="live" href="test.html?p=${esc(lp.id)}"><i></i><div><b>Сейчас в эфире у Александра: ${esc(lp.em || '')} ${esc(lp.n)}</b><span>Пройди сейчас — твоя карточка появится прямо в трансляции</span></div></a>` : '';
+  $('#liveBox').innerHTML = lp ? `<a class="live" href="test?p=${esc(lp.id)}"><i></i><div><b>Сейчас в эфире у Александра: ${esc(lp.em || '')} ${esc(lp.n)}</b><span>Пройди сейчас — твоя карточка появится прямо в трансляции</span></div></a>` : '';
 }
 draw(); RA.pub().then(p => { PUB = p; draw(); });
 })();
