@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кабинет Ра · РаДар</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07080A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--bg2:#0E1014;--fg:#F1EEE6;--mu:rgba(241,238,230,.58);--ln:rgba(241,238,230,.11);--cd:rgba(241,238,230,.045);--ac:#FFB21A;--acT:#FFB21A;--on:#07080A;--bad:#FF6A55;--ok:#7BE0A6;--ui:"Manrope",system-ui,sans-serif;--num:"JetBrains Mono",ui-monospace,monospace;--tab:calc(66px + env(safe-area-inset-bottom))}
+:root[data-theme=light]{color-scheme:light;--bg:#F3EFE6;--bg2:#FFFFFF;--fg:#0C0D10;--mu:rgba(12,13,16,.6);--ln:rgba(12,13,16,.12);--cd:rgba(12,13,16,.04);--acT:#8A5A00;--bad:#C2361F;--ok:#1E8A50}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.1}a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
+.k{font-size:12px;color:var(--mu);font-weight:800;letter-spacing:.09em;text-transform:uppercase}.num{font-family:var(--num);letter-spacing:-.04em}.hide{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;font:700 15px var(--ui);border:1px solid var(--ln);background:var(--cd);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}.btn.sm{min-height:36px;padding:0 13px;font-size:13px}.btn.bad{color:var(--bad)}.btn:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input.f,textarea.f,select.f{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--ln);background:var(--bg2);padding:10px 14px;font-size:16px}textarea.f{min-height:90px;resize:vertical;line-height:1.45}input.f:focus,textarea.f:focus{border-color:var(--ac);outline:0}
+label.fl{display:block;margin:10px 0}label.fl>span{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:4px}
+/* вход */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}#login .box{width:min(400px,100%);text-align:center}
+.logo{width:76px;height:76px;margin:0 auto 18px}
+/* каркас */
+#appW{padding-bottom:var(--tab)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--ln)}
+.top h1{font-size:22px;flex:1}.dot{width:9px;height:9px;border-radius:50%;background:var(--mu);display:inline-block}.dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}.dot.err{background:var(--bad)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:none;display:grid;place-items:center;cursor:pointer;font-size:16px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--ln)}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;color:var(--mu);cursor:pointer;position:relative}
+.tabs svg{width:24px;height:24px}.tabs button[aria-selected=true]{color:var(--fg)}.tabs button[aria-selected=true] svg{color:var(--ac)}
+.tabs .bd{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font:800 11px/18px var(--num);padding:0 5px}
+@media(min-width:900px){#appW{padding-bottom:0;padding-left:96px}.tabs{top:0;bottom:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:76px;align-content:start;padding-top:80px;border-top:0;border-right:1px solid var(--ln)}}
+.pg{max-width:980px;margin:0 auto;padding:16px}
+.card{border:1px solid var(--ln);border-radius:22px;background:var(--cd);padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+/* эфир */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}@media(max-width:560px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi div{border:1px solid var(--ln);border-radius:18px;padding:12px;background:var(--cd)}.kpi b{display:block;font:800 30px/1.05 var(--num);letter-spacing:-.05em}.kpi span{font-size:12px;color:var(--mu);font-weight:700}.kpi .hot b{color:var(--acT)}
+.feed{display:grid;gap:10px}
+.rc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:20px;border:1px solid var(--ln);background:var(--cd);cursor:pointer;text-align:left;width:100%}
+.rc.new{animation:pop .7s cubic-bezier(.2,.8,.2,1);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}@keyframes pop{0%{transform:translateY(-14px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#07080A;position:relative}.av small{position:absolute;right:-4px;bottom:-4px;font-size:16px;background:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.rc b{display:block;font-size:16px}.rc .m{display:block;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc .r{text-align:right}.rc .r b{font:800 20px var(--num);color:var(--acT)}.rc .r span{font-size:11px;color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--ln)}.chip.on{background:var(--fg);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;cursor:pointer;background:none;min-height:34px;padding:0 13px}
+.remote{display:grid;gap:10px}.qbig{font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.15;min-height:2.4em;padding:14px;border-radius:18px;background:var(--bg2);border:1px solid var(--ln)}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.ctl .btn{min-height:54px;font-size:15px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--ln);position:relative;flex:none;cursor:pointer;margin:0}.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.sw:checked{background:var(--ac)}.sw:checked::after{transform:translateX(20px)}
+/* люди */
+.srch{display:flex;gap:8px;margin-bottom:10px}.srch input{flex:1}
+.det .hd{display:flex;gap:14px;align-items:center}.det .hd img{width:96px;border-radius:12px;cursor:zoom-in}
+.ans{border-top:1px solid var(--ln);padding:10px 0}.ans b{display:block;font-size:14px}.ans .p{font-size:14px;color:var(--acT);font-weight:700}.ans .t{font-size:14px;color:var(--mu);font-style:italic}.ans .e{font-size:12px;color:var(--mu)}
+.bars .r{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em;gap:8px;align-items:center;margin:7px 0;font-size:13px;font-weight:600}.bars .t{height:10px;border-radius:5px;background:color-mix(in srgb,var(--fg) 9%,transparent);overflow:hidden}.bars .t i{display:block;height:100%;border-radius:5px;background:var(--ac)}.bars b{font-family:var(--num);text-align:right}
+svg.viz{width:100%;height:auto;display:block;overflow:visible;font-family:var(--ui)}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.sheet .pan{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:760px){.sheet{align-items:center}.sheet .pan{border-radius:26px;border-bottom:1px solid var(--ln)}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 10px}
+/* пакеты */
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.pc{border:1px solid var(--ln);border-radius:20px;padding:14px;background:var(--cd);display:flex;flex-direction:column;gap:6px}.pc .e{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--pc) 22%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 55%,transparent)}
+.pc b{font-size:17px}.pc span{font-size:13px;color:var(--mu)}.pc .row{margin-top:auto}
+.qe{border:1px solid var(--ln);border-radius:18px;padding:12px;margin:10px 0;background:var(--cd)}.qe .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.qe .h b{font:800 14px var(--num);color:var(--acT)}
+.inp{position:relative}.inp .mic{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:var(--cd);cursor:pointer;font-size:15px}.inp .mic.on{background:var(--bad);color:#fff;animation:pul 1s infinite}.inp textarea,.inp input{padding-right:48px}
+@keyframes pul{50%{opacity:.55}}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}.opt input{min-height:40px;font-size:14px}
+.fac{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.fac button{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--ln);background:none;cursor:pointer}.fac button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}.fac button.neg{background:var(--ok);color:#07080A;border-color:var(--ok)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-120%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:90;transition:transform .3s;max-width:92vw}.toast.on{transform:translateX(-50%) translateY(0)}
+.list{display:grid;gap:8px}.li{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--ln);background:var(--cd);text-decoration:none}.li i{font-style:normal;font-size:20px;width:36px;text-align:center}.li b{display:block}.li span{font-size:13px;color:var(--mu)}
+.qr{background:#fff;padding:10px;border-radius:14px;display:inline-block}.qr img,.qr canvas{display:block;width:160px;height:160px}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:80;box-shadow:inset 0 0 0 4px var(--ac);opacity:0}.flash.go{animation:fl 1.2s}@keyframes fl{20%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="login" class="hide"><div class="box">
+ <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"/><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg>
+ <div class="k">РаДар</div><h1 style="font-size:34px;margin:6px 0 20px">Кабинет Ра</h1>
+ <form id="lf"><input class="f" id="lLogin" autocomplete="username" placeholder="Логин" style="margin-bottom:8px"><input class="f" id="lPass" type="password" autocomplete="current-password" placeholder="Пароль"><button class="btn pri" style="width:100%;margin-top:12px" id="lBtn">Войти</button></form>
+ <p id="lErr" style="color:var(--bad);min-height:1.5em;font-weight:700"></p>
+ <details style="color:var(--mu);font-size:13px;text-align:left"><summary>Адрес сервера</summary><input class="f" id="lApi" style="margin-top:8px"><small>По умолчанию https://api.ra-dar.club</small></details>
+</div></div>
+
+<div id="appW" class="hide">
+ <header class="top"><span class="dot" id="conn" title="Связь"></span><h1 id="ttl">Эфир</h1><button class="ib" id="snd" title="Звук уведомлений">🔔</button><a class="ib" href="ra.html" target="_blank" title="Моя страница">👤</a></header>
+ <main id="pages">
+  <section class="pg" data-p="live"></section>
+  <section class="pg hide" data-p="people"></section>
+  <section class="pg hide" data-p="stats"></section>
+  <section class="pg hide" data-p="packs"></section>
+  <section class="pg hide" data-p="more"></section>
+ </main>
+ <nav class="tabs" role="tablist">
+  <button data-t="live" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4M3.5 3.5a12 12 0 000 17M20.5 3.5a12 12 0 010 17"/></svg>Эфир<span class="bd hide" id="bdLive"></span></button>
+  <button data-t="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M16 4a4 4 0 010 8M22 21a7 7 0 00-4-6.3"/></svg>Люди</button>
+  <button data-t="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Аналитика</button>
+  <button data-t="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7"/></svg>Пакеты</button>
+  <button data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Ещё</button>
+ </nav>
+</div>
+<div class="toast" id="toast"></div><div class="flash" id="flash"></div>
+<script src="packs.js"></script>
+<script src="ra-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const pct = x => Math.round((x || 0) * 100), AC = '#FFB21A', BAD = '#FF6A55';
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); };
+const FN = ['Страх провала', 'Страх осуждения', 'Страх проявиться', 'Самосаботаж', 'Сброс ответств.', 'Гиперответств.', 'Контроль', 'Право хотеть', 'Деньги', 'Границы', 'Якорь прошлого', 'Ясность пути'];
+const FK = ['fail', 'judge', 'shine', 'delay', 'blame', 'over', 'ctrl', 'worth', 'money', 'bound', 'past', 'aim'];
+const PAL = ['#FFB21A', '#FF6A55', '#7BE0A6', '#5CC8FF', '#A98BFF', '#FF8AD8', '#F5C451', '#5C7CFF'];
+const colorOf = s => PAL[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+const ago = t => { const d = (Date.now() - t) / 1000; return d < 60 ? 'только что' : d < 3600 ? Math.floor(d / 60) + ' мин назад' : d < 86400 ? Math.floor(d / 3600) + ' ч назад' : new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); };
+const hhmm = t => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+const contactLink = c => { if (!c) return ''; const s = c.trim(); if (/^\+?\d[\d\s()-]{6,}$/.test(s)) return 'https://wa.me/' + s.replace(/\D/g, ''); if (/^@?[a-zA-Z][\w]{3,}$/.test(s)) return 'https://t.me/' + s.replace('@', ''); if (/^https?:\/\//.test(s)) return s; return ''; };
+const contactIcon = c => /^\+?\d/.test(c || '') ? '🟢' : '✈️';
+let TOK = LS.get('ra-admin-token', ''), ST = { tab: 'live', feed: [], stats: null, pub: null, state: null, unread: 0, sound: LS.get('ra-admin-sound', true), people: [], pf: { q: '', pack: '', status: '' } };
+const api = (m, p, d) => RA.call(m, p, d, TOK).catch(e => { if (e.status === 401) { logout(); } throw e; });
+
+/* ---------- вход ---------- */
+function showLogin() { $('#login').classList.remove('hide'); $('#appW').classList.add('hide'); $('#lApi').value = RA.base; }
+function logout() { TOK = ''; LS.set('ra-admin-token', ''); if (ST.es) ST.es.close(); showLogin(); }
+$('#lf').onsubmit = async e => { e.preventDefault(); const api2 = $('#lApi').value.trim(); if (api2 && api2 !== RA.base) { try { localStorage.setItem('ra-api', api2); } catch (x) {} location.reload(); return; }
+  $('#lBtn').disabled = true; $('#lErr').textContent = '';
+  try { const r = await RA.call('POST', '/api/admin/login', { login: $('#lLogin').value, password: $('#lPass').value }); TOK = r.token; LS.set('ra-admin-token', TOK); boot(); }
+  catch (x) { $('#lErr').textContent = x.status === 401 || x.status === 429 ? x.message : 'Сервер недоступен. Проверь адрес сервера ниже.'; } $('#lBtn').disabled = false; };
+
+/* ---------- навигация ---------- */
+const TITLES = { live: 'Эфир', people: 'Люди', stats: 'Аналитика', packs: 'Пакеты', more: 'Ещё' };
+$$('.tabs [data-t]').forEach(b => b.onclick = () => go(b.dataset.t));
+function go(t) { ST.tab = t; $$('.tabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); $$('#pages [data-p]').forEach(p => p.classList.toggle('hide', p.dataset.p !== t)); $('#ttl').textContent = TITLES[t]; if (t === 'live') { ST.unread = 0; badge(); } RENDER[t](); scrollTo(0, 0); }
+const badge = () => { const b = $('#bdLive'); b.textContent = ST.unread; b.classList.toggle('hide', !ST.unread); };
+$('#snd').onclick = () => { ST.sound = !ST.sound; LS.set('ra-admin-sound', ST.sound); $('#snd').textContent = ST.sound ? '🔔' : '🔕'; toast(ST.sound ? 'Звук уведомлений включён' : 'Звук выключен'); };
+
+/* ---------- живая связь ---------- */
+function ding() { if (!ST.sound) return; try { const a = ST.ac || (ST.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.setValueAtTime(880, a.currentTime); o.frequency.exponentialRampToValueAtTime(1320, a.currentTime + .12); g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+function connect() {
+  if (ST.es) ST.es.close();
+  ST.es = RA.stream('/api/admin/stream?token=' + encodeURIComponent(TOK), (ev, d) => {
+    if (ev === 'open') $('#conn').className = 'dot on'; else if (ev === 'error') $('#conn').className = 'dot err';
+    else if (ev === 'result') { d._new = true; ST.feed.unshift(d); ST.feed = ST.feed.slice(0, 100); if (ST.stats) { ST.stats.total++; ST.stats.today++; ST.stats.hour++; } ding(); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); toast(`🆕 ${d.name} · ${d.arch}`); if (ST.tab !== 'live') { ST.unread++; badge(); } else RENDER.live(true); }
+    else if (ev === 'follower') { toast(`⭐ Новый подписчик: ${d.name || d.contact}`); if (ST.stats) ST.stats.followers++; if (ST.tab === 'live') RENDER.live(true); }
+    else if (ev === 'state') { ST.state = d; }
+  });
+}
+async function boot() {
+  $('#login').classList.add('hide'); $('#appW').classList.remove('hide'); $('#snd').textContent = ST.sound ? '🔔' : '🔕';
+  try { await api('GET', '/api/admin/me'); } catch (e) { if (e.status !== 401) { $('#conn').className = 'dot err'; toast('Нет связи с сервером'); } return; }
+  const [pub, st, feed] = await Promise.all([RA.pub(), api('GET', '/api/admin/stats'), api('GET', '/api/admin/results?limit=40')]);
+  ST.pub = pub; ST.state = pub && pub.state; ST.stats = st; ST.feed = feed.map(r => ({ ...r, packTitle: r.pack_title }));
+  connect(); go(ST.tab);
+  setInterval(async () => { try { ST.stats = await api('GET', '/api/admin/stats'); if (ST.tab === 'live') kpis(); } catch (e) {} }, 30000);
+}
+
+/* ---------- общие виджеты ---------- */
+function rc(r) { const c = colorOf(r.name); return `<button class="rc${r._new ? ' new' : ''}" data-id="${r.id}"><span class="av" style="background:${c}">${esc((r.name || '?').trim()[0] || '?').toUpperCase()}${r.star ? '<small>⭐</small>' : r.contact ? `<small>${contactIcon(r.contact)}</small>` : ''}</span><span><b>${esc(r.name)}</b><span class="m">${esc(r.arch || '')} · ${esc(r.packTitle || r.pack_title || '')}</span><span class="m">${hhmm(r.at)} · ${esc((r.top || []).slice(0, 2).join(', '))}</span></span><span class="r"><b>${pct(r.free)}%</b><span>свобода</span></span></button>`; }
+function bindRc(root) { root.querySelectorAll('.rc').forEach(b => b.onclick = () => openResult(+b.dataset.id)); }
+function radar12(v, S = 300) {
+  const c = S / 2, R = S * .36, pt = (i, r) => [c + Math.sin(i / 12 * 2 * Math.PI) * r, c - Math.cos(i / 12 * 2 * Math.PI) * r]; let g = '';
+  for (const lv of [.33, .66, 1]) g += `<polygon points="${FN.map((_, i) => pt(i, R * lv).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-opacity="${lv === 1 ? .25 : .1}"/>`;
+  const P = v.map((x, i) => pt(i, R * (.06 + .94 * Math.min(1, x)))); g += `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="${AC}" fill-opacity=".25" stroke="${AC}" stroke-width="2"/>`;
+  FN.forEach((n, i) => { const [x, y] = pt(i, R + 26), an = x < c - 6 ? 'end' : x > c + 6 ? 'start' : 'middle'; g += `<text x="${x}" y="${y}" font-size="10.5" font-weight="${v[i] > .55 ? 800 : 600}" text-anchor="${an}" dominant-baseline="central" fill="${v[i] > .55 ? BAD : 'currentColor'}" fill-opacity="${v[i] > .55 ? 1 : .7}">${n} ${pct(v[i])}</text>`; });
+  return `<svg viewBox="-60 -6 ${S + 120} ${S + 12}" class="viz">${g}</svg>`;
+}
+function sheet(html, onMount) { const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="bg"></div><div class="pan"><div class="grab"></div>${html}</div>`; document.body.append(d); const close = () => d.remove(); d.querySelector('.bg').onclick = close; d.querySelectorAll('[data-close]').forEach(b => b.onclick = close); onMount && onMount(d, close); return close; }
+
+/* ---------- ЭФИР ---------- */
+function kpis() { const s = ST.stats || {}; const k = $('#kpi'); if (k) k.innerHTML = `<div class="hot"><b>${s.today || 0}</b><span>сегодня</span></div><div><b>${s.hour || 0}</b><span>за час</span></div><div><b>${s.total || 0}</b><span>всего тестов</span></div><div><b>${s.followers || 0}</b><span>подписчиков</span></div>`; }
+const RENDER = {};
+RENDER.live = (onlyFeed) => {
+  const el = $('[data-p=live]');
+  if (!onlyFeed || !$('#feedL')) {
+    const st = ST.state || {}, packs = RA.packs(ST.pub), cur = packs.find(p => p.id === (st.live && st.live.pack)) || packs.find(p => p.id === st.activePack) || packs[0];
+    el.innerHTML = `<div class="kpi" id="kpi"></div>
+    <div class="card"><div class="row"><div class="k sp">Пульт эфира</div><span class="chip">${ST.stats ? `👁 ${ST.stats.live} на оверлее` : ''}</span></div>
+     <div class="chips" style="margin:10px 0" id="lpPacks">${packs.map(p => `<button class="chip${cur && p.id === cur.id ? ' on' : ''}" data-lp="${esc(p.id)}">${esc(p.em || '')} ${esc(p.n)}</button>`).join('')}</div>
+     <div class="remote"><div class="qbig" id="qbig">${esc((st.live && st.live.q) || 'Нажми «Вопрос», и он появится в оверлее эфира')}</div>
+      <div class="ctl"><button class="btn" id="qPrev">←</button><button class="btn pri" id="qNext" style="grid-column:span 2">Вопрос →</button><button class="btn" id="qRnd" title="Случайный по золотому сечению">φ</button></div>
+      <label class="row"><input type="checkbox" class="sw" id="qOn" ${st.live && st.live.on ? 'checked' : ''}><span class="sp" style="font-size:14px">Вопрос в оверлее</span><button class="btn sm" id="actPack">Сделать темой сайта</button></label></div></div>
+    <div class="row" style="margin:6px 2px 10px"><div class="k sp">Живая лента</div><a class="btn sm" href="live.html" target="_blank">Оверлей ↗</a></div>
+    <div class="feed" id="feedL"></div>`;
+    let pack = cur, list = pack ? (pack.id === 'rentgen' && !(pack.q || []).length ? [] : (pack.q || []).map(RA_PARSE)) : [];
+    if (pack && pack.id === 'rentgen' && !list.length) list = RENTGEN_Q.map(t => ({ t }));
+    let qi = (st.live && st.live.pack === (pack && pack.id) && st.live.qi) || 0;
+    const push = (on) => { const q = list[qi] ? list[qi].t : ''; $('#qbig').textContent = q || '—'; api('PUT', '/api/admin/state', { live: { on: on ?? $('#qOn').checked, pack: pack.id, packTitle: pack.n, qi, n: list.length, q, em: pack.em, c: pack.c } }).then(s => ST.state = s).catch(() => toast('Не отправилось')); };
+    $$('[data-lp]').forEach(b => b.onclick = () => { pack = packs.find(p => p.id === b.dataset.lp); list = pack.id === 'rentgen' && !(pack.q || []).length ? RENTGEN_Q.map(t => ({ t })) : (pack.q || []).map(RA_PARSE).concat((pack.r || []).map(RA_PARSE)); qi = 0; $$('[data-lp]').forEach(x => x.classList.toggle('on', x === b)); $('#qbig').textContent = 'Тема: ' + pack.n + '. Жми «Вопрос».'; });
+    $('#qNext').onclick = () => { if (!$('#qOn').checked) $('#qOn').checked = true; if ($('#qbig').textContent.startsWith('Тема') || $('#qbig').textContent.startsWith('Нажми')) qi = 0; else qi = (qi + 1) % list.length; push(true); };
+    $('#qPrev').onclick = () => { qi = (qi - 1 + list.length) % list.length; push(); };
+    $('#qRnd').onclick = () => { qi = Math.floor(((Date.now() / 1000 * 0.6180339887) % 1) * list.length); push(true); };
+    $('#qOn').onchange = () => push($('#qOn').checked);
+    $('#actPack').onclick = () => api('PUT', '/api/admin/state', { activePack: pack.id }).then(s => { ST.state = s; toast(`На сайте теперь по умолчанию «${pack.n}»`); });
+  }
+  kpis();
+  const f = $('#feedL'); f.innerHTML = ST.feed.length ? ST.feed.slice(0, 40).map(rc).join('') : '<div class="empty">Пока пусто. Как только кто-то пройдёт тест, карточка прилетит сюда со звуком.</div>'; bindRc(f); ST.feed.forEach(r => r._new = false);
+};
+const RENTGEN_Q = ['Если бы завтра все забыли, кто ты, — что бы ты сделал первым?', 'Что бы ты сделал, если бы точно знал, что провала не будет?', 'Вспомни, когда что-то пошло не по плану. Кто был виноват?', 'Какую фразу ты чаще всего говоришь себе в голове?', 'Тебе предлагают в 3 раза больше денег за то, что ты уже делаешь. Первая мысль?', 'Чего ты не прощаешь другим, но регулярно делаешь сам?', 'Если бы твоя жизнь была фильмом — на какой сцене ты сейчас застрял?', 'Кому ты до сих пор что-то доказываешь?', 'Когда тебя просят о том, чего ты не хочешь, — что ты делаешь?', 'Представь: ты на пике. Что ты потеряешь, когда туда дойдёшь?'];
+
+/* ---------- карточка человека ---------- */
+async function openResult(id) {
+  let r; try { r = await api('GET', '/api/admin/results/' + id); } catch (e) { toast('Не загрузилось'); return; }
+  const d = r.data || {}, link = contactLink(r.contact), STS = [['new', 'Новый'], ['contacted', 'Написал'], ['client', 'Клиент'], ['skip', 'Не актуально']];
+  sheet(`<div class="det"><div class="hd">${r.card ? `<img src="${r.card}" alt="Карточка" id="cImg">` : `<span class="av" style="background:${colorOf(r.name)};width:72px;height:72px;font-size:28px">${esc(r.name[0] || '?')}</span>`}<div class="sp"><h2>${esc(r.name)}</h2><div style="color:var(--mu);font-size:14px">${new Date(r.at).toLocaleString('ru-RU')} · ${esc(r.pack_title)} · ${esc(r.mode)}</div><div style="margin-top:6px;font-weight:800">${esc(r.arch)} · свобода <span class="num" style="color:var(--acT)">${pct(r.free)}%</span></div></div></div>
+   <div class="row" style="margin:12px 0">${link ? `<a class="btn pri" href="${esc(link)}" target="_blank">${contactIcon(r.contact)} Написать ${esc(r.contact)}</a>` : r.contact ? `<span class="chip">${esc(r.contact)}</span>` : '<span class="chip">контакт не указан</span>'}<button class="btn sm" id="dStar">${r.star ? '⭐ В избранном' : '☆ В избранное'}</button></div>
+   <div class="chips" id="dSt">${STS.map(([k, n]) => `<button class="chip${r.status === k ? ' on' : ''}" data-s="${k}">${n}</button>`).join('')}</div>
+   <textarea class="f" id="dNote" placeholder="Заметка: о чём договорились, что предложить…" style="margin-top:10px;min-height:70px">${esc(r.note || '')}</textarea>
+   ${d.v ? `<div class="card" style="margin-top:12px">${radar12(d.v)}<div class="row" style="margin-top:6px">${(r.top || []).map(t => `<span class="chip" style="color:var(--bad)">${esc(t)}</span>`).join('')}</div></div>` : ''}
+   ${d.insights && d.insights.length ? `<div class="card"><div class="k" style="margin-bottom:6px">Инсайты</div>${d.insights.map(x => `<p style="margin:6px 0;font-size:14px">• ${esc(x)}</p>`).join('')}</div>` : ''}
+   ${d.traits && d.traits.length ? `<div class="card bars"><div class="k">Черты</div>${d.traits.map(([n, x]) => `<div class="r"><span>${esc(n)}</span><div class="t"><i style="width:${pct(x)}%"></i></div><b>${pct(x)}</b></div>`).join('')}</div>` : ''}
+   ${d.face ? `<div class="card"><div class="k">Лицо</div><div class="row" style="margin-top:6px">${[['реакций', d.face.ev], ['микровыраж.', d.face.micro], ['настоящих улыбок', d.face.du], ['вежливых', d.face.fs], ['напряжение', pct(d.face.ten) + '%'], ['искренность', d.face.sinc != null ? pct(d.face.sinc) + '%' : '—']].map(([n, x]) => `<span class="chip">${n}: <b>${x ?? 0}</b></span>`).join('')}</div></div>` : ''}
+   <div class="card"><div class="k">Ответы</div>${(d.answers || []).map((a, i) => `<div class="ans"><b>${i + 1}. ${esc(a.q)}</b>${a.pick ? `<div class="p">→ ${esc(a.pick)}</div>` : ''}${a.text ? `<div class="t">«${esc(a.text)}»</div>` : ''}<div class="e">заряд ${pct(a.charge)}%${a.sinc != null ? ` · искренность ${pct(a.sinc)}%` : ''}${(a.ev || []).length ? ' · ' + esc(a.ev.slice(0, 4).join(' · ')) : ''}</div></div>`).join('')}</div>
+   <div class="row"><button class="btn sm" data-close>Закрыть</button><span class="sp"></span>${r.card ? '<a class="btn sm" id="dDl" download="karta.jpg">Скачать карточку</a>' : ''}<button class="btn sm bad" id="dDel">Удалить</button></div></div>`, (d2, close) => {
+    const save = p => api('PATCH', '/api/admin/results/' + id, p).then(() => { const x = ST.feed.find(f => f.id === id); if (x) Object.assign(x, p); });
+    d2.querySelector('#dStar').onclick = e => { r.star = !r.star; save({ star: r.star }); e.target.textContent = r.star ? '⭐ В избранном' : '☆ В избранное'; };
+    d2.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { r.status = b.dataset.s; save({ status: r.status }); d2.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); });
+    d2.querySelector('#dNote').onchange = e => save({ note: e.target.value }).then(() => toast('Заметка сохранена'));
+    const dl = d2.querySelector('#dDl'); if (dl) dl.href = r.card;
+    const ci = d2.querySelector('#cImg'); if (ci) ci.onclick = () => window.open().document.write(`<img src="${r.card}" style="max-width:100%">`);
+    d2.querySelector('#dDel').onclick = () => { if (!confirm('Удалить карточку ' + r.name + '?')) return; api('DELETE', '/api/admin/results/' + id).then(() => { ST.feed = ST.feed.filter(f => f.id !== id); close(); RENDER[ST.tab](); toast('Удалено'); }); };
+  });
+}
+
+/* ---------- ЛЮДИ ---------- */
+RENDER.people = async () => {
+  const el = $('[data-p=people]'), packs = RA.packs(ST.pub);
+  el.innerHTML = `<div class="srch"><input class="f" id="pq" placeholder="Имя, контакт, архетип" value="${esc(ST.pf.q)}"><a class="btn" id="csv" title="Скачать таблицу">⬇ CSV</a></div>
+   <div class="chips" style="margin-bottom:8px">${[['', 'Все'], ['star', '⭐ Избранные'], ['new', 'Новые'], ['contacted', 'Написал'], ['client', 'Клиенты']].map(([k, n]) => `<button class="chip${ST.pf.status === k ? ' on' : ''}" data-ps="${k}">${n}</button>`).join('')}</div>
+   <div class="chips" style="margin-bottom:12px"><button class="chip${!ST.pf.pack ? ' on' : ''}" data-pp="">Все темы</button>${packs.map(p => `<button class="chip${ST.pf.pack === p.id ? ' on' : ''}" data-pp="${esc(p.id)}">${esc(p.em || '')} ${esc(p.n)}</button>`).join('')}</div>
+   <div class="feed" id="pl"><div class="empty">Загружаю…</div></div><div style="text-align:center;margin:14px"><button class="btn sm hide" id="more">Показать ещё</button></div>`;
+  $('#csv').href = RA.base + '/api/admin/export.csv?token=' + encodeURIComponent(TOK);
+  let t; $('#pq').oninput = e => { clearTimeout(t); t = setTimeout(() => { ST.pf.q = e.target.value; load(true); }, 300); };
+  $$('[data-ps]').forEach(b => b.onclick = () => { ST.pf.status = b.dataset.ps; RENDER.people(); });
+  $$('[data-pp]').forEach(b => b.onclick = () => { ST.pf.pack = b.dataset.pp; RENDER.people(); });
+  const load = async (reset) => { if (reset) ST.people = []; const before = ST.people.length ? ST.people[ST.people.length - 1].id : ''; const q = new URLSearchParams({ limit: 40, q: ST.pf.q, pack: ST.pf.pack, status: ST.pf.status, ...(before ? { before } : {}) });
+    try { const rows = await api('GET', '/api/admin/results?' + q); ST.people.push(...rows); const pl = $('#pl'); pl.innerHTML = ST.people.length ? ST.people.map(rc).join('') : '<div class="empty">Никого не найдено</div>'; bindRc(pl); $('#more').classList.toggle('hide', rows.length < 40); } catch (e) { $('#pl').innerHTML = '<div class="empty">Нет связи с сервером</div>'; } };
+  $('#more').onclick = () => load(false); load(true);
+};
+
+/* ---------- АНАЛИТИКА ---------- */
+function barsDays(days) { const W = 640, H = 170, mx = Math.max(3, ...days.map(d => d[1])), bw = W / days.length; return `<svg viewBox="0 0 ${W} ${H}" class="viz">${days.map(([t, n], i) => { const h = n / mx * (H - 44); return `<rect x="${i * bw + 4}" y="${H - 22 - h}" width="${bw - 8}" height="${Math.max(2, h)}" rx="6" fill="${i === days.length - 1 ? AC : 'currentColor'}" fill-opacity="${i === days.length - 1 ? 1 : .35}"/><text x="${i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".55">${new Date(t).getDate()}</text>${n ? `<text x="${i * bw + bw / 2}" y="${H - 28 - h}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${n}</text>` : ''}`; }).join('')}</svg>`; }
+function hoursHeat(h) { const mx = Math.max(1, ...h); return `<svg viewBox="0 0 640 70" class="viz">${h.map((n, i) => `<rect x="${i * 26.6 + 1}" y="6" width="24" height="40" rx="6" fill="${AC}" fill-opacity="${(.06 + n / mx * .94).toFixed(2)}"/>${i % 3 === 0 ? `<text x="${i * 26.6 + 13}" y="64" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".55">${i}</text>` : ''}`).join('')}</svg>`; }
+RENDER.stats = async () => {
+  const el = $('[data-p=stats]'); el.innerHTML = '<div class="empty">Считаю…</div>';
+  let s; try { s = ST.stats = await api('GET', '/api/admin/stats'); } catch (e) { el.innerHTML = '<div class="empty">Нет связи с сервером</div>'; return; }
+  const conv = s.total ? s.withContact / s.total : 0, mxA = Math.max(1, ...s.arch.map(a => a.n)), mxP = Math.max(1, ...s.packs.map(a => a.n));
+  const hi = s.facets.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]);
+  el.innerHTML = `<div class="kpi"><div class="hot"><b>${s.total}</b><span>тестов всего</span></div><div><b>${pct(conv)}%</b><span>оставили контакт</span></div><div><b>${pct(s.avgFree)}%</b><span>средняя свобода</span></div><div><b>${s.followers}</b><span>подписчиков</span></div></div>
+   <div class="card"><div class="k">Прохождения · 14 дней</div>${barsDays(s.days)}</div>
+   <div class="card"><div class="k">Аудитория на радаре · главные тормоза</div>${radar12(s.facets)}<p style="font-size:14px;margin:8px 0 0">Сильнее всего твою аудиторию держат <b style="color:var(--bad)">${FN[hi[0][1]].toLowerCase()}</b>, <b>${FN[hi[1][1]].toLowerCase()}</b> и <b>${FN[hi[2][1]].toLowerCase()}</b>. Это готовые темы для эфиров и продуктов.</p></div>
+   <div class="card bars"><div class="k">Архетипы</div>${s.arch.map(a => `<div class="r"><span>${esc(a.arch || '—')}</span><div class="t"><i style="width:${a.n / mxA * 100}%"></i></div><b>${a.n}</b></div>`).join('') || '<div class="empty">нет данных</div>'}</div>
+   <div class="card bars"><div class="k">Темы</div>${s.packs.map(p => `<div class="r"><span>${esc(p.t || p.pack)}</span><div class="t"><i style="width:${p.n / mxP * 100}%"></i></div><b>${p.n}</b></div>`).join('') || '<div class="empty">нет данных</div>'}</div>
+   <div class="card"><div class="k">Когда проходят · часы (30 дней)</div>${hoursHeat(s.hours)}<p style="font-size:14px;margin:6px 0 0">Пик активности — <b>${s.hours.indexOf(Math.max(...s.hours))}:00</b>. Лучшее время для эфира и постов.</p></div>
+   <div class="card"><div class="k">Как отвечают</div><div class="row" style="margin-top:8px">${s.modes.map(m => `<span class="chip">${{ text: '⌨ текст', voice: '🎙 голос', video: '🎥 видео' }[m.mode] || esc(m.mode)}: <b>${m.n}</b></span>`).join('')}</div></div>`;
+};
+
+/* ---------- ПАКЕТЫ ---------- */
+RENDER.packs = () => {
+  const el = $('[data-p=packs]'), packs = RA.packs(ST.pub).concat(((ST.pub && ST.pub.packs) || []).filter(p => p.hidden).map(p => ({ ...p, custom: true })));
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><p class="sp" style="margin:0;color:var(--mu);font-size:14px">Пакет — тема из 10 вопросов и резерва. На сайте вопросы выпадают в новом порядке по золотому сечению, резерв подмешивается в ~24% случаев.</p><button class="btn pri" id="pNew">＋ Новый пакет</button></div>
+   <div class="pl">${packs.map(p => `<div class="pc" style="--pc:${esc(p.c || AC)}"><span class="e">${esc(p.em || '✦')}</span><b>${esc(p.n)}${p.hidden ? ' · скрыт' : ''}</b><span>${esc(p.d || '')}</span><span>${(p.id === 'rentgen' && !(p.q || []).length) ? 10 : (p.q || []).length} вопросов · резерв ${(p.r || []).length}${p.custom ? ' · твой' : ''}</span>
+    <div class="row"><button class="btn sm" data-ed="${esc(p.id)}">Изменить</button><button class="btn sm" data-ln="${esc(p.id)}">Ссылка</button></div></div>`).join('')}</div>`;
+  $('#pNew').onclick = () => editPack({ id: 'p' + Date.now().toString(36), n: '', em: '✨', c: PAL[Math.floor(Math.random() * PAL.length)], d: '', q: [], r: [] }, true);
+  $$('[data-ed]').forEach(b => b.onclick = () => { const p = packs.find(x => x.id === b.dataset.ed); editPack(JSON.parse(JSON.stringify(p))); });
+  $$('[data-ln]').forEach(b => b.onclick = () => shareLink(new URL('rentgen.html?pack=' + b.dataset.ln, location.href).href, 'Ссылка на тест'));
+};
+function shareLink(url, title) {
+  let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createImgTag(5, 8); } catch (e) {}
+  sheet(`<h2 style="margin-bottom:10px">${esc(title)}</h2><input class="f" value="${esc(url)}" readonly id="shU"><div class="row" style="margin:12px 0"><button class="btn pri" id="shC">Скопировать</button>${navigator.share ? '<button class="btn" id="shS">Поделиться</button>' : ''}<button class="btn" data-close>Закрыть</button></div>${qr ? `<div class="qr">${qr}</div><p style="color:var(--mu);font-size:13px">QR можно показать в эфире — зрители наведут камеру и сразу попадут в тест.</p>` : ''}`, d => {
+    d.querySelector('#shC').onclick = () => { navigator.clipboard.writeText(url).then(() => toast('Скопировано')); };
+    const ss = d.querySelector('#shS'); if (ss) ss.onclick = () => navigator.share({ url, title });
+  });
+}
+/* диктовка в любое поле */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function micFor(input, btn) {
+  if (!SR) { btn.remove(); return; }
+  btn.onclick = () => { if (btn._r) { btn._r.stop(); return; } const r = new SR(); r.lang = 'ru-RU'; r.interimResults = true; r.continuous = !/iP(hone|ad)/.test(navigator.userAgent); const base = input.value ? input.value.replace(/\s*$/, ' ') : ''; let fin = '';
+    r.onresult = e => { let im = ''; fin = ''; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else im += t; } input.value = (base + fin + im).replace(/\s+/g, ' ').trimStart(); input.dispatchEvent(new Event('input')); };
+    r.onend = () => { btn._r = null; btn.classList.remove('on'); let v = input.value.trim(); if (v && input.dataset.q && !/[?.!]$/.test(v)) v += '?'; if (v) v = v[0].toUpperCase() + v.slice(1); input.value = v; input.dispatchEvent(new Event('input')); };
+    r.onerror = () => toast('Микрофон недоступен'); btn._r = r; btn.classList.add('on'); r.start(); };
+}
+const field = (cls, val, ph, area, q) => `<div class="inp">${area ? `<textarea class="f ${cls}" placeholder="${ph}" ${q ? 'data-q="1"' : ''}>${esc(val)}</textarea>` : `<input class="f ${cls}" value="${esc(val)}" placeholder="${ph}" ${q ? 'data-q="1"' : ''}>`}<button type="button" class="mic" title="Надиктовать">🎙</button></div>`;
+function editPack(p, isNew) {
+  const toQ = x => typeof x === 'string' ? RA_PARSE(x) : x;
+  let Qs = (p.id === 'rentgen' && !(p.q || []).length ? RENTGEN_Q.map(t => ({ t, host: '', o: [] })) : (p.q || []).map(toQ)), Rs = (p.r || []).map(toQ);
+  const qBlock = (q, i, res) => `<div class="qe" data-i="${i}" data-res="${res ? 1 : 0}"><div class="h"><b>${res ? 'R' : ''}${i + 1}</b><span class="sp"></span><button class="btn sm" data-up>↑</button><button class="btn sm" data-dn>↓</button><button class="btn sm bad" data-rm>✕</button></div>
+    ${field('qt', q.t, 'Текст вопроса', true, true)}${field('qh', q.host || '', 'Подсказка ведущему: что проверяет вопрос (необязательно)', false)}
+    <details ${q.o && q.o.length ? 'open' : ''}><summary class="k" style="cursor:pointer;margin:8px 0">Варианты ответа и грани (${(q.o || []).length}/4)</summary>${[0, 1, 2, 3].map(j => { const o = (q.o || [])[j] || ['', {}]; return `<div class="opt"><input class="f oo" data-j="${j}" value="${esc(o[0])}" placeholder="Вариант ${j + 1}"></div><div class="fac" data-j="${j}">${FK.map((k, n) => `<button type="button" data-k="${k}" class="${o[1][k] > 0 ? 'on' : o[1][k] < 0 ? 'neg' : ''}">${FN[n]}</button>`).join('')}</div>`; }).join('')}<small style="color:var(--mu);font-size:12px">Нажатие на грань: жёлтый — вариант усиливает тормоз, зелёный — это опора, ещё нажатие — убрать.</small></details></div>`;
+  const close = sheet(`<div class="row"><h2 class="sp">${isNew ? 'Новый пакет' : 'Пакет'}</h2><button class="btn sm" data-close>✕</button></div>
+   <div class="row" style="gap:8px;margin-top:10px"><input class="f" id="pEm" value="${esc(p.em || '')}" style="width:64px;text-align:center;font-size:22px" maxlength="4"><input class="f sp" id="pN" value="${esc(p.n || '')}" placeholder="Название темы"><input type="color" id="pC" value="${esc(p.c || '#FFB21A')}" style="width:48px;height:48px;border:0;background:none"></div>
+   <label class="fl"><span>Описание</span>${field('pd', p.d || '', 'О чём этот тест — одна строка', false)}</label>
+   <div class="card" style="margin-top:6px"><div class="k">Быстро: вставь вопросы списком или надиктуй</div>${field('bulk', '', 'Каждый вопрос с новой строки', true)}<button class="btn sm" id="bAdd" style="margin-top:8px">Добавить из списка</button></div>
+   <div class="k" style="margin-top:14px">Основные вопросы</div><div id="qL"></div><button class="btn sm" id="qAdd">＋ Вопрос</button>
+   <div class="k" style="margin-top:18px">Резерв · подмешивается по золотому сечению</div><div id="rL"></div><button class="btn sm" id="rAdd">＋ Резервный вопрос</button>
+   <label class="row" style="margin:16px 0"><input type="checkbox" class="sw" id="pH" ${p.hidden ? 'checked' : ''}><span>Скрыть пакет с сайта</span></label>
+   <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn pri sp" id="pSave">Сохранить пакет</button>${!isNew && p.custom ? '<button class="btn bad" id="pDel">Удалить</button>' : ''}</div>`, d => {
+    const draw = () => { d.querySelector('#qL').innerHTML = Qs.map((q, i) => qBlock(q, i, 0)).join(''); d.querySelector('#rL').innerHTML = Rs.map((q, i) => qBlock(q, i, 1)).join(''); bind(); };
+    const read = () => { const rd = sel => [...d.querySelectorAll(sel + ' .qe')].map(b => ({ t: b.querySelector('.qt').value.trim(), host: b.querySelector('.qh').value.trim(), o: [...b.querySelectorAll('.oo')].map(inp => { const j = inp.dataset.j, w = {}; b.querySelectorAll(`.fac[data-j="${j}"] button`).forEach(x => { if (x.classList.contains('on')) w[x.dataset.k] = .8; else if (x.classList.contains('neg')) w[x.dataset.k] = -.4; }); return [inp.value.trim(), w]; }).filter(o => o[0]) })); Qs = rd('#qL'); Rs = rd('#rL'); };
+    const bind = () => { d.querySelectorAll('.inp').forEach(w => micFor(w.querySelector('input,textarea'), w.querySelector('.mic')));
+      d.querySelectorAll('.qe').forEach(b => { const i = +b.dataset.i, arr = () => b.dataset.res === '1' ? Rs : Qs;
+        b.querySelector('[data-rm]').onclick = () => { read(); arr().splice(i, 1); draw(); };
+        b.querySelector('[data-up]').onclick = () => { read(); const a = arr(); if (i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]]; draw(); };
+        b.querySelector('[data-dn]').onclick = () => { read(); const a = arr(); if (i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]]; draw(); };
+        b.querySelectorAll('.fac button').forEach(x => x.onclick = () => { x.className = x.classList.contains('on') ? 'neg' : x.classList.contains('neg') ? '' : 'on'; }); }); };
+    draw();
+    d.querySelector('#qAdd').onclick = () => { read(); Qs.push({ t: '', host: '', o: [] }); draw(); const l = d.querySelectorAll('#qL .qt'); l[l.length - 1].focus(); };
+    d.querySelector('#rAdd').onclick = () => { read(); Rs.push({ t: '', host: '', o: [] }); draw(); };
+    d.querySelector('#bAdd').onclick = () => { read(); const lines = d.querySelector('.bulk').value.split(/\n|(?<=\?)\s+/).map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(x => x.length > 3); lines.forEach(t => Qs.push({ t: /[?.!]$/.test(t) ? t : t + '?', host: '', o: [] })); d.querySelector('.bulk').value = ''; draw(); toast(`Добавлено вопросов: ${lines.length}`); };
+    d.querySelector('#pSave').onclick = async () => { read(); const n = d.querySelector('#pN').value.trim(); if (!n) { toast('Дай пакету название'); return; } const q = Qs.filter(x => x.t), r = Rs.filter(x => x.t); if (q.length < 3) { toast('Нужно хотя бы 3 вопроса'); return; }
+      const body = { n, em: d.querySelector('#pEm').value.trim() || '✦', c: d.querySelector('#pC').value, d: d.querySelector('.pd').value.trim(), q, r, hidden: d.querySelector('#pH').checked };
+      try { await api('PUT', '/api/admin/packs/' + encodeURIComponent(p.id), body); ST.pub = await RA.pub(); close(); RENDER.packs(); toast('Пакет сохранён — уже на сайте'); } catch (e) { toast('Не сохранилось: ' + e.message); } };
+    const del = d.querySelector('#pDel'); if (del) del.onclick = async () => { if (!confirm('Удалить пакет «' + p.n + '»? Встроенные пакеты вернутся к исходным.')) return; await api('DELETE', '/api/admin/packs/' + encodeURIComponent(p.id)); ST.pub = await RA.pub(); close(); RENDER.packs(); toast('Удалено'); };
+  });
+}
+
+/* ---------- ЕЩЁ ---------- */
+RENDER.more = () => {
+  const el = $('[data-p=more]'), pr = (ST.pub && ST.pub.profile) || {}, st = ST.state || {};
+  const site = new URL('rentgen.html', location.href).href;
+  el.innerHTML = `<div class="card"><div class="k">Объявление на сайте</div><div class="row" style="margin-top:8px">${field('an sp', st.announce || '', 'Например: «Сегодня в 20:00 эфир — проходи тест заранее»', false)}</div><div class="row" style="margin-top:8px"><button class="btn pri sm" id="anS">Опубликовать</button><button class="btn sm" id="anC">Убрать</button></div></div>
+   <div class="card"><div class="k">Выдача вопросов на сайте</div><div class="chips" style="margin-top:8px"><button class="chip${st.deal !== 'order' ? ' on' : ''}" data-dl="phi">φ Золотое сечение + резерв</button><button class="chip${st.deal === 'order' ? ' on' : ''}" data-dl="order">По порядку</button></div></div>
+   <div class="list">
+    <button class="li" id="lkT"><i>🔗</i><span class="sp"><b>Ссылка на тест + QR</b><span>Для эфира, сторис и шапки профиля</span></span></button>
+    <button class="li" id="lkO"><i>📺</i><span class="sp"><b>Оверлей для эфира</b><span>Вопрос и карточки зрителей поверх трансляции</span></span></button>
+    <a class="li" href="ra.html" target="_blank"><i>👤</i><span class="sp"><b>Моя страница</b><span>Как её видят люди</span></span></a>
+    <button class="li" id="lkP"><i>✏️</i><span class="sp"><b>Профиль</b><span>Фото, имя, описание, ссылки</span></span></button>
+    <button class="li" id="lkF"><i>⭐</i><span class="sp"><b>Подписчики</b><span>${(ST.stats && ST.stats.followers) || 0} человек</span></span></button>
+    <a class="li" id="lkCsv"><i>⬇️</i><span class="sp"><b>Выгрузить все карточки</b><span>Таблица CSV для Excel и Google Sheets</span></span></a>
+    <button class="li" id="lkPw"><i>🔑</i><span class="sp"><b>Логин и пароль</b><span>Сменить доступ к кабинету</span></span></button>
+    <button class="li" id="lkTh"><i>◐</i><span class="sp"><b>Тема</b><span>Тёмная или светлая</span></span></button>
+    <button class="li" id="lkOut"><i>🚪</i><span class="sp"><b>Выйти</b><span>${esc(RA.base)}</span></span></button>
+   </div>`;
+  el.querySelectorAll('.inp').forEach(w => micFor(w.querySelector('input,textarea'), w.querySelector('.mic')));
+  const setSt = p => api('PUT', '/api/admin/state', p).then(s => { ST.state = s; RENDER.more(); });
+  $('#anS').onclick = () => setSt({ announce: $('.an').value.trim() }).then(() => toast('Объявление на сайте'));
+  $('#anC').onclick = () => setSt({ announce: '' }).then(() => toast('Объявление убрано'));
+  $$('[data-dl]').forEach(b => b.onclick = () => setSt({ deal: b.dataset.dl }).then(() => toast(b.dataset.dl === 'order' ? 'Вопросы идут по порядку' : 'Вопросы по золотому сечению')));
+  $('#lkT').onclick = () => shareLink(site, 'Ссылка на тест');
+  $('#lkO').onclick = () => shareLink(new URL('live.html', location.href).href, 'Оверлей эфира');
+  $('#lkCsv').href = RA.base + '/api/admin/export.csv?token=' + encodeURIComponent(TOK);
+  $('#lkTh').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; LS.set('ra-admin-theme', r.dataset.theme); };
+  $('#lkOut').onclick = () => { api('POST', '/api/admin/logout').finally(logout); };
+  $('#lkF').onclick = async () => { const f = await api('GET', '/api/admin/followers'); sheet(`<div class="row"><h2 class="sp">Подписчики · ${f.length}</h2><button class="btn sm" data-close>✕</button></div><div class="list" style="margin-top:12px">${f.map(x => { const l = contactLink(x.contact); return `<${l ? `a href="${esc(l)}" target="_blank"` : 'div'} class="li"><i>${x.contact ? contactIcon(x.contact) : '⭐'}</i><span class="sp"><b>${esc(x.name || x.contact)}</b><span>${esc(x.contact || '')} · ${ago(x.at)}</span></span></${l ? 'a' : 'div'}>`; }).join('') || '<div class="empty">Пока никого</div>'}</div>`); };
+  $('#lkPw').onclick = () => sheet(`<h2>Доступ к кабинету</h2><label class="fl"><span>Логин</span><input class="f" id="pwL" value="${esc(LS.get('ra-admin-login', 'ra'))}"></label><label class="fl"><span>Текущий пароль</span><input class="f" id="pwO" type="password"></label><label class="fl"><span>Новый пароль (от 6 символов)</span><input class="f" id="pwN" type="password"></label><div class="row"><button class="btn pri" id="pwS">Сохранить</button><button class="btn" data-close>Отмена</button></div>`, (d, close) => {
+    d.querySelector('#pwS').onclick = async () => { try { await api('POST', '/api/admin/password', { old: d.querySelector('#pwO').value, password: d.querySelector('#pwN').value, login: d.querySelector('#pwL').value }); LS.set('ra-admin-login', d.querySelector('#pwL').value); close(); toast('Сохранено. Войди с новым паролем'); logout(); } catch (e) { toast(e.message); } }; });
+  $('#lkP').onclick = () => sheet(`<h2>Профиль</h2>
+   <div class="row" style="margin:12px 0"><span class="av" id="pAv" style="background:${AC};width:72px;height:72px;overflow:hidden">${pr.avatar ? `<img src="${esc(pr.avatar)}" style="width:100%;height:100%;object-fit:cover">` : 'Ра'}</span><label class="btn sm">Загрузить фото<input type="file" accept="image/*" id="pFile" hidden></label></div>
+   <label class="fl"><span>Имя</span>${field('pn', pr.name || '', 'Имя', false)}</label><label class="fl"><span>Роль</span>${field('pr', pr.role || '', 'Кто ты', false)}</label><label class="fl"><span>О себе</span>${field('pb', pr.bio || '', 'Пара предложений', true)}</label>
+   <label class="fl"><span>Telegram — продукты и цены</span><input class="f" id="lTg" value="${esc((pr.links || {}).tg || '')}"></label><label class="fl"><span>Канал с картами</span><input class="f" id="lCards" value="${esc((pr.links || {}).cards || '')}"></label><label class="fl"><span>Нетворкинг-чат</span><input class="f" id="lNet" value="${esc((pr.links || {}).net || '')}"></label><label class="fl"><span>Сайт</span><input class="f" id="lSite" value="${esc((pr.links || {}).site || '')}"></label>
+   <div class="row"><button class="btn pri" id="prS">Сохранить</button><button class="btn" data-close>Отмена</button></div>`, (d, close) => {
+    d.querySelectorAll('.inp').forEach(w => micFor(w.querySelector('input,textarea'), w.querySelector('.mic')));
+    let av = pr.avatar || '';
+    d.querySelector('#pFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), s = 320, m = Math.min(img.width, img.height); c.width = c.height = s; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); av = c.toDataURL('image/jpeg', .85); d.querySelector('#pAv').innerHTML = `<img src="${av}" style="width:100%;height:100%;object-fit:cover">`; }; img.src = URL.createObjectURL(f); };
+    d.querySelector('#prS').onclick = async () => { try { await api('PUT', '/api/admin/profile', { name: d.querySelector('.pn').value.trim(), role: d.querySelector('.pr').value.trim(), bio: d.querySelector('.pb').value.trim(), avatar: av, links: { tg: d.querySelector('#lTg').value.trim(), cards: d.querySelector('#lCards').value.trim(), net: d.querySelector('#lNet').value.trim(), site: d.querySelector('#lSite').value.trim() } }); ST.pub = await RA.pub(); close(); toast('Профиль обновлён'); } catch (e) { toast(e.message); } }; });
+};
+
+try { const t = LS.get('ra-admin-theme', null); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+if (TOK) boot(); else showLogin();
+})();
+</script>
+</body>
+</html>

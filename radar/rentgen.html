@@ -197,6 +197,23 @@ button.vbox .micb{width:60px;height:60px}button.vbox.on .micb{background:var(--b
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:620px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}.shots figure{margin:0;border:1px solid var(--ln);border-radius:18px;overflow:hidden}.shots img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.shots figcaption{padding:8px 10px;font-size:13px}.shots b,.shots span,.shots em{display:block}.shots span{color:var(--mu)}.shots em{font-style:normal;margin-top:4px}
 .logq{display:grid;gap:12px}.lq{border:1px solid var(--ln);border-radius:16px;padding:10px 12px}.lqh{display:flex;gap:8px;font-weight:700;font-size:14px;margin-bottom:4px}.lqh b{color:var(--acT)}.logq .ev{padding:3px 0}
 .conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
+
+/* волна 1 */
+.who{display:grid;gap:10px;max-width:520px;margin:0 auto;text-align:left}.who label span{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:4px}
+.who input{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 60%,transparent);color:inherit;font:600 18px var(--ui);padding:0 16px}.who input:focus{border-color:var(--ac);outline:0}.who input.err{border-color:var(--bad)}
+.who small{color:var(--mu);font-size:13px}
+.packrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none;text-align:left}.packrow::-webkit-scrollbar{display:none}
+.pkc{flex:0 0 auto;width:200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:20px;border:1px solid var(--ln);background:var(--cd);cursor:pointer;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.pkc i{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 22%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 55%,transparent)}
+.pkc b{font-size:17px}.pkc span{font-size:12px;color:var(--mu);line-height:1.35}.pkc.on{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc)}.pkc:hover{transform:translateY(-2px)}.pkc .liv{color:var(--bad);font-weight:800}
+.rsv{position:absolute;right:22px;top:20px;color:var(--acT);font-size:14px}
+.annc{max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:16px;background:var(--ac);color:var(--on);font-weight:700}
+.ach{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.medal{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 0deg,#FFB21A,#FF6A55,#FFB21A,#7BE0A6,#FFB21A);animation:spin 8s linear infinite;flex:none}.medal span{width:94px;height:94px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:46px;animation:spin 8s linear infinite reverse}
+.ach>div:last-child{flex:1;min-width:240px}
+.sendst{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent)}.sendst i{width:9px;height:9px;border-radius:50%;background:var(--ac);animation:pul 1s infinite}.sendst.ok i{background:var(--ok);animation:none}.sendst.ok{color:var(--ok)}.sendst.wait i{background:var(--mu)}
+.racard{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;border:1px solid var(--ln);background:var(--cd);margin-top:16px}
+.rac-ava{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#FFB21A,#FF6A55,#FFB21A);padding:3px;text-decoration:none}.rac-ava span,.rac-ava img{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;object-fit:cover}
+.rac-tx{flex:1;min-width:0}.rac-tx b{display:block;font-size:17px}.rac-tx span,.rac-tx small{display:block;font-size:13px;color:var(--mu)}
 /* эфир */
 body.air{font-size:19px}body.air .nav .lnk{display:none}
 body.air .qt{font-size:clamp(34px,5.4vw,60px)}
@@ -233,6 +250,9 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
   <div class="heroviz" id="heroViz" aria-hidden="true"></div>
  </div></section>
  <section><div class="w">
+  <div class="k">Темы · выбери или начни с той, что в эфире</div>
+  <div class="packrow" id="packStrip" style="margin:12px 0 26px"></div>
+  <div class="racard" id="raMini" style="margin-bottom:30px"></div>
   <div class="k">Что просвечивает</div>
   <div class="facets" id="facetList"></div>
  </div></section>
@@ -258,6 +278,8 @@ body.vert .qt{font-size:clamp(28px,4.6vh,44px)}
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
 
+<script src="packs.js"></script>
+<script src="ra-api.js"></script>
 <script>
 (() => {
 'use strict';
@@ -284,6 +306,7 @@ const F = [
  { k: 'past', n: 'Якорь прошлого', s: 'держит старое', hi: 'Часть энергии осталась там: в старой обиде, ошибке, отношениях, в желании что-то доказать. Ты едешь вперёд, глядя в зеркало заднего вида.', lo: 'Ты извлёк уроки и отпустил.', cost: 'Ты реагируешь на сегодняшних людей так, будто это вчерашние.', pr: ['Напиши письмо тому, кого не отпустил. Не отправляй.', 'Найди в старой истории один подарок: чему она тебя научила.', 'Перестань доказывать. Выбери одно дело просто потому, что хочешь.'], ask: 'Что из прошлого ты всё ещё несёшь, хотя оно уже закончилось?' },
  { k: 'aim', n: 'Ясность пути', s: 'не понимаю, куда', hi: 'Ты много двигаешься, но направление размыто. Цели либо чужие, либо слишком общие. Отсюда ощущение бега по кругу и вопрос «а зачем».', lo: 'Ты знаешь, куда идёшь, и это даёт энергию.', cost: 'Силы распыляются, а результат не складывается в картину.', pr: ['Опиши свой обычный день через 3 года — по часам.', 'Вычеркни 2 дела, которые не ведут туда.', 'Спроси 3 близких людей, в чём ты, по их мнению, сильнее всего.'], ask: 'Если бы у тебя был только один год — что бы ты успел сделать?' }
 ];
+let Q = null; const OP = (i, A) => (Q[i] && Q[i].o && A && A.pick != null && Q[i].o[A.pick]) || null;
 const FI = Object.fromEntries(F.map((f, i) => [f.k, i]));
 // маркеры в словах ответа
 const MK = {
@@ -297,7 +320,7 @@ const MK = {
 
 /* ============ 10 ВОПРОСОВ ============ */
 // w: веса граней для варианта (минус = опора/свобода)
-const Q = [
+const Q_RENTGEN = [
  { g: 'mask', t: 'Если бы завтра все забыли, кто ты, — что бы ты сделал первым?', host: 'Проверяет, кем человек себя считает без ролей и чьих ожиданий боится. Слушай, кого он упоминает: если других людей, их мнение для него важнее своего.', fu: 'А что мешает сделать это, пока тебя помнят?',
    o: [['Наконец сделал бы то, что откладываю годами', { judge: .8, delay: .6, shine: .5 }], ['Ничего бы не менял — я и так живу по-своему', { judge: -.4, aim: -.3 }], ['Растерялся бы: не понимаю, кто я без своих ролей', { aim: .9, over: .5, worth: .5 }], ['Выдохнул бы: наконец никому ничего не должен', { over: .9, bound: .7 }]] },
  { g: 'net', t: 'Что бы ты сделал, если бы точно знал, что провала не будет?', host: 'Здесь виден страх провала и то, есть ли у человека настоящая мечта. Пауза и «не знаю» говорят о проблеме с ясностью пути, а не со страхом.', fu: 'Какой самый маленький шаг к этому можно сделать на этой неделе?',
@@ -470,6 +493,11 @@ function intro() {
   const host = ST.role === 'host';
   $('#app').innerHTML = `<div class="qcard" style="text-align:center"><div class="k">${host ? 'Ты ведущий' : 'Как это работает'}</div><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0">${host ? 'Читай вопрос гостю — он отвечает вслух' : 'Отвечай первое, что приходит'}</h2>
    <p style="color:var(--mu);max-width:44ch;margin:0 auto 18px">${host ? 'Под каждым вопросом — подсказка, что он проверяет, и уточняющий вопрос. После ответа отметь вариант, который ближе всего к словам гостя.' : 'Сначала ответь своими словами, потом выбери вариант, который ближе всего. Правильных ответов нет, есть честные.'}</p>
+   <div class="who"><label><span>${host ? 'Имя гостя' : 'Как тебя зовут'} *</span><input id="iName" autocomplete="name" maxlength="60" placeholder="Имя" value="${esc(host ? '' : RA.me().name)}"></label>
+    <label><span>Telegram или WhatsApp</span><input id="iCont" maxlength="80" placeholder="@username или +995…" value="${esc(host ? '' : RA.me().contact)}"></label>
+    <small>${host ? 'Карточка гостя попадёт в кабинет Александра.' : 'Без регистрации. Имя увидит Александр в эфире, контакт — только он, чтобы связаться с тобой.'}</small></div>
+   <div class="k" style="margin:16px 0 8px">Тема</div><div class="packrow" id="packRow"></div>
+   <div class="k" style="margin:16px 0 8px">Как отвечать</div>
    <div class="tabs" role="tablist" style="max-width:520px;margin:0 auto 12px">${INS.map(([k, n]) => `<button role="tab" data-in="${k}" aria-selected="${ST.input === k}">${n}</button>`).join('')}</div>
    <div id="inDesc" class="indesc"></div>
    <button class="btn pri" id="go" style="min-width:240px">Начать — вопрос 1 →</button></div>`;
@@ -481,7 +509,16 @@ function intro() {
   };
   document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { ST.input = b.dataset.in; document.querySelectorAll('[data-in]').forEach(x => x.setAttribute('aria-selected', x === b)); desc(); });
   desc();
-  $('#go').onclick = () => { micStop(); ST.mode = ST.input === 'video' ? 'face' : 'simple'; if (ST.mode === 'face') calib(); else show(0); };
+  const PK = RA.packs(ST.pub); if (!ST.pack) ST.pack = PK.find(p => p.id === (new URLSearchParams(location.search).get('pack') || (ST.pub && ST.pub.state && ST.pub.state.activePack))) || PK[0];
+  const prow = () => { $('#packRow').innerHTML = PK.map(p => `<button class="pkc${p.id === ST.pack.id ? ' on' : ''}" data-pk="${esc(p.id)}" style="--pc:${esc(p.c || AC)}"><i>${esc(p.em || '✦')}</i><b>${esc(p.n)}</b><span>${esc(p.d || '')}</span></button>`).join(''); document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { ST.pack = PK.find(p => p.id === b.dataset.pk); prow(); }); const on = $('#packRow .on'); on && on.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+  prow();
+  $('#go').onclick = () => {
+    const nm = $('#iName').value.trim(), ct = $('#iCont').value.trim(); if (!nm) { $('#iName').focus(); $('#iName').classList.add('err'); toast('Напиши имя — так Александр увидит карточку'); return; }
+    ST.who = { name: nm, contact: ct }; if (!host) RA.setMe({ name: nm, contact: ct });
+    const P = ST.pack, core = P.id === 'rentgen' && !(P.q && P.q.length) ? Q_RENTGEN : (P.q || []).map(RA_PARSE), res = (P.r || []).map(RA_PARSE);
+    if (core.length < 3) { toast('В этом пакете мало вопросов'); return; }
+    Q = (ST.pub && ST.pub.state && ST.pub.state.deal === 'order') ? core.slice(0, 10) : RA_DEAL(core, res).slice(0, 10);
+    micStop(); ST.mode = ST.input === 'video' ? 'face' : 'simple'; ST.started = Date.now(); if (ST.mode === 'face') calib(); else show(0); };
 }
 function startRec(stream) {
   try { const mt = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; ST.rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}); ST.chunks = []; ST.rec.ondataavailable = e => e.data.size && ST.chunks.push(e.data); ST.rec.onstop = () => { ST.blob = new Blob(ST.chunks, { type: ST.rec.mimeType || 'video/webm' }); }; ST.rec.start(1000); ST.recT0 = nowT(); } catch (e) { ST.rec = null; }
@@ -559,10 +596,10 @@ function show(i) {
   Object.assign(A, { t1: null, log: [], ser: [], du: 0, fs: 0, micro: 0, nods: 0, shakes: 0, aver: 0, peak: 0, shot: A.shot || null }); ST.es = {};
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   const face = ST.mode === 'face';
-  const tags = [...new Set(q.o.flatMap(o => Object.entries(o[1]).filter(([, w]) => w > 0).map(([k]) => k)))].slice(0, 4);
+  const tags = [...new Set((q.o || []).flatMap(o => Object.entries(o[1]).filter(([, w]) => w > 0).map(([k]) => k)))].slice(0, 4);
   $('#app').innerHTML = `<div class="prog">${Q.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>
   ${face ? screenHTML(false) : ''}
-  <div class="qcard"><div class="qtop"><div class="qn">${String(i + 1).padStart(2, '0')}<small>/10</small></div><div class="glyph">${glyph(q.g)}</div></div>
+  <div class="qcard"><div class="qtop"><div class="qn">${String(i + 1).padStart(2, '0')}<small>/10</small></div><div class="glyph">${glyph(q.g || Object.keys(GL)[i % 10])}</div>${q.reserve ? '<span class="rsv" title="Вопрос из резерва">✦</span>' : ''}</div>
    <div class="qtag">${tags.map(k => `<span>${F[FI[k]].n}</span>`).join('')}</div>
    <div class="qt" id="qt">${q.t.split(' ').map((w, j) => `<span class="wd" style="animation-delay:${.25 + j * .07}s">${esc(w)}</span> `).join('')}</div>
    ${ST.role === 'host' || document.body.classList.contains('air') ? `<div class="host"><b>Ведущему:</b> ${esc(q.host)}<br><b>Уточни:</b> «${esc(q.fu)}»</div>` : ''}
@@ -634,21 +671,44 @@ function toPicks() {
   if (STT.on || STT.full()) { STT.stop(); ST.ans[ST.i].voice = STT.full(); } STT.cb = null; ST.listen = null; clearTimeout(ST.wd); saveText(); finishSeg(); clearInterval(ST.tmr);
   const q = Q[ST.i], A = ST.ans[ST.i], P = $('#picks');
   P.innerHTML = `${ST.mode === 'face' && A.log ? `<div class="qsum"><div><b class="num">${pct(A.tension)}%</b><span>напряжение</span></div><div><b class="num">${A.sinc != null ? pct(A.sinc) + '%' : '—'}</b><span>искренность</span></div><div><b class="num">${A.log.length}</b><span>реакций</span></div>${A.shot && A.shot.img ? `<img src="${A.shot.img}" alt="Самый яркий кадр">` : ''}</div>` : ''}
-   <h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3><div class="pk">${q.o.map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
+   ${q.o && q.o.length ? `<h3>Что ближе всего к ${ST.role === 'host' ? 'ответу гостя' : 'твоему ответу'}?</h3>` : ''}<div class="pk">${(q.o || []).map((o, j) => `<button data-p="${j}" aria-pressed="${A.pick === j}" style="animation-delay:${j * .08}s"><b>${j + 1}</b><span>${esc(o[0])}</span></button>`).join('')}</div>
    ${ST.mode !== 'face' ? `<div class="hon"><span>${ST.role === 'host' ? 'Насколько вопрос задел гостя?' : 'Насколько трудно было ответить честно?'}</span>${[1, 2, 3, 4, 5].map(v => `<button data-h="${v}" aria-pressed="${A.hon === v}">${v}</button>`).join('')}</div>` : ''}`;
   P.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const nb = $('#done'); nb.textContent = ST.i === 9 ? 'Получить рентген →' : 'Следующий вопрос →'; nb.disabled = A.pick == null; nb.onclick = next;
-  const tryAuto = () => { nb.disabled = A.pick == null; if (A.pick != null && (ST.mode === 'face' || A.hon != null)) { clearTimeout(ST.auto); ST.auto = setTimeout(next, 900); } };
+  const nb = $('#done'); nb.textContent = ST.i === 9 ? 'Получить рентген →' : 'Следующий вопрос →'; const hasO = !!(q.o && q.o.length); nb.disabled = hasO && A.pick == null; nb.onclick = next;
+  const tryAuto = () => { nb.disabled = hasO && A.pick == null; if ((A.pick != null || !hasO) && (ST.mode === 'face' || A.hon != null)) { clearTimeout(ST.auto); ST.auto = setTimeout(next, 900); } };
   P.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { A.pick = +b.dataset.p; P.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
   P.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { A.hon = +b.dataset.h; P.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); tryAuto(); });
 }
-function next() { clearTimeout(ST.auto); const A = ST.ans[ST.i]; if (A.pick == null) return; if (ST.i < 9) show(ST.i + 1); else result(); }
+function next() { clearTimeout(ST.auto); const A = ST.ans[ST.i]; if (A.pick == null && Q[ST.i].o && Q[ST.i].o.length) return; if (ST.i < 9) show(ST.i + 1); else result(); }
 document.addEventListener('keydown', e => {
   if ($('#app').classList.contains('hide') || /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
   if (/^[1-5]$/.test(e.key)) { const b = $(`#picks [data-p="${+e.key - 1}"]`); if (b) b.click(); }
   if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); const d = $('#done'); if (d && !d.disabled) d.click(); }
 });
 
+
+/* ============ ОТПРАВКА В ЭФИР И КАРТОЧКА РА ============ */
+async function submitResult(v, free, top, R) {
+  const st = () => $('#sendSt'), set = (cls, html) => { const e = st(); if (e) { e.className = 'sendst ' + cls; e.innerHTML = '<i></i>' + html; } };
+  let card = ''; try { const c = $('#card'), m = document.createElement('canvas'); m.width = 540; m.height = 960; m.getContext('2d').drawImage(c, 0, 0, 540, 960); card = m.toDataURL('image/jpeg', .8); } catch (e) {}
+  const payload = { name: (ST.who || {}).name || 'Гость', contact: (ST.who || {}).contact || '', pack: ST.pack ? ST.pack.id : 'rentgen', packTitle: ST.pack ? ST.pack.n : 'Рентген', arch: ST.arch ? ST.arch.n : '', free, top: top.map(j => F[j].n), v: v.map(x => +x.toFixed(3)), charge: R.charge.map(x => +x.toFixed(2)), mode: ST.mode === 'face' ? 'video' : ST.input, role: ST.role, dur: Date.now() - (ST.started || Date.now()),
+    answers: ST.ans.map((A, i) => ({ q: Q[i].t, pick: (OP(i, A) || [''])[0], text: [A.voice, A.text, A.extra].filter(Boolean).join(' ').trim(), charge: +(R.charge[i] || 0).toFixed(2), sinc: A.sinc == null ? null : +A.sinc.toFixed(2), tension: A.tension == null ? null : +A.tension.toFixed(2), ev: (A.log || []).slice(0, 10).map(e => fmtS(e.t) + ' ' + e.txt) })),
+    face: ST.lastFS ? Object.fromEntries(Object.entries(ST.lastFS).map(([k, x]) => [k, typeof x === 'number' ? +x.toFixed(3) : x])) : null, traits: (ST.lastTR || []).map(([n, x]) => [n, +x.toFixed(2)]), insights: (ST.lastI || []).map(x => x[1]), card };
+  try { const r = await RA.send(payload); if (r.left) set('wait', 'Карточка сохранена и уйдёт Александру, как только появится связь'); else set('ok', 'Карточка у Александра в эфире ✓'); }
+  catch (e) { set('wait', 'Карточка сохранена и уйдёт Александру, как только появится связь'); }
+}
+function raCard(el) {
+  if (!el) return; const P = (ST.pub && ST.pub.profile) || { name: 'Александр Ра', role: 'Автор системы «РаДар»', bio: '' }, me = ST.who || RA.me(), done = LS.get('ra-followed', false);
+  el.innerHTML = `<a class="rac-ava" href="ra.html">${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : '<span>Ра</span>'}</a><div class="rac-tx"><b>${esc(P.name)}</b><span>${esc(P.role || '')}</span><small>${ST.pub ? `${ST.pub.total || 0} прошли тесты · ${ST.pub.followers || 0} подписчиков` : 'Разборы, эфиры, система РаДар'}</small></div>
+   <button class="btn ${done ? '' : 'pri'} sm" id="folBtn">${done ? '✓ Ты подписан' : 'Подписаться'}</button>`;
+  $('#folBtn').onclick = async () => { if (LS.get('ra-followed', false)) { location.href = 'ra.html'; return; } const b = $('#folBtn'); b.disabled = true; try { await RA.follow(me.name, me.contact, ST.pack ? ST.pack.id : 'test'); LS.set('ra-followed', true); b.textContent = '✓ Ты подписан'; b.classList.remove('pri'); toast('Готово! Александр увидит тебя в подписчиках'); } catch (e) { b.disabled = false; toast('Сервер пока недоступен — попробуй чуть позже'); } };
+}
+/* загрузка состояния платформы */
+RA.pub().then(p => { ST.pub = p; if (!p) return; const st = p.state || {};
+  if (st.announce) { const a = document.createElement('div'); a.className = 'annc'; a.innerHTML = `<b>📣</b> ${esc(st.announce)}`; $('#start').prepend(a); }
+  const strip = $('#packStrip'); if (strip) strip.innerHTML = RA.packs(p).map(x => `<a class="pkc${x.id === st.activePack ? ' on' : ''}" href="?pack=${esc(x.id)}" style="--pc:${esc(x.c || AC)}"><i>${esc(x.em || '✦')}</i><b>${esc(x.n)}</b>${x.id === st.activePack ? '<span class="liv">● в эфире</span>' : `<span>${esc(x.d || '')}</span>`}</a>`).join('');
+  raCard($('#raMini'));
+});
 /* ============ АРХЕТИПЫ, ЧЕРТЫ, ИНСАЙТЫ ============ */
 const ARCH = [
  { k: 'atlas', n: 'Атлант', tag: 'держит небо на своих плечах', w: { over: 1, ctrl: .7, bound: .5 }, d: 'Ты тот, на ком всё держится. Надёжный, собранный, решаешь за всех. Но ты так привык нести, что забыл, каково это — когда несут тебя.', s: ['надёжность — на тебя можно опереться', 'умеешь доводить до конца', 'видишь, что нужно сделать, раньше других'], sh: ['выгорание и скрытая усталость', 'окружение перестаёт расти рядом с тобой', 'злость на тех, кто «не помогает»'], love: 'Заботишься делами, а не словами. Партнёру сложно до тебя дотянуться: ты всё решил сам ещё до разговора.', money: 'Зарабатываешь много труда — и мало делегируешь. Потолок дохода — твоё личное время.', key: 'Отдать часть ноши и позволить другим ошибаться.' },
@@ -691,7 +751,7 @@ function insights(v, R, fs) {
   const hi = R.charge.indexOf(Math.max(...R.charge)), lo = R.charge.indexOf(Math.min(...R.charge));
   I.push(['🎯', `Сильнее всего зацепил вопрос ${hi + 1}: «${Q[hi].t}» Это точка, где сейчас больше всего энергии и сопротивления.`]);
   if (fs) {
-    A.forEach((a, i) => { const o = Q[i].o[a.pick][1]; const calm = Object.values(o).some(w => w < 0); if (calm && (a.tension || 0) > .62 && !I.some(x => x[2] === 'cong')) I.push(['🎭', `В ${qn(i)} ты выбрал спокойный вариант «${Q[i].o[a.pick][0]}», но лицо напряглось. Слова и тело говорили разное — эту тему стоит проверить честнее.`, 'cong']); });
+    A.forEach((a, i) => { const op = OP(i, a); if (!op) return; const o = op[1]; const calm = Object.values(o).some(w => w < 0); if (calm && (a.tension || 0) > .62 && !I.some(x => x[2] === 'cong')) I.push(['🎭', `В ${qn(i)} ты выбрал спокойный вариант «${OP(i, a)[0]}», но лицо напряглось. Слова и тело говорили разное — эту тему стоит проверить честнее.`, 'cong']); });
     const sj = A.map(a => a.emPk ? a.emPk[1] : 0), si = sj.indexOf(Math.max(...sj)); if (sj[si] > .5) I.push(['😮', `Самое сильное удивление — на ${qn(si)}. Похоже, ты впервые посмотрел на это под таким углом.`]);
     const bl = A.map(a => a.blink || 0), bi = bl.indexOf(Math.max(...bl)); if (ST.base && bl[bi] > ST.base.blink * 1.5 && bl[bi] > 20) I.push(['👁', `На ${qn(bi)} моргание выросло до ${Math.round(bl[bi])} в минуту при твоей норме ${Math.round(ST.base.blink)}. Тема требует от тебя усилия.`]);
     if (fs.du + fs.fs > 1) I.push(fs.du >= fs.fs ? ['😊', `Из ${fs.du + fs.fs} улыбок ${fs.du} настоящих — с глазами. Когда тебе хорошо, ты не играешь.`] : ['🙂', `Вежливых улыбок (${fs.fs}) больше, чем настоящих (${fs.du}). Ты улыбаешься, чтобы сгладить неловкость, — люди это чувствуют.`]);
@@ -756,12 +816,12 @@ function compute() {
   ST.ans.forEach((A, i) => {
     const ch = ST.mode === 'face' ? clamp(.35 * (A.tension ?? .4) + .45 * (A.sinc != null ? 1 - A.sinc : .4) + .2 * (A.avert || 0) + (A.lat > 2500 ? .15 : 0), 0, 1) : ((A.hon || 3) - 1) / 4;
     charge[i] = ch; const mul = .55 + .9 * ch;
-    const o = Q[i].o[A.pick]; if (o) for (const [k, w] of Object.entries(o[1])) { const j = FI[k]; if (w > 0) raw[j] += w * mul; else pos[j] += -w; }
+    const o = OP(i, A); if (o) for (const [k, w] of Object.entries(o[1])) { const j = FI[k]; if (w > 0) raw[j] += w * mul; else pos[j] += -w; }
     const txt = ((A.voice || '') + ' ' + (A.text || '') + ' ' + (A.extra || '')).toLowerCase();
     A.full = txt.trim();
     for (const k in MK) { const m = txt.match(new RegExp(MK[k].source, 'g')); if (m) { raw[FI[k]] += Math.min(2, m.length) * .22; (hits[k] = hits[k] || []).push(...m.slice(0, 3)); } }
   });
-  const maxP = F.map((f, j) => Q.reduce((s, q) => s + Math.max(0, ...q.o.map(o => o[1][f.k] || 0)), 0) * 1.45 + .4);
+  const maxP = F.map((f, j) => Q.reduce((s, q) => s + Math.max(0, ...(q.o || []).map(o => o[1][f.k] || 0)), 0) * 1.45 + .4);
   const v = raw.map((r, j) => clamp((r - pos[j] * .5) / maxP[j] * 1.5, 0, 1));
   return { v, charge, hits };
 }
@@ -788,7 +848,7 @@ async function result() {
     h: `<div class="two"><div>${radar12(v)}</div><div><p class="lead">Главный тормоз у ${who} — <b style="color:var(--bad)">${f0.n.toLowerCase()}</b>. Следом идут «${F[top[1]].n.toLowerCase()}» и «${F[top[2]].n.toLowerCase()}».</p><p>Чем дальше точка от центра, тем сильнее эта грань сейчас держит. Красные точки — выше 60%.</p><div class="bars">${ord.slice(0, 5).map(([x, i]) => `<div class="r"><span>${F[i].n}</span><div class="t"><i style="width:${pct(x)}%;background:${x > .6 ? BAD : AC}"></i></div><b>${pct(x)}</b></div>`).join('')}</div></div></div>` });
   blk.push({ k: 'портрет характера', t: '8 черт', say: 'Портрет характера. Восемь черт.',
     h: `<div class="trs">${TR.map(([n, x, d]) => `<div class="tr"><div class="trh"><b>${n}</b><span class="num">${pct(x)}</span></div><div class="t"><i style="width:${pct(x)}%"></i></div><small>${d}</small></div>`).join('')}</div>`, m: fs ? 'Черты собраны из ответов и лица: выразительность, напряжение и искренность взяты из камеры.' : 'Черты собраны из выбранных ответов, слов и того, насколько трудно было отвечать. В режиме «Видео · лицо» добавятся данные камеры.' });
-  { const I = insights(v, R, fs); blk.push({ k: 'инсайты', t: `${I.length} инсайтов`, say: 'Главные инсайты. ' + I[0][1], h: `<div class="ins">${I.map(([ic, tx]) => `<div><i>${ic}</i><p>${esc(tx)}</p></div>`).join('')}</div>` }); }
+  { const I = insights(v, R, fs); ST.lastI = I; ST.lastTR = TR; ST.lastFS = fs; blk.push({ k: 'инсайты', t: `${I.length} инсайтов`, say: 'Главные инсайты. ' + I[0][1], h: `<div class="ins">${I.map(([ic, tx]) => `<div><i>${ic}</i><p>${esc(tx)}</p></div>`).join('')}</div>` }); }
   // 2 главный тормоз
   top.slice(0, 2).forEach((j, n) => { const f = F[j]; blk.push({ k: n ? 'второй тормоз' : 'главный тормоз', t: f.n, say: `${n ? 'Второй тормоз' : 'Главный тормоз'} — ${f.n}. ${f.hi.split('.')[0]}.`,
     h: `<p class="lead">${esc(f.hi)}</p><div class="box"><small>во что это обходится</small>${esc(f.cost)}</div><div class="box"><small>как это прозвучало в ответах</small>${esc(evid(j))}</div><div class="box a"><small>что делать</small><ul>${f.pr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><small>вопрос, который стоит задать себе</small>«${esc(f.ask)}»</div>` }); });
@@ -806,7 +866,7 @@ async function result() {
   if (fs) faceBlocks(fs).forEach(b => blk.push(b));
   // 5 карта вопросов
   blk.push({ k: 'карта вопросов', t: `Сильнее всего задел вопрос ${R.charge.indexOf(Math.max(...R.charge)) + 1}`, say: `Сильнее всего задел вопрос номер ${R.charge.indexOf(Math.max(...R.charge)) + 1}.`,
-    h: `${chargeChart(R.charge)}<div class="qa" style="margin-top:12px">${ST.ans.map((A, i) => `<div class="it"><div class="hd"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(Q[i].t)}</span></div><div class="pick">→ ${esc(Q[i].o[A.pick][0])}</div>${A.full ? `<div class="tx">«${esc(A.full.slice(0, 220))}${A.full.length > 220 ? '…' : ''}»</div>` : ''}<div class="meter">заряд<div class="t"><i style="width:${pct(R.charge[i])}%;background:${R.charge[i] > .6 ? BAD : AC}"></i></div>${pct(R.charge[i])}%${A.sinc != null ? ` · искренность ${pct(A.sinc)}%` : ''}${ST.blob && A.t1 ? ` · <button class="btn sm" data-play="${i}" style="min-height:30px;padding:0 10px">▶ ответ</button>` : ''}</div></div>`).join('')}</div>`,
+    h: `${chargeChart(R.charge)}<div class="qa" style="margin-top:12px">${ST.ans.map((A, i) => `<div class="it"><div class="hd"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(Q[i].t)}</span></div><div class="pick">→ ${esc((OP(i, A) || ['свой ответ'])[0])}</div>${A.full ? `<div class="tx">«${esc(A.full.slice(0, 220))}${A.full.length > 220 ? '…' : ''}»</div>` : ''}<div class="meter">заряд<div class="t"><i style="width:${pct(R.charge[i])}%;background:${R.charge[i] > .6 ? BAD : AC}"></i></div>${pct(R.charge[i])}%${A.sinc != null ? ` · искренность ${pct(A.sinc)}%` : ''}${ST.blob && A.t1 ? ` · <button class="btn sm" data-play="${i}" style="min-height:30px;padding:0 10px">▶ ответ</button>` : ''}</div></div>`).join('')}</div>`,
     m: ST.mode === 'face' ? 'Заряд вопроса считается по лицу: напряжение против твоей нормы, вероятность неискренности, уход взгляда и задержка перед ответом.' : 'Заряд — насколько трудно было ответить честно. Чем выше заряд, тем сильнее этот вопрос влияет на итог.' });
   // 6 слова
   { const ws = Object.entries(R.hits).flatMap(([k, a]) => a.map(x => [x, k])), cnt = {}; ws.forEach(([x, k]) => { const key = x + '|' + k; cnt[key] = (cnt[key] || 0) + 1; });
@@ -825,6 +885,10 @@ async function result() {
   if (prev) { const d = v.map((x, j) => x - prev.v[j]), big = d.map((x, j) => [x, j]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, 4);
     blk.push({ k: 'динамика', t: `Свобода ${free >= prev.free ? '▲' : '▼'} ${Math.abs(pct(free - prev.free))}`, say: 'Сравнение с прошлым рентгеном.', h: `<div class="bars">${big.map(([x, j]) => `<div class="r"><span>${F[j].n}</span><div class="t"><i style="width:${Math.min(100, Math.abs(x) * 200)}%;background:${x < 0 ? OK : BAD}"></i></div><b>${x > 0 ? '+' : ''}${pct(x)}</b></div>`).join('')}</div>`, m: 'Зелёным — грани, которые ослабли с прошлого раза, красным — которые выросли. Рентген сохраняется только на этом устройстве.' }); }
   // 10 карточка
+  blk.push({ k: 'ачивка', t: `«${esc(ST.pack ? ST.pack.n : 'Рентген')}» пройден`, say: 'Твоя карточка улетела Александру. Подпишись, чтобы не пропустить разборы.',
+    h: `<div class="ach"><div class="medal"><span>${esc(ST.pack ? ST.pack.em : '🩻')}</span></div><div><div class="sendst" id="sendSt"><i></i>Отправляю карточку Александру…</div><p class="lead" style="margin-top:8px">Ачивка «${esc(ST.pack ? ST.pack.n : 'Рентген')}» открыта. Профиль соберёт все твои тесты, архетипы и динамику — и откроет поток знакомств по интересам.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="mkProf">Завершить регистрацию →</button><a class="btn" href="rentgen.html">Другая тема</a></div></div></div>
+      <div class="racard" id="raCard"></div>` });
   blk.push({ k: 'карточка', t: 'Сохрани и поделись', say: 'Финал. Сохрани карточку для сторис.', h: `<div class="cardp"><canvas id="card" width="1080" height="1920"></canvas><div style="flex:1;min-width:220px"><p class="lead">Карточка 9:16 для сторис и эфира.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn pri" id="dlCard">Скачать карточку</button>${ST.blob ? '<button class="btn" id="dlVid">Скачать видео ответов</button>' : ''}<button class="btn" id="again">Пройти ещё раз</button><a class="btn" href="./">На РаДар</a></div><div class="box" style="margin-top:14px"><small>для ведущего</small>Скажи в эфире: «Свобода ${pct(free)}%. Главный тормоз — ${esc(f0.n.toLowerCase())}. Вопрос на подумать: ${esc(f0.ask)}»</div></div></div>` });
 
   $('#app').innerHTML = `<div class="filmbar"><button class="btn pri sm" id="fm">▶ Смотреть как фильм</button><button class="btn sm" id="fmAll">Показать всё</button><span class="k" style="margin-left:auto">${blk.length} глав</span></div>` + blk.map((b, i) => `<section class="rb" id="rb${i}"><div class="rbh"><span class="rbn">${String(i + 1).padStart(2, '0')}</span><div><div class="k">${esc(b.k)}</div><h3>${b.t}</h3></div></div>${b.h}${b.m ? `<div class="box"><small>как читать</small>${b.m}</div>` : ''}</section>`).join('');
@@ -833,14 +897,17 @@ async function result() {
   $('#dlCard').onclick = () => { const c = $('#card'); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rentgen-ra.png'; a.click(); }); };
   if ($('#dlVid')) $('#dlVid').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(ST.blob); a.download = 'rentgen-otvety.' + (/mp4/.test(ST.blob.type) ? 'mp4' : 'webm'); a.click(); };
   $('#again').onclick = () => location.reload();
+  $('#mkProf').onclick = () => { location.href = 'account.html?from=test'; };
+  raCard($('#raCard'));
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playAns(+b.dataset.play));
   $('#fmAll').onclick = () => { film(false); els.forEach(e => e.classList.add('on')); };
   $('#fm').onclick = () => film(!ST.film);
   ST.blk = blk; setTimeout(() => say(blk[0].say), 400);
+  submitResult(v, free, top, R);
 }
 function evid(j) {
   const k = F[j].k, out = [];
-  ST.ans.forEach((A, i) => { const w = Q[i].o[A.pick][1][k]; if (w > 0) out.push(`в вопросе ${i + 1} — «${Q[i].o[A.pick][0]}»`); });
+  ST.ans.forEach((A, i) => { const op = OP(i, A); const w = op ? op[1][k] : 0; if (w > 0) out.push(`в вопросе ${i + 1} — «${op[0]}»`); });
   return out.length ? 'Это видно по выбору: ' + out.slice(0, 3).join('; ') + '.' : 'Это прозвучало скорее в словах, чем в выборе вариантов.';
 }
 function chargeChart(c) {

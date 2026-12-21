@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>РаДар · оверлей эфира</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#FFB21A;--fg:#F1EEE6;--bad:#FF6A55}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--fg)}
+body{background:radial-gradient(120% 80% at 100% 0%,#3a2706,#07080A 60%)}body.clear{background:transparent}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;padding:4vh 5vw;gap:3vh}
+.top{display:flex;align-items:center;gap:14px}.top svg{width:44px;height:44px}.top b{font-size:26px;letter-spacing:-.03em}.top .sp{flex:1}
+.cnt{font:700 18px 'JetBrains Mono';background:rgba(7,8,10,.6);padding:8px 14px;border-radius:999px}.cnt i{color:var(--ac);font-style:normal}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center}
+.q .tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-weight:800;font-size:20px;padding:8px 16px;border-radius:999px;background:rgba(7,8,10,.65)}
+.q .tag i{font-style:normal}.q .n{font:700 22px 'JetBrains Mono';color:var(--ac);margin:18px 0 6px}
+.q h1{font-size:clamp(34px,6.4vw,84px);line-height:1.04;letter-spacing:-.04em;margin:0;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.q h1 .w{display:inline-block;opacity:0;transform:translateY(20px);filter:blur(8px);animation:w .55s forwards}@keyframes w{to{opacity:1;transform:none;filter:none}}
+.feed{display:flex;flex-direction:column-reverse;gap:10px;max-height:38vh;overflow:hidden}
+.c{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:22px;background:rgba(7,8,10,.78);backdrop-filter:blur(10px);border:1px solid rgba(255,178,26,.4);animation:in .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{transform:translateX(-40px) scale(.95);opacity:0}}
+.c .a{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#07080A;background:var(--ac);flex:none}
+.c b{display:block;font-size:22px}.c span{font-size:16px;opacity:.75}.c .f{margin-left:auto;font:700 26px 'JetBrains Mono';color:var(--ac)}
+.cta{display:flex;align-items:center;gap:16px;background:rgba(7,8,10,.7);border-radius:22px;padding:12px 16px;align-self:flex-start}.cta .qr{background:#fff;padding:6px;border-radius:12px}.cta .qr img{display:block;width:110px;height:110px}.cta b{font-size:22px;display:block}.cta span{opacity:.75}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#F1EEE6" stroke-opacity=".35"/><path d="M20 20L20 2A18 18 0 0 1 35.6 11z" fill="#FFB21A"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="4s" repeatCount="indefinite"/></path><circle cx="20" cy="20" r="3" fill="#FFB21A"/></svg><b>РаДар · эфир</b><span class="sp"></span><span class="cnt">прошли тест: <i id="tot">0</i></span></div>
+ <div class="q" id="qBox"><span class="tag" id="qTag"><i>✦</i> Рентген Ра</span><div class="n" id="qN"></div><h1 id="qT">Проходи тест прямо сейчас — твоя карточка появится здесь</h1></div>
+ <div class="feed" id="feed"></div>
+ <div class="cta" id="cta"><div class="qr" id="qr"></div><div><b>ra-dar.club</b><span>10 вопросов · 12 граней · карточка в эфир</span></div></div>
+</div>
+<script src="ra-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p = new URLSearchParams(location.search); if (p.get('bg') === '0') document.body.classList.add('clear'); if (p.get('qr') === '0') $('#cta').classList.add('hide');
+try { const q = qrcode(0, 'M'); q.addData(new URL('rentgen.html', location.href).href); q.make(); $('#qr').innerHTML = q.createImgTag(4, 0); } catch (e) { $('#cta').classList.add('hide'); }
+let total = 0; const fit = () => { document.body.style.zoom = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960)); }; fit(); addEventListener('resize', fit);
+const setQ = st => { const l = st && st.live; if (!l || !l.on || !l.q) return; $('#qTag').innerHTML = `<i>${esc(l.em || '✦')}</i> ${esc(l.packTitle || '')}`; $('#qN').textContent = l.n ? `вопрос ${(l.qi || 0) + 1} из ${l.n}` : ''; $('#qT').innerHTML = esc(l.q).split(' ').map((w, i) => `<span class="w" style="animation-delay:${i * .06}s">${w}</span>`).join(' '); };
+const card = r => { const d = document.createElement('div'); d.className = 'c'; d.innerHTML = `<span class="a">${esc((r.name || '?')[0]).toUpperCase()}</span><div><b>${esc(r.name)} · ${esc(r.arch || '')}</b><span>${esc(r.packTitle || '')} · тормоз: ${esc((r.top || [])[0] || '—')}</span></div><span class="f">${Math.round((r.free || 0) * 100)}%</span>`; const f = $('#feed'); f.prepend(d); while (f.children.length > 4) f.lastChild.remove(); };
+RA.pub().then(x => { if (!x) return; total = x.total || 0; $('#tot').textContent = total; setQ(x.state); });
+RA.call('GET', '/api/feed').then(rows => rows.slice(0, 3).reverse().forEach(card)).catch(() => {});
+RA.stream('/api/live/stream', (ev, d) => { if (ev === 'result') { total++; $('#tot').textContent = total; card(d); } else if (ev === 'state') setQ(d); });
+})();
+</script>
+</body>
+</html>

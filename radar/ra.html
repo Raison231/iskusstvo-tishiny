@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Александр Ра · РаДар</title>
+<meta name="description" content="Александр Ра — автор системы «РаДар»: диагностика и прогнозирование модели поведения. Тесты, инструменты, эфиры.">
+<meta name="theme-color" content="#07080A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--fg:#F1EEE6;--mu:rgba(241,238,230,.6);--ln:rgba(241,238,230,.12);--cd:rgba(241,238,230,.045);--ac:#FFB21A;--on:#07080A;--bad:#FF6A55}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}h1,h2{margin:0;letter-spacing:-.03em}
+.w{max-width:640px;margin:0 auto;padding:0 16px 60px}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);font-weight:800}.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;font:700 15px Manrope,system-ui,sans-serif;border:1px solid var(--ln);background:var(--cd);cursor:pointer;color:inherit}.btn.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.hd{display:flex;gap:18px;align-items:center;margin-top:22px}
+.ring{width:96px;height:96px;border-radius:50%;padding:3px;background:conic-gradient(#FFB21A,#FF6A55,#A98BFF,#FFB21A);flex:none;animation:sp 12s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.ring>*{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);background:#1a1508;display:grid;place-items:center;font-weight:800;font-size:30px;object-fit:cover;animation:sp 12s linear infinite reverse}
+.st{display:flex;gap:4px;flex:1;justify-content:space-around;text-align:center}.st b{display:block;font:700 22px 'JetBrains Mono'}.st span{font-size:12px;color:var(--mu)}
+.nm{margin-top:14px}.nm h1{font-size:22px}.nm .r{color:var(--mu);font-size:14px}.nm p{margin:8px 0;font-size:15px}
+.act{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:14px 0}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.sto{flex:none;width:72px;text-align:center;font-size:12px;font-weight:700}.sto .c{width:68px;height:68px;border-radius:50%;padding:3px;background:var(--pc);margin:0 auto 6px}.sto .c span{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);display:grid;place-items:center;font-size:26px;background:#111}
+.tb{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ln);margin-top:6px}.tb button{background:none;border:0;border-top:2px solid transparent;padding:12px 0;font:700 14px Manrope,system-ui,sans-serif;color:var(--mu);cursor:pointer}.tb button[aria-selected=true]{color:var(--fg);border-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{border-radius:18px;padding:14px;min-height:150px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 30%,transparent),var(--cd));border:1px solid var(--ln)}.tile i{font-style:normal;font-size:30px}.tile b{font-size:17px}.tile span{font-size:12px;color:var(--mu);line-height:1.35}.tile em{margin-top:auto;font-style:normal;font-weight:800;font-size:13px;color:var(--ac)}
+.fd{display:grid;gap:8px;margin-top:10px}.fi{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--ln);background:var(--cd)}.fi .a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#07080A;flex:none}.fi b{display:block}.fi span{font-size:13px;color:var(--mu)}.fi .f{margin-left:auto;font:700 18px 'JetBrains Mono';color:var(--ac)}
+.links{display:grid;gap:8px;margin-top:10px}.links a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--ln);background:var(--cd);font-weight:700}.links a i{font-style:normal;font-size:20px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}.sheet .p{width:min(520px,100%);background:var(--bg);border:1px solid var(--ln);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+input.f{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--cd);color:inherit;font:600 16px Manrope,system-ui,sans-serif;padding:0 14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;z-index:30}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="nav"><a href="./">← РаДар</a><span class="sp"></span><span id="un">@ra</span></header>
+<div class="w">
+ <div class="hd"><div class="ring"><span id="ava">Ра</span></div><div class="st"><div><b id="sT">—</b><span>прошли тесты</span></div><div><b id="sF">—</b><span>подписчиков</span></div><div><b id="sP">—</b><span>тем</span></div></div></div>
+ <div class="nm"><h1 id="nm">Александр Ра</h1><div class="r" id="rl">Автор системы «РаДар»</div><p id="bio"></p></div>
+ <div class="act"><button class="btn pri" id="fol">Подписаться</button><a class="btn" href="rentgen.html">Пройти тест</a><a class="btn" id="tg" target="_blank" title="Telegram">✈️</a></div>
+ <div class="stories" id="sto"></div>
+ <div class="tb" role="tablist"><button data-t="tests" aria-selected="true">Тесты</button><button data-t="tools" aria-selected="false">Инструменты</button><button data-t="feed" aria-selected="false">Лента</button></div>
+ <div id="tab"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="packs.js"></script>
+<script src="ra-api.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2400); };
+let PUB = null, feed = [];
+const LSg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const tabs = {
+  tests: () => `<div class="grid">${RA.packs(PUB).map(p => `<a class="tile" href="rentgen.html?pack=${esc(p.id)}" style="--pc:${esc(p.c || '#FFB21A')}"><i>${esc(p.em || '✦')}</i><b>${esc(p.n)}</b><span>${esc(p.d || '')}</span><em>${PUB && PUB.state && PUB.state.activePack === p.id ? '● в эфире' : 'Пройти →'}</em></a>`).join('')}</div>`,
+  tools: () => `<div class="grid">${[['🩻', 'Рентген Ра', '10 вопросов, 12 граней, голос, видео и лицо', 'rentgen.html', '#FFB21A'], ['🧬', 'Матрица РаДар', 'Расчёт по дате: сознание, действие, реализация, суть', './#calc', '#A98BFF'], ['💞', 'Совместимость', 'Две даты — одна картина отношений', './#pair', '#FF6A8A'], ['📅', 'Трекер 21 день', 'Авторская таблица привычек Ра', './#tracker', '#7BE0A6'], ['👁', 'Считывание по лицу', 'Эмоции, взгляд, микровыражения', '../scan/', '#5CC8FF'], ['💬', 'Продукты и цены', 'Разборы и консультации', (PUB && PUB.profile.links && PUB.profile.links.tg) || 'https://t.me/radar_cena', '#F5C451']].map(([i, n, d, h, c]) => `<a class="tile" href="${esc(h)}" style="--pc:${c}"><i>${i}</i><b>${n}</b><span>${d}</span><em>Открыть →</em></a>`).join('')}</div>
+   <div class="links">${PUB && PUB.profile.links ? Object.entries({ cards: ['🃏', 'Канал с картами'], net: ['🤝', 'Нетворкинг-чат'], site: ['🌐', 'Сайт системы'] }).filter(([k]) => PUB.profile.links[k]).map(([k, [i, n]]) => `<a href="${esc(PUB.profile.links[k])}" target="_blank"><i>${i}</i>${n}</a>`).join('') : ''}</div>`,
+  feed: () => `<div class="fd">${feed.length ? feed.map(r => `<div class="fi"><span class="a" style="background:#FFB21A">${esc((r.name || '?')[0]).toUpperCase()}</span><div><b>${esc((r.name || '').split(' ')[0])} · ${esc(r.arch || '')}</b><span>${esc(r.packTitle || '')} · ${new Date(r.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span></div><span class="f">${Math.round((r.free || 0) * 100)}%</span></div>`).join('') : '<p style="color:var(--mu);text-align:center">Скоро здесь появятся прохождения</p>'}</div>`
+};
+const show = t => { document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); $('#tab').innerHTML = tabs[t](); };
+document.querySelectorAll('.tb button').forEach(b => b.onclick = () => show(b.dataset.t));
+function fill() {
+  const P = (PUB && PUB.profile) || {}; $('#nm').textContent = P.name || 'Александр Ра'; $('#rl').textContent = P.role || ''; $('#bio').textContent = P.bio || '';
+  if (P.avatar) $('#ava').outerHTML = `<img id="ava" src="${esc(P.avatar)}" alt="">`;
+  $('#sT').textContent = PUB ? PUB.total : '—'; $('#sF').textContent = PUB ? PUB.followers : '—'; $('#sP').textContent = RA.packs(PUB).length;
+  $('#tg').href = (P.links && P.links.tg) || 'https://t.me/radar_cena';
+  $('#sto').innerHTML = RA.packs(PUB).map(p => `<a class="sto" href="rentgen.html?pack=${esc(p.id)}" style="--pc:${esc(p.c || '#FFB21A')}"><div class="c"><span>${esc(p.em || '✦')}</span></div>${esc(p.n)}</a>`).join('');
+  if (LSg('ra-followed', false)) { $('#fol').textContent = '✓ Подписан'; $('#fol').classList.remove('pri'); }
+  show('tests');
+}
+$('#fol').onclick = () => {
+  if (LSg('ra-followed', false)) { toast('Ты уже подписан'); return; }
+  const me = RA.me(); const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div class="p"><h2>Подписаться на Александра</h2><p style="color:var(--mu);margin:6px 0">Новые тесты, эфиры и разборы. Контакт увидит только Александр.</p><input class="f" id="fN" placeholder="Имя" value="${esc(me.name)}"><input class="f" id="fC" placeholder="Telegram @username или WhatsApp" value="${esc(me.contact)}"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="fGo" style="flex:1">Подписаться</button><button class="btn" id="fX">Отмена</button></div></div>`;
+  document.body.append(d); d.onclick = e => { if (e.target === d) d.remove(); }; d.querySelector('#fX').onclick = () => d.remove();
+  d.querySelector('#fGo').onclick = async () => { const n = d.querySelector('#fN').value.trim(), c = d.querySelector('#fC').value.trim(); if (!n && !c) return; try { const r = await RA.follow(n, c, 'profile'); RA.setMe({ name: n, contact: c }); localStorage.setItem('ra-followed', 'true'); d.remove(); $('#sF').textContent = r.followers; $('#fol').textContent = '✓ Подписан'; $('#fol').classList.remove('pri'); toast('Готово! Ты в подписчиках'); } catch (e) { toast('Сервер недоступен, попробуй позже'); } };
+};
+fill();
+RA.pub().then(p => { PUB = p; fill(); });
+RA.call('GET', '/api/feed').then(r => { feed = r; }).catch(() => {});
+})();
+</script>
+</body>
+</html>
