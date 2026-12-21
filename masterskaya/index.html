@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Мастерская Тишины · Искусство тишины</title>
-<meta name="description" content="Собирай механизмы на доске: цепи, лампы, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Настоящая физика, 13 уровней и песочница.">
+<meta name="description" content="Собирай механизмы на доске: цепи, лампы, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Настоящая физика, 108 уровней в 8 главах по числам Фибоначчи, лазеры, реле, логика и песочница.">
 <meta name="theme-color" content="#0b0e16">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -101,6 +101,42 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
  #insp.on{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 108 уровней: главы ---------- */
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}.hstats div{padding:12px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.hstats b{display:block;font:700 22px var(--disp);color:var(--gold)}.hstats small{color:var(--mute);font-size:12px}
+.chp{margin:0 0 10px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));overflow:hidden;animation:pop .45s both}
+.chp header{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;min-height:64px}
+.chp .fib{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;align-content:center;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}.chp .fib b{font:700 18px var(--disp);color:var(--c);line-height:1}.chp .fib small{font:700 8.5px var(--sans);letter-spacing:.12em;color:var(--mute)}
+.chp .ct{flex:1;display:flex;flex-direction:column}.chp .ct b{font:700 16px var(--disp);color:var(--c)}.chp .ct span{color:var(--mute);font-size:12.5px}
+.chp .cp{width:72px;flex:none;text-align:right}.chp .cp i{display:block;height:4px;border-radius:4px;background:var(--c);margin-bottom:4px;box-shadow:0 0 10px var(--c)}.chp .cp small{color:var(--mute);font:600 12px var(--sans)}
+.chp .cp::before{content:"";display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-bottom:-8px}
+.chp .cbody{display:none;padding:0 12px 14px}.chp.open .cbody{display:block;animation:fade .3s}
+.chp.lock{opacity:.5}.chp.lock .ct b::after{content:" 🔒";font-size:12px}.chp.full .fib{box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.tools{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}
+.tchip{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:66px}.tchip canvas{width:40px;height:40px}.tchip small{font:600 10px/1.15 var(--sans);color:var(--mute);text-align:center;hyphens:auto;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}
+.tl{position:relative;text-align:left;min-height:86px;padding:9px 10px;border-radius:16px;display:flex;flex-direction:column;gap:3px;justify-content:space-between;overflow:hidden;background:rgba(255,255,255,.04)}
+.tl i{font:700 11px var(--sans);font-style:normal;color:var(--c)}.tl b{font:600 12.5px/1.2 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tl span{font-size:11px;letter-spacing:1px;color:#4b5060}.tl span em{font-style:normal;color:var(--gold)}
+.tl u{position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:700 10.5px var(--sans);color:#1b1206;background:var(--gold)}
+.tl.done{border-color:color-mix(in srgb,var(--c) 40%,transparent)}.tl.lock{opacity:.35}.tl.next{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,196,100,.25),0 0 22px rgba(242,196,100,.15);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(242,196,100,.12),0 0 28px rgba(242,196,100,.22)}}
+/* ---------- Искра ---------- */
+.say{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px}.say .spark{width:42px;height:42px;flex:none;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(242,196,100,.5))}
+@keyframes bob{50%{transform:translateY(-4px) rotate(6deg)}}
+.say .bub{position:relative;padding:10px 13px;border-radius:4px 16px 16px 16px;background:rgba(242,196,100,.09);border:1px solid rgba(242,196,100,.28);font:14.5px/1.5 var(--serif);color:#f4e6c4}.say .bub small{display:block;font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}.say .bub em{color:#d9dbe3;font-style:italic}
+.say.big .spark{width:58px;height:58px}.say.big .bub{font-size:15.5px}
+.newt{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.newt span{display:grid;grid-template-columns:44px 1fr;gap:2px 10px;padding:10px;border-radius:14px;background:rgba(95,208,191,.07);border:1px solid rgba(95,208,191,.3)}.newt canvas{grid-row:span 2;width:44px;height:44px}.newt b{font-size:13.5px;color:#bff3ea}.newt small{font-size:12.5px;color:#aeb4c2;line-height:1.4}
+.facets9{font-size:12px;color:var(--mute);padding:8px 11px;border-radius:12px;border:1px dashed var(--line);margin:0 0 12px;line-height:1.45}
+.chrev{text-align:center}.chrev .say{text-align:left}.fibbig b{display:block;font:700 72px/1 var(--disp);color:var(--c);text-shadow:0 0 40px color-mix(in srgb,var(--c) 60%,transparent);animation:star .7s both}.fibbig small{color:var(--mute);font:600 12px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.chrev h2{font-size:28px;color:var(--c)}
+.revtools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}.revtools span{width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);animation:pop .5s both}.revtools canvas{width:48px;height:48px}.revtools small{font:600 10.5px/1.2 var(--sans);color:#cfd3de;overflow-wrap:anywhere;hyphens:auto}
+.fibnote{font-size:13px!important;color:var(--mute)!important}
+/* ---------- грань ---------- */
+.gwrap{display:flex;align-items:center;gap:16px;margin:4px 0 12px}.gring{width:110px;height:110px;flex:none}.gring path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s forwards}@keyframes draw{to{stroke-dashoffset:0}}.gring text{font:700 40px var(--disp);fill:var(--gold)}
+.gwrap small{display:block;color:var(--mute);font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase}.gwrap b{display:block;font:700 26px var(--disp);color:var(--gold)}.gwrap span{color:var(--mute);font-size:13px}
+.bigstars.sm{font-size:26px;letter-spacing:4px;text-align:left;margin:4px 0 0}
+.fct li{display:flex;justify-content:space-between;gap:8px;padding:7px 11px!important;font-size:13px!important;color:var(--mute)}.fct li.ok{color:#cfeee8;border-color:rgba(95,208,191,.3)!important}.fct li b{color:var(--gold)}
+.gl .tt{font:700 11px var(--sans);color:var(--gold);margin-left:4px}
 </style>
 </head>
 <body>
@@ -108,8 +144,9 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
 <section id="home" class="screen on">
   <div class="hwrap">
     <div class="htop"><a href="../" id="toGame"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>В игру</a><span class="sp"></span><span class="tot" id="totStars">★ 0</span></div>
-    <div class="hero"><div><h1>Мастерская<br>Тишины</h1><p>Доска, медь и законы природы. Собирай цепи, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Всё считается по-настоящему: закон Ома, тепло, свет, резонанс.</p><div class="bt"><button class="pri" id="hContinue">Продолжить</button><button id="hSand">Песочница</button><button id="hAch">Достижения</button></div></div>
+    <div class="hero"><div><h1>Мастерская<br>Тишины</h1><p>108 глав книги — 108 механизмов. Доска, медь и законы природы. Собирай цепи, реле, лазеры, моторы, фитили и салюты, тороидальный двигатель и катушку Тесла. Всё считается по-настоящему: закон Ома, тепло, свет, резонанс.</p><div class="bt"><button class="pri" id="hContinue">Продолжить</button><button id="hSand">Песочница</button><button id="hAch">Достижения</button></div></div>
       <svg class="cog" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset="1" stop-color="#e0925a"/></linearGradient></defs><g fill="none" stroke="url(#cg)" stroke-width="2.2"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="8"/><path id="tth" d=""/></g></svg></div>
+    <div id="hStats" class="hstats"></div>
     <div id="chaps"></div>
   </div>
 </section>
@@ -140,6 +177,8 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
 <div class="modal" id="mAch"><div class="mbox" id="mAchB"></div></div>
 <div id="toast"><span class="e"></span><span><small>Достижение</small><b></b></span></div>
 <script src="data.js"></script>
+<script src="levels.js"></script>
+<script src="tw.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>

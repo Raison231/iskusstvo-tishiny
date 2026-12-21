@@ -2,13 +2,15 @@
 (() => {
   'use strict'
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
-  const PD = window.M_PARTS, LV = window.M_LEVELS, CH = window.M_CHAPTERS, ACH = window.M_ACH, E = window.M_ENGINE
+  const PD = window.M_PARTS, LV = window.M_LEVELS, CH = window.M_CHAPTERS, ACH = window.M_ACH, E = window.M_ENGINE, TW = window.M_TW || {}
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+  const GRAN = ['', '', '', 'Мера', 'Опора', 'Поток', 'Гармония', 'Глубина', 'Сила', 'Тишина']
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const TAU = Math.PI * 2
 
   /* ---------- сохранения ---------- */
   const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } }
-  const PROG = LS.get('iit-mast', { lv: {}, ach: {} })
+  const PROG = LS.get('iit-mast', { lv: {}, ach: {} }); PROG.lv = PROG.lv || {}; PROG.ach = PROG.ach || {}; PROG.gr = PROG.gr || {}; PROG.seen = PROG.seen || {}
   const saveProg = () => LS.set('iit-mast', PROG)
 
   /* ---------- звук ---------- */
@@ -23,22 +25,37 @@
   const stars = id => (PROG.lv[id] && PROG.lv[id].stars) || 0
   const unlocked = i => i === 0 || LV[i].sandbox || !!PROG.lv[LV[i - 1].id] || !!PROG.lv[LV[i].id]
   function renderHome() {
-    const tot = LV.reduce((s, l) => s + stars(l.id), 0); $('#totStars').textContent = '★ ' + tot + ' / ' + (LV.filter(l => !l.sandbox).length * 3)
+    const lv = LV.filter(l => !l.sandbox), tot = lv.reduce((s, l) => s + stars(l.id), 0), gsum = lv.reduce((s, l) => s + (PROG.gr[l.id] || 0), 0), done = lv.filter(l => PROG.lv[l.id]).length
+    $('#totStars').textContent = '★ ' + tot + ' / ' + lv.length * 3
+    $('#hStats').innerHTML = `<div><b>${done}</b><small>из 108 глав</small></div><div><b>${gsum}</b><small>из 972 граней</small></div><div><b>${Object.keys(PROG.ach).length}</b><small>из ${ACH.length} наград</small></div>`
+    const nextI = nextLevel()
     let h = ''
     CH.forEach((c, ci) => {
-      h += `<div class="chap"><b style="color:${c.c}">${['I', 'II', 'III', 'IV'][ci]} · ${esc(c.t)}</b><span>${esc(c.sub)}</span><a href="#" data-book="${c.book}">Глава ${c.book} в книге ↗</a></div><div class="lvls">`
-      LV.forEach((l, i) => { if (l.ch !== ci) return; const st = stars(l.id), lk = !unlocked(i); h += `<button class="lv ${lk ? 'lock' : ''}" data-i="${i}" style="--c:${c.c};animation-delay:${i * 35}ms"><i>Уровень ${i + 1}</i><b>${esc(l.t)}</b><span class="st">${[0, 1, 2].map(k => k < st ? '<em>★</em>' : '★').join('')}</span></button>` })
-      h += '</div>'
+      const ls = LV.map((l, i) => [l, i]).filter(([l]) => l.ch === ci), dn = ls.filter(([l]) => PROG.lv[l.id]).length, open = unlocked(ls[0][1]), cur = LV[nextI] && LV[nextI].ch === ci
+      h += `<section class="chp ${open ? '' : 'lock'} ${cur ? 'open' : ''} ${dn === c.n ? 'full' : ''}" style="--c:${c.c}" data-ci="${ci}"><header><div class="fib"><b>${c.n}</b><small>F</small></div><div class="ct"><b>${ROMAN[ci]} · ${esc(c.t)}</b><span>${esc(c.sub)}</span></div><div class="cp"><i style="width:${Math.round(dn / c.n * 100)}%"></i><small>${dn}/${c.n}</small></div></header>`
+      h += `<div class="cbody"><div class="tools">${c.tools.map(t => `<span class="tchip" title="${esc(PD[t] ? PD[t].n : 'Магниты N52')}"><canvas data-t="${t}" width="64" height="64"></canvas>${open ? `<small>${esc(PD[t] ? PD[t].n : 'Магниты')}</small>` : '<small>?</small>'}</span>`).join('')}</div><div class="tiles">`
+      ls.forEach(([l, i]) => { const st = stars(l.id), lk = !unlocked(i), gr = PROG.gr[l.id] || 0; h += `<button class="tl ${lk ? 'lock' : ''} ${PROG.lv[l.id] ? 'done' : ''} ${i === nextI ? 'next' : ''}" data-i="${i}"><i>${l.n}</i><b>${esc(l.t)}</b><span>${[0, 1, 2].map(k => k < st ? '<em>★</em>' : '★').join('')}</span>${gr ? `<u title="Грань прохождения">${gr}</u>` : ''}</button>` })
+      h += '</div></div></section>'
     })
     $('#chaps').innerHTML = h
-    $$('#chaps .lv').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked(i)) { toastMsg('🔒', 'Сначала пройди предыдущий уровень'); return } openLevel(i) })
-    $$('#chaps [data-book]').forEach(a => a.onclick = e => { e.preventDefault(); toBook(+a.dataset.book) })
+    $$('#chaps .chp header').forEach(hd => hd.onclick = () => { const sec = hd.parentElement; if (sec.classList.contains('lock')) { toastMsg('🔒', 'Глава откроется, когда пройдёшь предыдущую'); return } sec.classList.toggle('open') })
+    $$('#chaps .tl').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked(i)) { toastMsg('🔒', 'Сначала пройди предыдущий уровень'); return } openLevel(i) })
+    $$('#chaps canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, !cv.closest('.chp').classList.contains('lock')))
     // шестерёнка
-    let d = ''; for (let k = 0; k < 13; k++) { const a = k / 13 * TAU, a2 = (k + .5) / 13 * TAU; d += `M${50 + 30 * Math.cos(a)} ${50 + 30 * Math.sin(a)} L${50 + 38 * Math.cos(a + .1)} ${50 + 38 * Math.sin(a + .1)} L${50 + 38 * Math.cos(a2 - .1)} ${50 + 38 * Math.sin(a2 - .1)} L${50 + 30 * Math.cos(a2)} ${50 + 30 * Math.sin(a2)} ` } $('#tth').setAttribute('d', d)
+    let d = ''; for (let k = 0; k < 13; k++) { const a = k / 13 * TAU, a2 = (k + .5) / 13 * TAU; d += `M${50 + 30 * Math.cos(a)} ${50 + 30 * Math.sin(a)} L${50 + 38 * Math.cos(a + .1)} ${50 + 38 * Math.sin(a + .1)} L${50 + 38 * Math.cos(a2 - .1)} ${50 + 38 * Math.sin(a2 - .1)} L${50 + 30 * Math.cos(a2)} ${50 + 30 * Math.sin(a2)} ` }
+    const cg = $('#tth'); if (cg) cg.setAttribute('d', d)
+  }
+  function nextLevel() { let i = LV.findIndex((l, k) => !l.sandbox && unlocked(k) && !PROG.lv[l.id]); return i < 0 ? 0 : i }
+  function toolIcon(cv, t, open) {
+    const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height)
+    const k = cv.width / 44; c.scale(k, k)
+    if (!open) { c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, 4, 4, 36, 36, 10); c.fill(); c.fillStyle = '#5c6274'; c.font = '700 18px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 22, 23); return }
+    if (t === 'magnet') { drawMagnetIcon(c); return }
+    const d = PD[t], s = 40 / Math.max(d.w, d.h); c.translate(22 - d.w * s / 2, 22 - d.h * s / 2); c.scale(s, s); drawPart(c, { type: t, r: 0, cfg: newPart(t, 0, 0).cfg, s: {} }, 0, true)
   }
   function toBook(n) { try { sessionStorage.setItem('iit-go', '1'); sessionStorage.setItem('iit-gch', String(n)); sessionStorage.setItem('iit-ret-url', 'masterskaya/'); sessionStorage.setItem('iit-ret-lbl', 'Мастерская') } catch {} location.href = '../' }
   $('#toGame').onclick = e => { e.preventDefault(); try { sessionStorage.setItem('iit-go', '1') } catch {} location.href = '../' }
-  $('#hContinue').onclick = () => { let i = LV.findIndex((l, k) => !l.sandbox && unlocked(k) && !PROG.lv[l.id]); if (i < 0) i = 0; openLevel(i) }
+  $('#hContinue').onclick = () => openLevel(nextLevel())
   $('#hSand').onclick = () => openLevel(LV.findIndex(l => l.sandbox))
   $('#hAch').onclick = () => showAch()
 
@@ -52,18 +69,18 @@
   function openLevel(i) {
     LI = i; L = LV[i]; stopRun(true)
     const saved = LS.get('iit-mast-b-' + L.id, null)
-    G = { parts: [], wires: [], w: L.w, h: L.h, inv: L.inv ? JSON.parse(JSON.stringify(L.inv)) : null, hint: false, runs: 0 }
+    G = { parts: [], wires: [], w: L.w, h: L.h, inv: L.inv ? JSON.parse(JSON.stringify(L.inv)) : null, hint: false, runs: 0, fails: 0 }
     if (saved && saved.parts) {
       uidN = 1 + Math.max(0, ...saved.parts.map(p => p.uid))
       G.parts = saved.parts.filter(p => PD[p.type]); G.wires = saved.wires || []; G.hint = !!saved.hint
       if (G.inv) { G.parts.filter(p => !p.fixed).forEach(p => { if (G.inv[p.type] != null) G.inv[p.type]-- }); G.parts.filter(p => p.type === 'rotor').forEach(p => { if (G.inv.magnet != null) G.inv.magnet -= (p.cfg.mag || []).filter(Boolean).length }) }
     } else L.fixed.forEach(f => G.parts.push(newPart(f[0], f[1], f[2], f[3], f[4], true, f[5])))
-    $('#lvCh').textContent = L.sandbox ? 'Свободная сборка' : `Уровень ${i + 1} · ${CH[L.ch].t}`
+    $('#lvCh').textContent = L.sandbox ? 'Свободная сборка' : `Глава ${L.n} из 108 · ${CH[L.ch].t}`
     $('#lvT').textContent = L.t
     selType = null; selPart = null; wireMode = false; meterMode = false; pend = null
     $('#home').classList.remove('on'); $('#play').classList.add('on')
     renderTray(); renderGoals(); closeInsp(); syncBtns(); fit(); setMode()
-    showIntro()
+    if (!L.sandbox && !PROG.seen[L.ch]) showChapter(L.ch, showIntro); else showIntro()
   }
   function persist() { if (!L) return; LS.set('iit-mast-b-' + L.id, { parts: G.parts.map(p => ({ uid: p.uid, type: p.type, x: p.x, y: p.y, r: p.r, cfg: p.cfg, fixed: p.fixed, id: p.id })), wires: G.wires, hint: G.hint }) }
   $('#bHome').onclick = () => { stopRun(true); $('#play').classList.remove('on'); $('#home').classList.add('on'); renderHome() }
@@ -73,10 +90,20 @@
     G.hint = true; persist()
     modal('mIntro', `<div class="k">Подсказка</div><h2>${esc(L.t)}</h2><p>${esc(L.hint)}</p><p style="color:var(--mute);font-size:13.5px">С подсказкой третья звезда не даётся — но знание важнее звёзд.</p><div class="row"><button class="pri" data-close>Понятно</button></div>`)
   }
+  const SPARK = '<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#f2c464"/><stop offset="1" stop-color="#e0925a" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#sg)"/><path d="M20 6l3 10 10 4-10 4-3 10-3-10-10-4 10-4z" fill="#fff6cc"/><circle cx="16.5" cy="19" r="1.4" fill="#3a2508"/><circle cx="23.5" cy="19" r="1.4" fill="#3a2508"/><path d="M17 23.5q3 2.4 6 0" stroke="#3a2508" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'
+  const say = (txt, cls = '') => `<div class="say ${cls}">${SPARK}<div class="bub"><small>Искра</small>${txt}</div></div>`
   function showIntro() {
     const c = L.sandbox ? null : CH[L.ch]
-    modal('mIntro', `<div class="k">${L.sandbox ? 'Песочница' : 'Уровень ' + (LI + 1) + ' · ' + esc(c.t)}</div><h2>${esc(L.t)}</h2><p>${esc(L.intro)}</p>${L.goals.length ? `<ul>${L.goals.map(g => `<li>🎯 ${esc(g.txt)}</li>`).join('')}${L.sep ? '<li>⛔ Цепи не соединять проводами</li>' : ''}<li style="color:var(--mute)">★★ — не больше ${L.par} деталей и проводов · ★★★ — без подсказки</li></ul>` : ''}<div class="row">${c ? `<button data-book="${c.book}">Глава ${c.book} в книге</button>` : ''}<button class="pri" data-close>${G.parts.some(p => !p.fixed) || G.wires.length ? 'Продолжить сборку' : 'Начать'}</button></div>`)
+    const nt = (L.tools || []).filter(t => PD[t])
+    modal('mIntro', `<div class="k" style="color:${c ? c.c : 'var(--gold)'}">${L.sandbox ? 'Песочница' : 'Глава ' + L.n + ' из 108 · ' + esc(c.t)}</div><h2>${esc(L.t)}</h2>${L.story ? say(esc(L.story)) : ''}<p>${esc(L.intro)}</p>${nt.length ? `<div class="newt">${nt.map(t => `<span><canvas data-t="${t}" width="64" height="64"></canvas><b>Новинка: ${esc(PD[t].n)}</b><small>${esc(PD[t].d)}</small></span>`).join('')}</div>` : ''}${L.goals.length ? `<ul>${L.goals.map(g => `<li>🎯 ${esc(g.txt)}</li>`).join('')}${L.sep ? '<li>⛔ Цепи не соединять проводами между собой</li>' : ''}${L.use ? `<li>🔧 Обязательно задействуй: ${L.use.map(t => esc(PD[t].n)).join(', ')}</li>` : ''}</ul>` : ''}${L.sandbox ? '' : `<div class="facets9">Грань прохождения — до 9: цель (3) · норма деталей · без подсказки · с первого запуска · быстро · без сгоревших деталей · с мультиметром</div>`}<div class="row">${c ? `<button data-book="${L.book}">Глава ${L.book} в книге ↗</button>` : ''}<button class="pri" data-close>Поехали!</button></div>`)
+    $$('#mIntroB canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, true))
     const b = $('#mIntroB [data-book]'); if (b) b.onclick = () => toBook(+b.dataset.book)
+  }
+  function showChapter(ci, then) {
+    const c = CH[ci]; PROG.seen[ci] = 1; saveProg()
+    modal('mIntro', `<div class="chrev" style="--c:${c.c}"><div class="fibbig"><b>${c.n}</b><small>${ROMAN[ci]} глава · ${c.n} ${c.n === 1 ? 'уровень' : c.n < 5 ? 'уровня' : 'уровней'}</small></div><h2>${esc(c.t)}</h2>${say(esc(c.say), 'big')}<div class="k" style="margin:14px 0 8px">Новые инструменты</div><div class="revtools">${c.tools.map((t, k) => `<span style="animation-delay:${.15 + k * .09}s"><canvas data-t="${t}" width="72" height="72"></canvas><small>${esc(PD[t] ? PD[t].n : 'Магниты N52')}</small></span>`).join('')}</div><p class="fibnote">Главы растут по числам Фибоначчи: 1, 2, 3, 5, 8, 13, 21, 55 — вместе ровно 108, как глав в книге.</p><div class="row"><button class="pri" id="chGo">Открыть главу</button></div></div>`)
+    $$('#mIntroB canvas[data-t]').forEach(cv => toolIcon(cv, cv.dataset.t, true))
+    SND.ach(); $('#chGo').onclick = () => { closeModal('mIntro'); then && then() }
   }
   function modal(id, html) { const m = $('#' + id); $('#' + id + 'B').innerHTML = html; m.classList.add('on'); $$('#' + id + ' [data-close]').forEach(b => b.onclick = () => closeModal(id)); m.onclick = e => { if (e.target === m) closeModal(id) } }
   function closeModal(id) { $('#' + id).classList.remove('on') }
@@ -170,6 +197,11 @@
       case 'trapdoor': { c.fillStyle = '#4a5066'; c.beginPath(); c.arc(.06, .9, .05, 0, TAU); c.fill(); c.save(); c.translate(.06, .9); c.rotate(run && s.open ? 1.3 : 0); c.fillStyle = '#b07e50'; rr(c, 0, -.05, .94, .1, .03); c.fill(); c.restore(); break }
       case 'fuse': { const st = s.fire || 0; c.strokeStyle = st === 2 ? '#4a4a4a' : '#d4b06a'; c.lineWidth = .07; c.setLineDash(st === 2 ? [.05, .06] : []); c.beginPath(); c.moveTo(0, .55); c.bezierCurveTo(.3, .4, .7, .7, 1, .55); c.stroke(); c.setLineDash([]); if (run && st === 1) { const k = (s.ft || 0) / 1.2, x = k, y = .55 + Math.sin(k * Math.PI) * .0; glow(c, x, y, .4, 'rgba(255,170,60,A)', .9); c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(x, y, .06, 0, TAU); c.fill() } break }
       case 'firework': { if (run && s.launched) { c.fillStyle = '#333847'; rr(c, .3, .86, .4, .08, .03); c.fill(); break } c.fillStyle = '#7a5434'; c.fillRect(.48, .55, .04, .4); const g = c.createLinearGradient(.36, 0, .64, 0); g.addColorStop(0, '#b8323c'); g.addColorStop(.5, '#ff5d6c'); g.addColorStop(1, '#b8323c'); c.fillStyle = g; rr(c, .38, .26, .24, .4, .05); c.fill(); c.fillStyle = '#f2c464'; c.beginPath(); c.moveTo(.38, .27); c.lineTo(.5, .1); c.lineTo(.62, .27); c.closePath(); c.fill(); c.fillStyle = '#f2c464'; c.fillRect(.38, .44, .24, .04); break }
+      case 'relay': { tile(c, 2, 1, '#2b3346'); leads(c, d); c.fillStyle = '#6c7386'; rr(c, .3, .24, .5, .52, .06); c.fill(); c.strokeStyle = '#e0925a'; c.lineWidth = .025; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(.33 + i * .058, .24); c.lineTo(.33 + i * .058, .76); c.stroke() } const cl = run ? !!s.closed : !!p.cfg.nc; c.strokeStyle = '#d7dbe6'; c.lineWidth = .05; c.beginPath(); c.moveTo(1.25, .72); c.lineTo(1.25, .6); c.lineTo(cl ? 1.72 : 1.66, cl ? .3 : .12); c.stroke(); c.fillStyle = cl ? '#5fd0bf' : '#9aa1b2'; c.beginPath(); c.arc(1.75, .28, .055, 0, TAU); c.fill(); c.beginPath(); c.arc(1.25, .72, .055, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.setLineDash([.04, .04]); c.lineWidth = .02; c.beginPath(); c.moveTo(.85, .5); c.lineTo(1.4, .5); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 .13px Inter'; c.textAlign = 'center'; c.fillText(p.cfg.nc ? 'НЗ' : 'НР', 1.5, .9); if (run && Math.abs(s.i || 0) > .03) glow(c, .55, .5, .45, 'rgba(110,170,255,A)', .5); break }
+      case 'laser': { tile(c, 1, 1, '#2a2436'); leads(c, d); c.fillStyle = '#1a1d27'; rr(c, .22, .34, .5, .32, .08); c.fill(); c.fillStyle = '#c33'; rr(c, .66, .4, .12, .2, .03); c.fill(); if (run && s.on) { glow(c, .78, .5, .35, 'rgba(255,60,60,A)', .9); c.fillStyle = '#fff'; c.beginPath(); c.arc(.78, .5, .04, 0, TAU); c.fill() } c.fillStyle = 'rgba(255,120,120,.8)'; c.beginPath(); c.moveTo(.9, .5); c.lineTo(.82, .44); c.lineTo(.82, .56); c.fill(); break }
+      case 'mirror': case 'splitter': { tile(c, 1, 1, '#1e2534'); const g = c.createLinearGradient(.15, .85, .85, .15); g.addColorStop(0, p.type === 'mirror' ? '#9fb4d8' : '#9fe0ff'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, p.type === 'mirror' ? '#7d93bb' : '#7fcfe8'); c.strokeStyle = g; c.lineWidth = p.type === 'mirror' ? .09 : .06; if (p.type === 'splitter') c.globalAlpha = .75; c.beginPath(); c.moveTo(.16, .84); c.lineTo(.84, .16); c.stroke(); c.globalAlpha = 1; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .03; c.beginPath(); c.moveTo(.2, .9); c.lineTo(.9, .2); c.stroke(); if (p.type === 'splitter') { c.fillStyle = 'rgba(159,224,255,.18)'; c.beginPath(); c.arc(.5, .5, .2, 0, TAU); c.fill() } break }
+      case 'spring': { const b = run && s.boing ? (s.boing = Math.max(0, s.boing - .04)) : 0; c.fillStyle = '#2a3042'; rr(c, .06, .86, .88, .1, .03); c.fill(); c.strokeStyle = '#9aa1b2'; c.lineWidth = .04; c.beginPath(); const top = .42 + b * .2; for (let i = 0; i <= 8; i++) { const y = .86 - (.86 - top) * i / 8; c.lineTo(i % 2 ? .3 : .7, y) } c.stroke(); c.fillStyle = '#5fd0bf'; rr(c, .08, top - .06, .84, .08, .04); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '700 .12px Inter'; c.textAlign = 'center'; c.fillText('k' + (p.cfg.k || 11), .5, .3); break }
+      case 'peltier': { tile(c, 1, 1, '#2b3043'); leads(c, d); const T0 = s.T || 20, k = Math.min(1, Math.max(0, (T0 - 20) / 150)); c.fillStyle = `rgb(${120 + 135 * k},${150 - 60 * k},${200 - 150 * k})`; rr(c, .22, .26, .56, .2, .03); c.fill(); c.fillStyle = '#5f8fd0'; rr(c, .22, .54, .56, .2, .03); c.fill(); c.fillStyle = '#e8e8e8'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) c.fillRect(.27 + i * .13, .47 + j * .0, .05, .07); c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 .11px Inter'; c.textAlign = 'center'; c.fillText('ΔT', .5, .4); break }
       case 'sun': { const g = c.createLinearGradient(0, 0, 0, 1); g.addColorStop(0, '#6fb6ff'); g.addColorStop(1, '#bfe3ff'); rr(c, .08, .08, .84, .84, .1); c.fillStyle = g; c.fill(); glow(c, .66, .34, .45, 'rgba(255,240,170,A)', .9); c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(.66, .34, .13, 0, TAU); c.fill(); c.strokeStyle = '#e8eef8'; c.lineWidth = .05; rr(c, .08, .08, .84, .84, .1); c.stroke(); c.beginPath(); c.moveTo(.5, .08); c.lineTo(.5, .92); c.moveTo(.08, .5); c.lineTo(.92, .5); c.stroke(); break }
     }
   }
@@ -242,6 +274,7 @@
     let h = `<button id="insX" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cat">${esc(d.cat)}${p.fixed ? ' · закреплена' : ''}${p.id ? ' · ' + esc(p.id) : ''}</div><h3>${esc(d.n)}</h3><p>${esc(d.d)}</p>`
     Object.entries(d.cfg || {}).forEach(([k, c]) => {
       if (k === 'mag') { h += `<div class="cfg"><label>Магниты: ${(p.cfg.mag || []).filter(Boolean).length} из 12${G.inv && G.inv.magnet != null ? ' · на складе ' + G.inv.magnet : ''}</label><svg class="slots" viewBox="-110 -110 220 220">${Array.from({ length: 12 }, (_, i) => { const a = i * TAU / 12, on = p.cfg.mag[i]; return `<g data-slot="${i}" style="cursor:pointer"><circle cx="${80 * Math.cos(a)}" cy="${80 * Math.sin(a)}" r="17" fill="${on ? '#e2514a' : 'rgba(255,255,255,.06)'}" stroke="${on ? '#ffb3a8' : 'rgba(255,255,255,.25)'}"/><text x="${80 * Math.cos(a)}" y="${80 * Math.sin(a) + 4}" text-anchor="middle" font-size="11" fill="#fff" font-family="Inter">${i * 30}°</text></g>` }).join('')}<circle r="44" fill="none" stroke="rgba(242,196,100,.4)"/><text y="5" text-anchor="middle" fill="#f2c464" font-size="13" font-family="Inter">ротор</text></svg></div>`; return }
+      if (p.fixed) { h += `<div class="cfg"><label>${esc(c.l)} · закреплено</label><div class="chips"><button class="on" disabled>${p.cfg.hide ? '? — измерь мультиметром' : esc(c.f(p.cfg[k]))}</button></div></div>`; return }
       h += `<div class="cfg"><label>${esc(c.l)}</label><div class="chips">${c.o.map(v => `<button data-k="${k}" data-v="${v}" class="${p.cfg[k] === v ? 'on' : ''}">${esc(c.f(v))}</button>`).join('')}</div></div>`
     })
     if (p.type === 'primary' || p.type === 'tcap' || p.type === 'toroid') { const R = E.teslaCheck(G.parts, E.nets(G.parts, G.wires)); if (R) h += `<div class="meter"><div><small>f₁ первичка</small><b>${(R.f1 / 1e3).toFixed(1)} кГц</b></div><div><small>f₂ вторичка</small><b>${(R.f2 / 1e3).toFixed(1)} кГц</b></div><div><small>Расстройка</small><b>${(R.det * 100).toFixed(1)}%</b></div></div>` }
@@ -261,15 +294,18 @@
     const el = $('#insp'), d = PD[p.type]
     el.innerHTML = `<button id="insX" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cat">Мультиметр</div><h3>📟 ${esc(d.n)}${p.id ? ' · ' + esc(p.id) : ''}</h3><div class="meter" id="mtr"></div><canvas id="scope"></canvas>`
     el.classList.add('on'); $('#insX').onclick = () => { closeInsp(); selPart = null }
-    unlock('meter'); updMeter()
+    unlock('meter'); if (running) G.measured = true; updMeter()
   }
   const fmtA = i => Math.abs(i) < 1 ? (i * 1000).toFixed(Math.abs(i) < .01 ? 1 : 0) + ' мА' : i.toFixed(2) + ' А'
   function updMeter() {
     const p = selPart; if (!p || !running || !$('#mtr')) return
     const s = p.s || {}, [cx0, cy0] = E.center(p), cell = Math.floor(cy0) * G.w + Math.floor(cx0), T0 = SIM.heat[cell] || 20, lux = SIM.light[cell] || 0
     const it = []
-    if (PD[p.type].T.length === 2 && !PD[p.type].tesla) { it.push(['Напряжение', (s.v || 0).toFixed(2) + ' В'], ['Ток', fmtA(s.i || 0)], ['Мощность', Math.abs(s.P || 0).toFixed(2) + ' Вт']); if (Math.abs(s.i) > 1e-6) it.push(['Сопротивление', Math.abs(s.v / s.i) > 1e5 ? '∞' : Math.abs(s.v / s.i).toFixed(1) + ' Ом']) }
-    if (['switch', 'button', 'photo', 'thermo', 'hall'].includes(p.type)) it.push(['Контакт', s.closed ? 'замкнут' : 'разомкнут'])
+    if ((PD[p.type].T.length === 2 || p.type === 'relay') && !PD[p.type].tesla) { it.push(['Напряжение', (s.v || 0).toFixed(2) + ' В'], ['Ток', fmtA(s.i || 0)], ['Мощность', Math.abs(s.P || 0).toFixed(2) + ' Вт']); if (Math.abs(s.i) > 1e-6) it.push(['Сопротивление', Math.abs(s.v / s.i) > 1e5 ? '∞' : Math.abs(s.v / s.i).toFixed(1) + ' Ом']) }
+    if (['switch', 'button', 'photo', 'thermo', 'hall', 'relay'].includes(p.type)) it.push(['Контакт', s.closed ? 'замкнут' : 'разомкнут'])
+    if (p.type === 'relay') it.push(['Катушка', fmtA(s.i || 0)], ['Через контакт', fmtA(s.ik || 0)])
+    if (p.type === 'laser') it.push(['Луч', s.on ? 'светит' : 'нет'])
+    if (p.type === 'peltier') it.push(['ΔT', ((s.T || 20) - 20).toFixed(0) + ' °C'])
     if (['motor', 'generator', 'fan', 'rotor'].includes(p.type)) it.push(['Обороты', Math.abs((s.omega || 0) * 60 / TAU).toFixed(0) + ' об/мин'])
     if (p.type === 'capacitor') it.push(['Частота', SIM.freq.f ? SIM.freq.f.toFixed(3) + ' Гц' : '—'], ['Колебаний', Math.floor(SIM.freq.cycles || 0)])
     if (PD[p.type].tesla && SIM.tesla) { const R = SIM.tesla; it.push(['f₁', (R.f1 / 1e3).toFixed(1) + ' кГц'], ['f₂', (R.f2 / 1e3).toFixed(1) + ' кГц'], ['Передача', Math.round(R.eta * 100) + '%'], ['Разряд', R.len.toFixed(0) + ' см']) }
@@ -291,16 +327,16 @@
   function startRun() {
     if (running) return
     G.parts.forEach(p => { if (p.type === 'switch') p.cfg.on = false })
-    SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0
+    SIM = E.build(G); window.M_SIM = SIM; running = true; G.runs++; winT = 0; fx.length = 0; rockets.length = 0; G.measured = false; G.burnRun = false; G.winSim = 0
     goalState = L.goals.map(() => ({ t: 0, done: false, prog: 0 }))
     sepBad = false
-    if (L.sep) { const comp = compOf(SIM); const g0 = L.sep[0].map(id => comp(byId(id))), g1 = L.sep[1].map(id => comp(byId(id))); sepBad = g0.some(a => g1.includes(a)) ; if (sepBad) toastMsg('⛔', 'Цепи соединены проводом. Здесь связь должна быть без проводов') }
+    if (L.sep) { const comp = compOf(SIM), gs = L.sep.map(g => g.map(id => comp(byId(id)))); for (let a = 0; a < gs.length; a++) for (let b = a + 1; b < gs.length; b++) if (gs[a].some(x => gs[b].includes(x))) sepBad = true; if (sepBad) toastMsg('⛔', 'Цепи соединены проводом. Здесь связь — только без проводов') }
     if (SIM.tesla && !SIM.tesla.ok && SIM.tesla.why.length) toastMsg('⚡', SIM.tesla.why[0])
     selType = null; pend = null; wireMode = false; renderTray(); syncBtns(); setMode(); SND.run(); closeInsp()
     if (L.sandbox && G.parts.length >= 15) unlock('sand')
   }
   function stopRun(silent) {
-    if (!running) return; running = false; SIM = null; window.M_SIM = null; buzz(false)
+    if (!running) return; if (!silent && !winT && L && !L.sandbox) { G.fails++; if (G.fails === 3 && !G.hint) setTimeout(() => spark('Застрял? Это нормально. Нажми 💡 — подскажу. Знание важнее звёзд.'), 400) } running = false; SIM = null; window.M_SIM = null; buzz(false)
     G.parts.forEach(p => { delete p.s }); fx.length = 0; rockets.length = 0
     syncBtns(); renderGoals(); if (!silent) { SND.stop(); setMode() } closeInsp()
   }
@@ -320,46 +356,40 @@
   /* ---------- цели ---------- */
   function renderGoals() {
     if (!L) return
-    $('#goals').innerHTML = (L.goals.length ? L.goals.map((g, i) => { const s = goalState[i] || {}; return `<div class="gl ${s.done ? 'ok' : ''}"><i>${s.done ? '✓' : `<u style="height:${Math.round((s.prog || 0) * 100)}%"></u>`}</i>${esc(g.txt)}</div>` }).join('') : '<div class="gl">Свободная сборка — без целей</div>') + (sepBad ? '<div class="gl warn"><i>!</i>Цепи соединены</div>' : '') + (L.goals.length ? `<div class="gl"><i>★</i>${G.parts.filter(p => !p.fixed).length + G.wires.length} / ${L.par}</div>` : '')
+    $('#goals').innerHTML = (L.goals.length ? L.goals.map((g, i) => { const s = goalState[i] || {}; const tt = g.t === 'truth' && running && s.bits ? ` <b class="tt">${g.ins.map((n, j) => n + '=' + (s.bits[j] ? 1 : 0)).join(' ')}</b>` : ''; return `<div class="gl ${s.done ? 'ok' : ''}"><i>${s.done ? '✓' : `<u style="height:${Math.round((s.prog || 0) * 100)}%"></u>`}</i>${esc(g.txt)}${tt}</div>` }).join('') : '<div class="gl">Свободная сборка — без целей</div>') + (sepBad ? '<div class="gl warn"><i>!</i>Цепи соединены</div>' : '') + (L.goals.length ? `<div class="gl"><i>★</i>${G.parts.filter(p => !p.fixed).length + G.wires.length} / ${L.par}</div>` : '')
   }
   function usesOk() { if (!L.use) return true; return L.use.every(t => G.parts.some(p => p.type === t && p.s && Math.abs(p.s.i || 0) > 1e-3)) }
   function checkGoals(dt) {
-    let all = L.goals.length > 0
-    L.goals.forEach((g, i) => {
-      const st = goalState[i]; if (st.done) return
-      let ok = false, p = g.id ? byId(g.id) : null
-      switch (g.t) {
-        case 'lamp': ok = p && p.s && !p.s.burned && p.s.br >= g.min; break
-        case 'lampRange': ok = g.ids.every(id => { const q = byId(id); return q && q.s && !q.s.burned && q.s.br >= g.min && q.s.br <= g.max }); break
-        case 'led': ok = p && p.s && p.s.on && !p.s.burned; break
-        case 'buzz': ok = p && p.s && p.s.on; break
-        case 'firework': ok = p && p.s && p.s.launched; break
-        case 'ball': ok = p && SIM.balls.some(b => b.x > p.x + .12 && b.x < p.x + .88 && b.y > p.y + .25 && b.y < p.y + 1); if (ok) p.s.got = 1; break
-        case 'freq': ok = SIM.freq.f >= g.min && SIM.freq.f <= g.max && SIM.freq.cycles >= g.cycles; break
-        case 'rpm': ok = p && Math.abs((p.s.omega || 0) * 60 / TAU) >= g.min; break
-        case 'spark': ok = SIM.tesla && SIM.tesla.ok && SIM.tesla.len >= g.min; break
-      }
-      if (ok && !usesOk()) ok = false
-      if (sepBad) ok = false
-      if (ok) st.t += dt; else st.t = 0
-      st.prog = g.hold ? Math.min(1, st.t / g.hold) : (ok ? 1 : 0)
-      if (st.t >= (g.hold || 0) && ok) { st.done = true; SND.ach() }
-    })
-    L.goals.forEach((g, i) => { if (!goalState[i].done) all = false })
+    const all = E.evalGoals(SIM, L.goals, goalState, byId, dt, () => usesOk() && !sepBad)
+    goalState.forEach(st => { if (st.fresh) { st.fresh = false; SND.ach() } })
+    if (all && !G.winSim) G.winSim = SIM.t
     return all
   }
+  function facets() {
+    const used = G.parts.filter(p => !p.fixed).length + G.wires.length, tw = TW[L.id]
+    return { used, list: [
+      ['Механизм работает', true, 3], ['Норма деталей: ' + used + ' из ' + L.par, used <= L.par, 1], ['Без подсказки', !G.hint, 1], ['С первого запуска', G.runs === 1, 1],
+      ['Быстро' + (tw ? ' (норма ' + (tw * 1.5 + 1).toFixed(0) + ' с)' : ''), !tw || G.winSim <= tw * 1.5 + 1, 1], ['Ни одной сгоревшей детали', !G.burnRun, 1], ['Заглянул в мультиметр', !!G.measured, 1]] } }
+  const PRAISE = { 9: ['Тишина. Ни одного лишнего движения — так работают мастера.', 'Девять граней из девяти. Я сияю!'], 8: ['Сила! Почти безупречно.', 'Восемь граней. Чуть-чуть до тишины.'], 7: ['Глубоко! Ты понимаешь, а не угадываешь.', 'Семь граней — уверенная рука.'], 6: ['Гармония. Красиво собрано!', 'Шесть граней — отличная работа.'], 5: ['Поток пошёл! А можно ещё изящнее.', 'Пять граней. Попробуй с первого запуска.'], 4: ['Опора есть. Механизм живёт!', 'Работает! Есть куда расти.'], 3: ['Заработало! Теперь найди путь короче.', 'Мера взята. Попробуй ещё раз — грань поднимется.'] }
   function win() {
-    const used = G.parts.filter(p => !p.fixed).length + G.wires.length
-    const st = 1 + (used <= L.par ? 1 : 0) + (G.hint ? 0 : 1)
-    const prev = stars(L.id); PROG.lv[L.id] = { stars: Math.max(prev, st), used }; saveProg()
-    if (L.id === 'l8') unlock('chain'); if (L.id === 'l9') unlock('wind'); if (L.id === 'l4' && G.runs === 1) unlock('ohm')
-    if (LV.filter(l => stars(l.id) === 3).length >= 5) unlock('stars')
-    SND.win(); spawnBurst(G.w / 2, G.h / 2, 60, ['#f2c464', '#5fd0bf', '#b49cf5', '#ff7a6b'])
-    const nx = LV[LI + 1]
-    modal('mWin', `<div class="k">Механизм работает</div><h2>${esc(L.t)}</h2><div class="bigstars">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}" style="animation-delay:${k * .18}s">★</span>`).join('')}</div><ul><li>${'✓'} Цель выполнена</li><li>${used <= L.par ? '✓' : '·'} Деталей и проводов: ${used} (норма ${L.par})</li><li>${G.hint ? '·' : '✓'} ${G.hint ? 'С подсказкой' : 'Без подсказки'}</li></ul><div class="row"><button data-close>Остаться</button>${nx && !nx.sandbox ? '<button class="pri" id="wNext">Дальше →</button>' : '<button class="pri" id="wHome">К уровням</button>'}</div>`)
+    const F = facets(), gr = F.list.reduce((s, [, ok, w]) => s + (ok ? w : 0), 0)
+    const st = 1 + (F.used <= L.par ? 1 : 0) + (G.hint ? 0 : 1)
+    const prev = stars(L.id), prevGr = PROG.gr[L.id] || 0, first = !PROG.lv[L.id]
+    PROG.lv[L.id] = { stars: Math.max(prev, st), used: F.used }; PROG.gr[L.id] = Math.max(prevGr, gr); saveProg()
+    const A = { l8: 'chain', l9: 'wind', m10: 'peltier', g90: 'logic', l13: 'all108' }; if (A[L.id]) unlock(A[L.id]); if (L.id === 'l4' && G.runs === 1) unlock('ohm')
+    if (gr === 9) unlock('gr9'); if (LV.filter(l => stars(l.id) === 3).length >= 5) unlock('stars')
+    const done = LV.filter(l => PROG.lv[l.id]).length; if (done >= 100) unlock('hundred'); if (done >= 108) unlock('all108')
+    CH.forEach((c, ci) => { if (LV.filter(l => l.ch === ci).every(l => PROG.lv[l.id])) unlock('ch' + ci) })
+    SND.win(); spawnBurst(G.w / 2, G.h / 2, 60 + gr * 8, ['#f2c464', '#5fd0bf', '#b49cf5', '#ff7a6b'])
+    const nx = LV[LI + 1], newCh = nx && !nx.sandbox && nx.ch !== L.ch, pr = PRAISE[gr][Math.floor(Math.random() * 2)]
+    const ring = `<svg class="gring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>${[...Array(9)].map((_, k) => { const a0 = -Math.PI / 2 + k * TAU / 9 + .05, a1 = a0 + TAU / 9 - .1; return `<path d="M${60 + 50 * Math.cos(a0)} ${60 + 50 * Math.sin(a0)} A50 50 0 0 1 ${60 + 50 * Math.cos(a1)} ${60 + 50 * Math.sin(a1)}" fill="none" stroke="${k < gr ? (gr === 9 ? '#fff2c2' : '#f2c464') : 'transparent'}" stroke-width="9" stroke-linecap="round" style="animation-delay:${.2 + k * .09}s"/>` }).join('')}<text x="60" y="66" text-anchor="middle">${gr}</text></svg>`
+    modal('mWin', `<div class="k">Механизм работает · глава ${L.n}</div><h2>${esc(L.t)}</h2><div class="gwrap">${ring}<div><small>Грань прохождения</small><b>${GRAN[gr]}</b><span>${gr} из 9${prevGr && gr > prevGr ? ' · рекорд!' : prevGr > gr ? ' · лучшая: ' + prevGr : ''}</span><div class="bigstars sm">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}" style="animation-delay:${k * .18}s">★</span>`).join('')}</div></div></div>${say(esc(L.yay || 'Заработало!') + '<br><em>' + esc(pr) + '</em>')}<ul class="fct">${F.list.map(([t, ok, w]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}<b>+${ok ? w : 0}</b></li>`).join('')}</ul><div class="row"><button id="wStay">${gr < 9 ? 'Поднять грань' : 'Остаться'}</button>${nx && !nx.sandbox ? `<button class="pri" id="wNext">${newCh ? 'Новая глава →' : 'Дальше →'}</button>` : '<button class="pri" id="wHome">К главам</button>'}</div>`)
+    if (first && L.n % 9 === 0) setTimeout(() => toastMsg('🔢', `Глава ${L.n} — кратна девяти. Цифровой корень: 9`, 'Число'), 1600)
+    $('#wStay').onclick = () => { closeModal('mWin'); if (gr < 9) { stopRun(true); G.runs = 0; G.hint = G.hint; setMode('Собери ещё раз — с первого запуска, быстро и с мультиметром') } }
     if ($('#wNext')) $('#wNext').onclick = () => { closeModal('mWin'); openLevel(LI + 1) }
     if ($('#wHome')) $('#wHome').onclick = () => { closeModal('mWin'); $('#bHome').click() }
   }
+  function spark(txt) { toastMsg('✨', txt, 'Искра') }
 
   /* ---------- достижения ---------- */
   function unlock(id) { if (PROG.ach[id]) return; const a = ACH.find(x => x.id === id); if (!a) return; PROG.ach[id] = Date.now(); saveProg(); toastMsg(a.e, a.t, 'Достижение'); SND.ach() }
@@ -373,7 +403,9 @@
   function handleEvents() {
     SIM.events.forEach(ev => {
       const [x, y] = E.center(ev.p)
-      if (ev.t === 'burn') { SND.burn(); unlock('burn'); spawnBurst(x, y, 24, ['#ffffff', '#aaa', '#ff7a6b'], 3); toastMsg('💥', PD[ev.p.type].n + ' перегорела: слишком большой ток') }
+      if (ev.t === 'relay') { SND.click(); unlock('relay') }
+      if (ev.t === 'boing') { tone(300, .18, 'sine', .07, 500); unlock('spring') }
+      if (ev.t === 'burn') { G.burnRun = true; SND.burn(); unlock('burn'); spawnBurst(x, y, 24, ['#ffffff', '#aaa', '#ff7a6b'], 3); toastMsg('💥', PD[ev.p.type].n + ': перегорело! Слишком большой ток — посчитай по закону Ома', 'Искра') }
       if (ev.t === 'ignite') SND.ignite()
       if (ev.t === 'launch') { rockets.push({ x, y: y - .2, vy: -9, t: 0 }); SND.ignite(); unlock('salute') }
     })
@@ -414,6 +446,7 @@
       buzz(G.parts.some(p => p.type === 'buzzer' && p.s && p.s.on))
       // достижения во время работы
       G.parts.forEach(p => { if (p.type === 'lamp' && p.s && p.s.br > .6 && !p.s.burned) unlock('first'); if (p.type === 'rotor' && p.s && Math.abs(p.s.omega * 60 / TAU) >= 300) { unlock('rotor'); if ([2, 3, 5, 8].includes((p.cfg.mag || []).filter(Boolean).length)) unlock('fibo') } })
+      if (SIM.beamHit && SIM.beamHit.size) unlock('laser')
       if (SIM.tesla && SIM.tesla.ok) { if (SIM.tesla.det < 0.02 && SIM.tesla.len > 10) unlock('tesla'); if (SIM.tesla.len >= 100) unlock('meter1'); if (Math.random() < .15) noise(.04, .05, 3000 + Math.random() * 2000) }
       renderGoalsThrottled(now)
       if (winT > 0 && now - winT > 1200 && !$('#mWin').classList.contains('on')) { winT = -1; win() }
@@ -444,12 +477,14 @@
       drawAt(c, p, T)
     })
     if (ghost) { const q = Object.assign({}, ghost.p, { x: ghost.x, y: ghost.y }); c.globalAlpha = fits(ghost.p, ghost.x, ghost.y, ghost.p.r) ? .75 : .3; drawAt(c, q, T); c.globalAlpha = 1 }
+    // лучи лазера
+    if (running && SIM && SIM.beams && SIM.beams.length) { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; SIM.beams.forEach(b => { [[S * .22, 'rgba(255,40,40,.16)'], [S * .09, 'rgba(255,70,70,.5)'], [Math.max(1.5, S * .025), '#ffe0e0']].forEach(([lw, col]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(b.x1 * S, b.y1 * S); c.lineTo(b.x2 * S, b.y2 * S); c.stroke() }); c.fillStyle = 'rgba(255,200,200,.9)'; c.beginPath(); c.arc(b.x2 * S, b.y2 * S, S * (.06 + .02 * Math.sin(T * 20)), 0, TAU); c.fill() }); c.restore() }
     // провода
     G.wires.forEach(w => {
       const q = wirePts(w); if (!q) return
       c.lineCap = 'round'; c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = Math.max(3, S * .075); c.beginPath(); c.moveTo(q.x1 * S, q.y1 * S + 2); c.quadraticCurveTo(q.mx * S, q.my * S + 2, q.x2 * S, q.y2 * S + 2); c.stroke()
       const g = c.createLinearGradient(q.x1 * S, q.y1 * S, q.x2 * S, q.y2 * S); g.addColorStop(0, '#e9a26a'); g.addColorStop(.5, '#ffd0a2'); g.addColorStop(1, '#c97a44'); c.strokeStyle = g; c.lineWidth = Math.max(2.4, S * .055); c.beginPath(); c.moveTo(q.x1 * S, q.y1 * S); c.quadraticCurveTo(q.mx * S, q.my * S, q.x2 * S, q.y2 * S); c.stroke()
-      if (running) { const ia = q.a.s && q.a.s.i != null ? q.a.s.i * (w.ta === 0 ? -1 : 1) : q.b.s && q.b.s.i != null ? q.b.s.i * (w.tb === 0 ? 1 : -1) : 0; const I = Math.abs(ia); if (I > 1e-3) { const sp = Math.min(2.5, .3 + I * 1.2), dir = Math.sign(ia); c.fillStyle = '#fff6c8'; for (let k = 0; k < 4; k++) { let t = ((T * sp + k / 4) % 1); if (dir < 0) t = 1 - t; const x = (1 - t) * (1 - t) * q.x1 + 2 * (1 - t) * t * q.mx + t * t * q.x2, y = (1 - t) * (1 - t) * q.y1 + 2 * (1 - t) * t * q.my + t * t * q.y2; c.beginPath(); c.arc(x * S, y * S, Math.max(1.6, S * .035), 0, TAU); c.fill() } } }
+      if (running) { const ti = (p, k) => p.s ? (p.type === 'relay' && k >= 2 ? p.s.ik : p.s.i) : null, sg = k => (k % 2 === 0 ? -1 : 1), ia0 = ti(q.a, w.ta), ib0 = ti(q.b, w.tb), ia = ia0 != null ? ia0 * sg(w.ta) : ib0 != null ? ib0 * -sg(w.tb) : 0; const I = Math.abs(ia); if (I > 1e-3) { const sp = Math.min(2.5, .3 + I * 1.2), dir = Math.sign(ia); c.fillStyle = '#fff6c8'; for (let k = 0; k < 4; k++) { let t = ((T * sp + k / 4) % 1); if (dir < 0) t = 1 - t; const x = (1 - t) * (1 - t) * q.x1 + 2 * (1 - t) * t * q.mx + t * t * q.x2, y = (1 - t) * (1 - t) * q.y1 + 2 * (1 - t) * t * q.my + t * t * q.y2; c.beginPath(); c.arc(x * S, y * S, Math.max(1.6, S * .035), 0, TAU); c.fill() } } }
     })
     // клеммы
     G.parts.forEach(p => PD[p.type].T.forEach((_, k) => { const [x, y] = E.termW(p, k); const isP = pend && pend.p === p && pend.k === k; c.fillStyle = isP ? '#fff' : wireMode ? '#ffb070' : '#d88b4a'; c.beginPath(); c.arc(x * S, y * S, Math.max(3.2, S * (wireMode ? .085 : .06)) * (isP ? 1.3 : 1), 0, TAU); c.fill(); if (wireMode) { c.strokeStyle = 'rgba(255,176,112,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(x * S, y * S, S * .16 + Math.sin(T * 4) * 2, 0, TAU); c.stroke() } }))
@@ -472,7 +507,7 @@
     c.save(); c.translate((p.x + W / 2) * S, (p.y + H / 2) * S); c.rotate(p.r * Math.PI / 2); c.translate(-d.w / 2 * S, -d.h / 2 * S); c.scale(S, S)
     drawPart(c, p, T, false); c.restore()
     // подписи без поворота
-    if (p.type === 'battery') { c.fillStyle = '#f2c464'; c.font = `700 ${Math.max(9, S * .16)}px Inter`; c.textAlign = 'center'; c.fillText((p.cfg.V || 9) + ' В', (p.x + .5) * S, (p.y + .97) * S - 2) }
+    if (p.type === 'battery') { c.fillStyle = '#f2c464'; c.font = `700 ${Math.max(9, S * .16)}px Inter`; c.textAlign = 'center'; c.fillText(p.cfg.hide ? '? В' : (p.cfg.V || 9) + ' В', (p.x + .5) * S, (p.y + .97) * S - 2) }
     if (p.id && p.id.length <= 3 && !['ball'].includes(p.type)) { c.fillStyle = 'rgba(255,255,255,.45)'; c.font = `600 ${Math.max(8, S * .13)}px Inter`; c.textAlign = 'left'; c.fillText(p.id, (p.x + .1) * S, (p.y + .22) * S) }
     if (p.fixed) { c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.arc((p.x + W - .14) * S, (p.y + .14) * S, Math.max(1.5, S * .025), 0, TAU); c.fill() }
   }
