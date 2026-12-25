@@ -5646,7 +5646,9 @@ function layout(){const m=$('#map');if(!m)return;ensureFor();ensureVid();ensureL
 ['b24','bk27','bk108','bkVid','bkLab','bkMir','bkFor'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(b.parentElement!==r)r.appendChild(b);b.dataset.l=LBL[id];b.title=b.title||LBL[id];if(id==='b24'&&!b.querySelector('svg')){b.insertAdjacentHTML('afterbegin',ICON.b24)}});
 const d=document.querySelector('#map .dock')||document.querySelector('.dock');const db=d?d.getBoundingClientRect():null;const bottom=db&&db.height?Math.max(12,innerHeight-db.top+10):90;r.style.bottom=bottom+'px';const bh=Math.max(42,Math.min(56,Math.floor((innerHeight-bottom-212)/r.children.length)-6));r.style.setProperty('--bh',bh+'px');r.style.gap=(bh<56?6:8)+'px';
 const n=$('#n28');if(n){n.classList.add('r29');n.style.bottom=bottom+'px'}}
-layout();setInterval(layout,1500);addEventListener('resize',layout)
+layout();setInterval(layout,1500);addEventListener('resize',layout);
+/* печать главы: после завершения открывается в «Формуле» */
+if(typeof afterChapter==='function'){const _a=afterChapter;afterChapter=function(n,first){_a(n,first);setTimeout(()=>{const h=document.getElementById('after');if(!h||h.querySelector('#seal30')||!(n>=1&&n<=113))return;const b=document.createElement('button');b.id='seal30';b.textContent='◎ Печать главы '+n;b.style.cssText='display:block;margin:14px auto 0;min-height:46px;padding:0 20px;border-radius:23px;font:700 15px var(--ui);color:#ffc766;background:rgba(240,184,80,.1);border:1px solid rgba(240,184,80,.6)';b.onclick=()=>{try{krugSnap()}catch(e){}location.href='formula/#seal-'+n};h.appendChild(b)},400)}}
 })();
 /* ---------- Вход через главное меню: сохранения, перенос, продолжение с места ---------- */
 (function(){

@@ -59,8 +59,8 @@ export function oneLine (strokes, name = '') {
     const j = f.a[f.k]; push(S[f.i][j], f.enter ? 1 : 0); f.enter = false; f.ch = !f.seen.has(j) && kids[f.i].has(j) ? kids[f.i].get(j).slice() : []; f.seen.add(j) }
   // равномерные отсчёты по длине
   push(out[0], 0); let T = 0; const cum = [0]; for (let i = 1; i < out.length; i++) { T += len(out[i], out[i - 1]); cum.push(T) }
-  const f = { name, x: new Float64Array(M), y: new Float64Array(M), z: new Float64Array(M), up: new Uint8Array(M), length: T, strokes: S.length }; let i = 1
-  const sx = (x0 + x1) / 2, sy = (y0 + y1) / 2, sz = (z0 + z1) / 2, k = 2 / Math.max(big, 1e-9)
+  const f = { name, tr: [0, 0, 0, 1], x: new Float64Array(M), y: new Float64Array(M), z: new Float64Array(M), up: new Uint8Array(M), length: T, strokes: S.length }; let i = 1
+  const sx = (x0 + x1) / 2, sy = (y0 + y1) / 2, sz = (z0 + z1) / 2, k = 2 / Math.max(big, 1e-9); f.tr = [sx, sy, sz, k]
   for (let q = 0; q < M; q++) { const d = q / M * T; while (i < out.length - 1 && cum[i] < d) i++; const a = out[i - 1], b = out[i], r = cum[i] > cum[i - 1] ? (d - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0; const c = mid(a, b, r); f.x[q] = (c[0] - sx) * k; f.y[q] = (c[1] - sy) * k; f.z[q] = (c[2] - sz) * k; f.up[q] = up[i] && len(a, b) > st * 1.6 ? 1 : 0 }
   return bounds(f)
 }

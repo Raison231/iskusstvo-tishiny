@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Формула · Искусство тишины</title>
-<meta name="description" content="Любая картинка, слово или рисунок пальцем превращается в формулу, а круги рисуют её заново в 3D. Фигуру можно крутить во время рисования.">
+<meta name="description" content="Любая картинка, слово или рисунок пальцем превращается в формулу, а круги рисуют её заново в 3D. Подпись человека, логотип, ролик, новые тела по формулам и файлы для производства.">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,8 @@ html,body{margin:0;height:100%;background:#050608;color:var(--ink);font:15px/1.5
 button,input,select{font:600 14px var(--sans);color:var(--ink)}
 button,.btn{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
 button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45}
-button[aria-pressed=true],button.on:not([data-f]),.pri{background:var(--gold)!important;color:#1b1204!important;border-color:transparent!important}
-.glass{background:rgba(14,16,22,.82);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+button[aria-pressed=true],#ctl .on,#dock .on,.pri{background:var(--gold)!important;color:#1b1204!important;border-color:transparent!important}
+.glass{background:rgba(14,16,22,.93);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #top{position:fixed;z-index:4;top:calc(10px + var(--st));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
 #back{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 10px;border-radius:999px;color:var(--ink);text-decoration:none;font:700 21px/1 var(--head)}
 #name{height:44px;padding:0 5px 0 15px;border-radius:999px;display:flex;align-items:center;gap:9px;font-weight:600;max-width:58vw}#name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#name button{min-height:34px;width:34px;padding:0;flex:none}
@@ -28,14 +28,23 @@ button[aria-pressed=true],button.on:not([data-f]),.pri{background:var(--gold)!im
 input[type=range]{flex:1;width:100%;height:38px;margin:0;accent-color:var(--gold)}
 #auto{min-height:34px;padding:0 12px;font-size:13px}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-direction:column;gap:3px;min-height:52px;padding:0;border:0;background:none;border-radius:16px;font-size:11.5px}nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#pan{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(122px + var(--sb));width:min(560px,calc(100% - 16px));max-height:min(52%,calc(100% - 200px - var(--st) - var(--sb)));overflow:auto;border-radius:24px;padding:16px}#pan[hidden]{display:none}
+#pan{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(122px + var(--sb));width:min(560px,calc(100% - 16px));max-height:min(54%,calc(100% - 200px - var(--st) - var(--sb)));overflow:auto;border-radius:24px;padding:16px}#pan[hidden]{display:none}
 #pan h2{font:700 27px/1.1 var(--head);margin:0 44px 8px 0}#pan h3{font:700 14px var(--sans);margin:17px 0 8px}#pan p{margin:0 0 10px}.d{color:var(--mute);font-size:13.5px}
 #px{position:sticky;float:right;top:0;width:38px;min-height:38px;padding:0;margin:-4px -4px 0 0;background:#20232d;z-index:1}
 .ch{display:flex;flex-wrap:wrap;gap:8px}
-#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#gal button{flex-direction:column;border-radius:16px;padding:6px 4px 9px;gap:3px;font-size:12.5px;line-height:1.2;min-height:0;position:relative}#gal canvas{width:84px;height:84px;display:block}
-#gal .on{border:2px solid var(--gold);color:var(--gold)}
-#gal .x{position:absolute;right:3px;top:3px;width:30px;min-height:30px;padding:0;border:0;background:#0009;border-radius:50%}
+#pan .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#pan .gal button{flex-direction:column;border-radius:16px;padding:6px 4px 9px;gap:3px;font-size:12.5px;line-height:1.2;min-height:0;position:relative}#pan .gal canvas{width:84px;height:84px;display:block}
+#pan .gal .on{border:2px solid var(--gold);color:var(--gold)}
+#pan .gal .x{position:absolute;right:3px;top:3px;width:30px;min-height:30px;padding:0;border:0;background:#0009;border-radius:50%}
 #pan input[type=text]{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#171a22;padding:0 14px;font-size:16px;font-weight:500}
+#pan .tb{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}#pan .tb::-webkit-scrollbar{display:none}.tb button{flex:none}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}.nums button{padding:0;border-radius:12px;color:#8f8b81;border-style:dashed}.nums .dn{color:#ffd98f;border:1px solid var(--gold);background:#f0b85022}
+#pan .s{display:block;margin-top:9px}#pan .s span{display:flex;justify-content:space-between;font-weight:600;font-size:14px}#pan .s b{color:var(--gold);font-variant-numeric:tabular-nums}
+.way{font:600 15px/1.45 var(--sans);color:#ffd98f}#sf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}#sf button{grid-column:1/-1}.two{display:grid;gap:8px}.g.four{grid-template-columns:1fr 1fr}
+#pan input[type=number]{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:#171a22;padding:0 14px;font-size:16px;margin:5px 0 9px}
+.pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pal button{width:46px;height:46px;padding:0;border-radius:14px;font-size:20px}#pan .pal button.on{outline:3px solid var(--gold);outline-offset:2px}.pal label{display:flex;gap:7px;align-items:center;font-size:13.5px}.pal input{width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:14px;background:none}
+#lg{width:100%;aspect-ratio:1/.56;display:block;border-radius:16px;border:1px solid var(--line)}
+#stop{display:none;position:fixed;z-index:12;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);background:#000c}
+body.fr{background:#000}body.fr #cv{object-fit:contain;pointer-events:none}body.fr #top,body.fr #ctl,body.fr #side,body.fr #msg{visibility:hidden}body.fr #stop{display:inline-flex}
 #mth{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#0a0c11;border:1px solid var(--line);border-radius:14px;padding:11px 13px;max-height:190px;overflow:auto;white-space:pre-wrap}
 #loss{width:100%;height:120px;display:block}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.g div{border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:12px;color:var(--mute)}.g b{display:block;font:700 17px/1.3 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
 #draw{position:fixed;inset:0;z-index:9;background:#050608;touch-action:none}#draw[hidden]{display:none}#draw canvas{position:absolute;inset:0;width:100%;height:100%}#draw .ch{position:absolute;left:10px;right:10px;bottom:calc(14px + var(--sb));justify-content:center}#draw p{position:absolute;top:calc(18px + var(--st));left:16px;right:16px;margin:0;text-align:center;color:var(--mute);pointer-events:none}
@@ -51,6 +60,7 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-dir
 <div id="pan" class="glass" hidden></div>
 <div id="ctl" class="glass"><label>Круги <input id="n" type="range" min="0" max="14" step="0.01" aria-label="Число кругов"><b id="nv"></b><button id="auto" aria-pressed="true">Рост</button></label><nav></nav></div>
 <div id="draw" hidden><canvas></canvas><p>Рисуй пальцем. Линий может быть сколько угодно.</p><div class="ch"><button data-d="x">Закрыть</button><button data-d="u">Стереть линию</button><button data-d="ok" class="pri">Превратить в формулу</button></div></div>
+<button id="stop">Остановить запись</button>
 <div id="msg" class="glass" role="status" hidden></div>
 <input id="file" type="file" accept="image/*" hidden>
 <script type="module" src="app.js"></script>
