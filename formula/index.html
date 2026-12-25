@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Формула · Искусство тишины</title>
-<meta name="description" content="Любая картинка, слово или рисунок пальцем превращается в формулу, а вращающиеся круги рисуют её заново.">
+<meta name="description" content="Любая картинка, слово или рисунок пальцем превращается в формулу, а круги рисуют её заново в 3D. Фигуру можно крутить во время рисования.">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,8 @@
 :root{--ink:#f1ece1;--mute:#aaa497;--gold:#f0b850;--teal:#4cc3bd;--line:rgba(255,255,255,.14);--sans:Inter,-apple-system,system-ui,sans-serif;--serif:Lora,Georgia,serif;--head:"Cormorant Garamond",Georgia,serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#050608;color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden;overscroll-behavior:none}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+#side{position:fixed;z-index:3;right:10px;top:calc(64px + var(--st));display:flex;flex-direction:column;gap:8px}#side button{width:46px;height:46px;padding:0;border-radius:16px;background:rgba(14,16,22,.82)}#side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button,input,select{font:600 14px var(--sans);color:var(--ink)}
 button,.btn{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
 button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45}
@@ -27,7 +28,7 @@ button[aria-pressed=true],button.on:not([data-f]),.pri{background:var(--gold)!im
 input[type=range]{flex:1;width:100%;height:38px;margin:0;accent-color:var(--gold)}
 #auto{min-height:34px;padding:0 12px;font-size:13px}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-direction:column;gap:3px;min-height:52px;padding:0;border:0;background:none;border-radius:16px;font-size:11.5px}nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#pan{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(122px + var(--sb));width:min(560px,calc(100% - 16px));max-height:calc(100% - 200px - var(--st) - var(--sb));overflow:auto;border-radius:24px;padding:16px}#pan[hidden]{display:none}
+#pan{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(122px + var(--sb));width:min(560px,calc(100% - 16px));max-height:min(52%,calc(100% - 200px - var(--st) - var(--sb)));overflow:auto;border-radius:24px;padding:16px}#pan[hidden]{display:none}
 #pan h2{font:700 27px/1.1 var(--head);margin:0 44px 8px 0}#pan h3{font:700 14px var(--sans);margin:17px 0 8px}#pan p{margin:0 0 10px}.d{color:var(--mute);font-size:13.5px}
 #px{position:sticky;float:right;top:0;width:38px;min-height:38px;padding:0;margin:-4px -4px 0 0;background:#20232d;z-index:1}
 .ch{display:flex;flex-wrap:wrap;gap:8px}
@@ -39,13 +40,14 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-dir
 #loss{width:100%;height:120px;display:block}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.g div{border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:12px;color:var(--mute)}.g b{display:block;font:700 17px/1.3 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
 #draw{position:fixed;inset:0;z-index:9;background:#050608;touch-action:none}#draw[hidden]{display:none}#draw canvas{position:absolute;inset:0;width:100%;height:100%}#draw .ch{position:absolute;left:10px;right:10px;bottom:calc(14px + var(--sb));justify-content:center}#draw p{position:absolute;top:calc(18px + var(--st));left:16px;right:16px;margin:0;text-align:center;color:var(--mute);pointer-events:none}
 #msg{position:fixed;z-index:10;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);padding:10px 17px;border-radius:16px;max-width:92vw;text-align:center;font-weight:600}#msg[hidden]{display:none}
-@media(min-width:1000px){#pan{left:auto;right:12px;transform:none;top:66px;bottom:auto;width:380px;max-height:calc(100% - 80px)}body:has(#pan:not([hidden])) #ctl{left:calc((100% - 400px)/2)}}
+@media(min-width:1000px){body:has(#pan:not([hidden])) #side{right:404px}#pan{left:auto;right:12px;transform:none;top:66px;bottom:auto;width:380px;max-height:calc(100% - 80px)}body:has(#pan:not([hidden])) #ctl{left:calc((100% - 400px)/2)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" role="img" aria-label="Вращающиеся круги рисуют фигуру по формуле"></canvas>
 <div id="top"><a id="back" class="glass" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Формула</a><div id="name" class="glass"><span></span><button id="play" aria-label="Пауза или ход"></button></div></div>
+<div id="side"><button id="spin" aria-pressed="true" aria-label="Вращать самому"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.8"/><path d="M12 3v18M17 17.5l2.6-2.4M17 17.5l3 1.6"/></svg></button><button id="home" aria-label="Вернуть вид"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="pan" class="glass" hidden></div>
 <div id="ctl" class="glass"><label>Круги <input id="n" type="range" min="0" max="14" step="0.01" aria-label="Число кругов"><b id="nv"></b><button id="auto" aria-pressed="true">Рост</button></label><nav></nav></div>
 <div id="draw" hidden><canvas></canvas><p>Рисуй пальцем. Линий может быть сколько угодно.</p><div class="ch"><button data-d="x">Закрыть</button><button data-d="u">Стереть линию</button><button data-d="ok" class="pri">Превратить в формулу</button></div></div>
