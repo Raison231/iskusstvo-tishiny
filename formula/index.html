@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Формула · Искусство тишины</title>
+<meta name="description" content="Любая картинка, слово или рисунок пальцем превращается в формулу, а вращающиеся круги рисуют её заново.">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f1ece1;--mute:#aaa497;--gold:#f0b850;--teal:#4cc3bd;--line:rgba(255,255,255,.14);--sans:Inter,-apple-system,system-ui,sans-serif;--serif:Lora,Georgia,serif;--head:"Cormorant Garamond",Georgia,serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050608;color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input,select{font:600 14px var(--sans);color:var(--ink)}
+button,.btn{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45}
+button[aria-pressed=true],button.on:not([data-f]),.pri{background:var(--gold)!important;color:#1b1204!important;border-color:transparent!important}
+.glass{background:rgba(14,16,22,.82);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#top{position:fixed;z-index:4;top:calc(10px + var(--st));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#back{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 10px;border-radius:999px;color:var(--ink);text-decoration:none;font:700 21px/1 var(--head)}
+#name{height:44px;padding:0 5px 0 15px;border-radius:999px;display:flex;align-items:center;gap:9px;font-weight:600;max-width:58vw}#name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#name button{min-height:34px;width:34px;padding:0;flex:none}
+#ctl{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(560px,calc(100% - 16px));border-radius:24px;padding:7px 9px 7px}
+#ctl label{display:flex;align-items:center;gap:10px;padding:0 7px;font-size:13.5px;font-weight:600}#ctl label b{width:58px;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;width:100%;height:38px;margin:0;accent-color:var(--gold)}
+#auto{min-height:34px;padding:0 12px;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-direction:column;gap:3px;min-height:52px;padding:0;border:0;background:none;border-radius:16px;font-size:11.5px}nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#pan{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(122px + var(--sb));width:min(560px,calc(100% - 16px));max-height:calc(100% - 200px - var(--st) - var(--sb));overflow:auto;border-radius:24px;padding:16px}#pan[hidden]{display:none}
+#pan h2{font:700 27px/1.1 var(--head);margin:0 44px 8px 0}#pan h3{font:700 14px var(--sans);margin:17px 0 8px}#pan p{margin:0 0 10px}.d{color:var(--mute);font-size:13.5px}
+#px{position:sticky;float:right;top:0;width:38px;min-height:38px;padding:0;margin:-4px -4px 0 0;background:#20232d;z-index:1}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#gal button{flex-direction:column;border-radius:16px;padding:6px 4px 9px;gap:3px;font-size:12.5px;line-height:1.2;min-height:0;position:relative}#gal canvas{width:84px;height:84px;display:block}
+#gal .on{border:2px solid var(--gold);color:var(--gold)}
+#gal .x{position:absolute;right:3px;top:3px;width:30px;min-height:30px;padding:0;border:0;background:#0009;border-radius:50%}
+#pan input[type=text]{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#171a22;padding:0 14px;font-size:16px;font-weight:500}
+#mth{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#0a0c11;border:1px solid var(--line);border-radius:14px;padding:11px 13px;max-height:190px;overflow:auto;white-space:pre-wrap}
+#loss{width:100%;height:120px;display:block}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.g div{border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:12px;color:var(--mute)}.g b{display:block;font:700 17px/1.3 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+#draw{position:fixed;inset:0;z-index:9;background:#050608;touch-action:none}#draw[hidden]{display:none}#draw canvas{position:absolute;inset:0;width:100%;height:100%}#draw .ch{position:absolute;left:10px;right:10px;bottom:calc(14px + var(--sb));justify-content:center}#draw p{position:absolute;top:calc(18px + var(--st));left:16px;right:16px;margin:0;text-align:center;color:var(--mute);pointer-events:none}
+#msg{position:fixed;z-index:10;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);padding:10px 17px;border-radius:16px;max-width:92vw;text-align:center;font-weight:600}#msg[hidden]{display:none}
+@media(min-width:1000px){#pan{left:auto;right:12px;transform:none;top:66px;bottom:auto;width:380px;max-height:calc(100% - 80px)}body:has(#pan:not([hidden])) #ctl{left:calc((100% - 400px)/2)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Вращающиеся круги рисуют фигуру по формуле"></canvas>
+<div id="top"><a id="back" class="glass" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Формула</a><div id="name" class="glass"><span></span><button id="play" aria-label="Пауза или ход"></button></div></div>
+<div id="pan" class="glass" hidden></div>
+<div id="ctl" class="glass"><label>Круги <input id="n" type="range" min="0" max="14" step="0.01" aria-label="Число кругов"><b id="nv"></b><button id="auto" aria-pressed="true">Рост</button></label><nav></nav></div>
+<div id="draw" hidden><canvas></canvas><p>Рисуй пальцем. Линий может быть сколько угодно.</p><div class="ch"><button data-d="x">Закрыть</button><button data-d="u">Стереть линию</button><button data-d="ok" class="pri">Превратить в формулу</button></div></div>
+<div id="msg" class="glass" role="status" hidden></div>
+<input id="file" type="file" accept="image/*" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
