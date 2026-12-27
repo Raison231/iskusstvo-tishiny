@@ -5688,5 +5688,146 @@ if(typeof enterGame==='function'){const _eg=enterGame;enterGame=function(){const
 if(S_&&S_.stage==='room'&&(pos==='src'||pos.startsWith('r:'))){$('#flash').style.opacity=1;setTimeout(()=>{$('#flash').style.opacity=0;try{show('map');openRoom(pos==='src'?'src':pos.slice(2))}catch(e){show('map')}ACHLOCK=false;setTimeout(()=>{try{dailyCheck();miraTick()}catch(e){}},900)},600);return}
 _eg.apply(this,arguments);if(S_&&S_.stage!=='chap'&&pos){setTimeout(()=>{try{if($('#map').classList.contains('on'))toast('📍 Ты здесь: '+nodeName(pos))}catch(e){}},1500)}}}
 })();
+/* ===================== Главное меню 2027 · «Порог к Источнику» · φ-поле ===================== */
+(function(){
+const PHI=1.6180339887,GA=Math.PI*2/(PHI*PHI);/* золотой угол 137,5° */
+if(!document.getElementById('css9m')){const st=document.createElement('style');st.id='css9m';st.textContent=`@font-face{font-family:'Unbounded';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/unbounded-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Unbounded';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/unbounded-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/unbounded-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-500-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-600-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD}
+#menuS{overflow-y:auto;overflow-x:hidden;background:#03050d}
+#menuUi.mu9{--g1:#ffe3a3;--g2:#ffb27a;--g3:#ff8fae;--g4:#b79bff;--g5:#7fd6ff;--ink:#eef1fb;--mute:rgba(214,222,245,.62);--line:rgba(220,228,255,.10);gap:0;justify-content:flex-start;padding:max(34px,calc(env(safe-area-inset-top) + 21px)) 21px calc(34px + env(safe-area-inset-bottom));width:min(100%,560px)}
+@media(min-width:900px){#menuUi.mu9{margin-left:max(55px,6vw);width:540px;padding-top:max(55px,8vh);min-height:100vh;justify-content:center}}
+.mu9>*{animation:rise9 .62s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise9{from{opacity:0;transform:translateY(13px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.mu9 .logo9{margin:0 0 21px}
+.mu9 .k9{display:flex;align-items:center;gap:13px;font:600 11.5px/1 Manrope,var(--ui);letter-spacing:.34em;text-transform:uppercase;color:var(--g1)}
+.mu9 .k9 i{width:34px;height:1px;background:linear-gradient(90deg,var(--g1),transparent)}
+.mu9 .t9{margin:16px 0 0;line-height:.86;position:relative}
+.mu9 .t9 .a{display:block;width:max-content;max-width:none;font:800 clamp(38px,10.2vw,66px)/.9 Unbounded,var(--disp);letter-spacing:-.035em;background:linear-gradient(100deg,#fff6dc 0%,var(--g1) 22%,var(--g2) 44%,var(--g3) 66%,var(--g4) 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(255,160,140,.22))}
+.mu9 .t9 .b{display:block;width:max-content;margin:-.02em 0 0 .06em;font:italic 500 clamp(50px,12.6vw,88px)/.95 "Cormorant Garamond",Lora,serif;letter-spacing:-.01em;color:var(--ink);text-shadow:0 0 34px rgba(183,155,255,.35)}
+.mu9 .t9 .a,.mu9 .t9 .b{position:relative}
+.mu9 .t9::after{content:"";position:absolute;inset:-6% -2%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);mix-blend-mode:overlay;background-size:260% 100%;animation:sheen9 10s ease-in-out infinite;pointer-events:none}
+@keyframes sheen9{0%,72%{background-position:130% 0}100%{background-position:-60% 0}}
+.mu9 .chips9{display:flex;flex-wrap:wrap;gap:8px;margin:21px 0 0}
+.mu9 .chips9 span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font:600 12px Manrope,var(--ui);color:var(--mute);background:rgba(255,255,255,.035);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.mu9 .chips9 b{color:var(--ink);font-weight:700}
+.mu9 .chips9 .dot{width:7px;height:7px;border-radius:50%;background:var(--g1);box-shadow:0 0 10px var(--g1)}
+.mu9 .q9{margin:21px 0 0;max-width:420px;font:italic 500 19px/1.35 "Cormorant Garamond",Lora,serif;color:rgba(238,241,251,.78)}
+/* главная кнопка */
+.mu9 .prime9{position:relative;isolation:isolate;margin:21px 0 13px!important;min-height:89px!important;border-radius:26px!important;padding:13px 21px 13px 13px!important;background:linear-gradient(135deg,rgba(255,214,150,.13),rgba(183,155,255,.10))!important;border:1px solid transparent!important;box-shadow:0 30px 60px -30px rgba(255,150,120,.55),inset 0 1px 0 rgba(255,255,255,.08)!important;overflow:hidden;transition:transform .254s cubic-bezier(.3,1.4,.5,1),box-shadow .324s}
+.mu9 .prime9::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,var(--g1),var(--g3) 45%,var(--g4) 70%,rgba(127,214,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1}
+.mu9 .prime9::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 0% 0%,rgba(255,227,163,.18),transparent 55%);z-index:-1}
+.mu9 .prime9:hover{transform:translateY(-2px);box-shadow:0 40px 70px -30px rgba(255,150,120,.75),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.mu9 .prime9 b{font:700 21px/1.1 Unbounded,var(--disp)!important;letter-spacing:-.02em;color:#fff}
+.mu9 .prime9 small{font:600 11px Manrope,var(--ui)!important;letter-spacing:.2em;text-transform:uppercase;color:var(--g1)!important}
+.mu9 .prime9 i{font-style:normal;color:var(--mute)}
+.mu9 .seed9{width:60px;height:60px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff7dd,#ffcf86 45%,#ff9b7a 100%);box-shadow:0 0 0 6px rgba(255,214,150,.08),0 10px 30px -6px rgba(255,170,110,.8);color:#3a1d06}
+.mu9 .seed9 svg{width:26px;height:26px}
+.mu9 .prime9{display:flex!important;align-items:center;gap:13px!important;text-align:left}.mu9 .prime9>span:not(.seed9):not(.go9):not(.pm-ic){flex:1;display:flex;flex-direction:column;min-width:0}.mu9 .prime9 .go9{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#fff;transition:transform .254s}
+.mu9 .prime9:hover .go9{transform:translateX(4px)}
+/* остальные пункты */
+.mu9 .mm{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin:0}
+.mu9 .mm button{min-height:72px!important;border-radius:21px!important;background:rgba(255,255,255,.03)!important;border:1px solid var(--line)!important;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);padding:10px 13px!important;gap:10px!important;transition:background .254s,border-color .254s,transform .254s!important}
+.mu9 .mm button:hover{background:rgba(255,255,255,.06)!important;border-color:rgba(255,227,163,.28)!important;transform:translateY(-1px);padding-left:13px!important}
+.mu9 .mm button .pm-ic{width:38px!important;height:38px!important;border-radius:13px!important;background:rgba(255,227,163,.08)!important;color:var(--g1)!important;border:0!important}
+.mu9 .mm button>svg{display:none}
+.mu9 .mm b{font:700 14px Manrope,var(--ui)!important;color:var(--ink)}.mu9 .mm small{font:500 11.5px Manrope,var(--ui)!important;color:var(--mute)!important;line-height:1.3}
+.mu9 .mm .prime9{grid-column:1/-1}
+@media(max-width:560px){.mu9 .mm{grid-template-columns:1fr}.mu9 .mm button{min-height:62px!important}#menuUi.mu9{padding-top:calc(30vh + env(safe-area-inset-top))}.mu9 .k9{font-size:10.5px;letter-spacing:.24em}.mu9 .k9 i{width:21px}.mu9 .q9{font-size:18px}}
+#mn16.mn9{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:13px 0 0;min-height:52px;border-radius:21px;background:rgba(255,255,255,.03);border:1px solid rgba(220,228,255,.10);color:#eef1fb;font:600 14px Manrope,sans-serif;backdrop-filter:blur(13px)}
+/* миры */
+.mu9 .w9h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 13px}
+.mu9 .w9h b{font:600 11.5px Manrope,var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}.mu9 .w9h span{font:italic 500 16px "Cormorant Garamond",serif;color:rgba(238,241,251,.55)}
+.mu9 .w9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mu9 .w9 a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:13px;min-height:104px;padding:13px;border-radius:21px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden;transition:transform .254s cubic-bezier(.3,1.4,.5,1),border-color .254s}
+.mu9 .w9 a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.mu9 .w9 a svg{width:34px;height:34px;color:var(--c);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 60%,transparent))}
+.mu9 .w9 a b{font:700 13.5px/1.15 Manrope,var(--ui)}.mu9 .w9 a small{display:block;font:500 11px/1.3 Manrope,var(--ui);color:var(--mute);margin-top:2px}
+.mu9 .w9 a::after{content:"";position:absolute;right:-21px;top:-21px;width:68px;height:68px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 0 0 13px color-mix(in srgb,var(--c) 5%,transparent)}
+@media(max-width:420px){.mu9 .w9{grid-template-columns:1fr 1fr}}
+/* прочее */
+.mu9 .mnew26,.mu9 #menuSub .glass{background:rgba(255,255,255,.03)!important;border:1px solid var(--line)!important;border-radius:21px!important;backdrop-filter:blur(13px)}
+.mu9 .mfoot{margin:34px 0 0!important;display:flex;align-items:center;gap:10px;font:500 12px Manrope,var(--ui)!important;color:var(--mute)!important}
+.mu9 .mfoot::before{content:"φ";font:italic 600 21px "Cormorant Garamond",serif;color:var(--g1)}
+.mu9 .heroes7{margin:0 0 13px}
+#mlab9{position:fixed;z-index:3;pointer-events:none;padding:8px 13px;border-radius:13px;background:rgba(8,11,26,.78);border:1px solid rgba(255,227,163,.25);color:#eef1fb;font:600 12.5px Manrope,sans-serif;backdrop-filter:blur(8px);opacity:0;transform:translate(-50%,-140%);transition:opacity .2s;white-space:nowrap}
+#mlab9 b{color:#ffe3a3;font-family:Unbounded,sans-serif;font-weight:600;margin-right:6px}
+#mlab9.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.mu9>*,.mu9 .t9::after{animation:none!important}}
+`;document.head.appendChild(st)}
+const I9={
+ seed:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+ work:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="17" cy="17" r="5"/><path d="M17 4v5M17 25v5M4 17h5M25 17h5M7.8 7.8l3.5 3.5M22.7 22.7l3.5 3.5M7.8 26.2l3.5-3.5M22.7 11.3l3.5-3.5"/></svg>',
+ mir:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 22c4 4 20 4 24 0"/><path d="M17 22c-7 0-9-5-6-9s9-4 10 0-3 6-6 4"/><path d="M9 9c3-3 13-3 16 0"/></svg>',
+ formula:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="13" cy="17" r="8"/><circle cx="21" cy="17" r="5"/><circle cx="24" cy="17" r="2"/><path d="M5 17h24" opacity=".5"/></svg>',
+ ring:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="17" cy="17" r="12"/><path d="M17 5v24M5 17h24" opacity=".45"/><circle cx="17" cy="5" r="2" fill="currentColor"/><circle cx="27.4" cy="23" r="2" fill="currentColor"/><circle cx="6.6" cy="23" r="2" fill="currentColor"/></svg>',
+ vid:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 4c7 6 7 20 0 26M17 4c-7 6-7 20 0 26"/><ellipse cx="17" cy="17" rx="13" ry="5"/></svg>',
+ map:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8l8-3 10 3 8-3v21l-8 3-10-3-8 3z"/><path d="M12 5v21M22 8v21" opacity=".5"/></svg>'
+};
+const WORLDS=[['masterskaya/','Мастерская','собери механизм','#ffb27a','work'],['mir/','Мир-вихрь','модель мира','#7fd6ff','mir'],['formula/','Формула','рисунок кругами','#b79bff','formula'],['krug/','Кольцо 108','главы на глобусе','#ffe3a3','ring'],['vid/','Виды','108 в объёме','#ff8fae','vid'],['karta/','Пространство','язык мест','#5fe0b4','map']];
+function decorate(){
+ const m=$('#menuUi');if(!m)return;m.classList.add('mu9');
+ const lg=m.querySelector('.logo');
+ if(lg&&!lg.classList.contains('logo9')){let done=0;try{done=(S.done||[]).filter(n=>n>=1&&n<=108).length}catch(e){}
+  lg.className='logo logo9';lg.innerHTML=`<div class="k9"><i></i>квест погружения к источнику</div><h1 class="t9"><span class="a">ИСКУССТВО</span><span class="b">тишины</span></h1><div class="chips9"><span><i class="dot"></i><b>108</b> глав</span><span><b>φ</b> 1,618</span><span><b>${done}</b> пройдено</span><span><b>6</b> миров</span></div><p class="q9">Каждая глава — шаг глубже. Чем тише вокруг, тем яснее слышно Источник.</p>`}
+ const pr=m.querySelector('#start26')||m.querySelector('button.cont');
+ if(pr&&!pr.classList.contains('prime9')){pr.classList.add('prime9');const ic=pr.querySelector('.pm-ic,.ca');if(ic&&pr.id==='start26'){ic.className='seed9';ic.innerHTML=I9.seed}else if(ic){ic.classList.add('seed9')}const last=pr.lastElementChild;if(last&&(last.tagName==='svg'||last.classList.contains('go'))){last.outerHTML=`<span class="go9">${I9.play}</span>`}else if(!pr.querySelector('.go9'))pr.insertAdjacentHTML('beforeend',`<span class="go9">${I9.play}</span>`);
+  const mm=m.querySelector('.mm');if(mm&&pr.parentElement!==mm&&pr.id!=='start26'){}}
+ if(!m.querySelector('.w9')){const mm=m.querySelector('.mm');const sub=m.querySelector('#menuSub');const anchor=(m.querySelector('.mnew26'))||sub||mm;const html=`<div class="w9h"><b>Миры мастерской</b><span>шесть дверей</span></div><div class="w9">${WORLDS.map(([u,t,s,c,ic])=>`<a href="${u}" style="--c:${c}" data-w9="${u}">${I9[ic]}<span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;if(anchor)anchor.insertAdjacentHTML('afterend',html);m.querySelectorAll('[data-w9]').forEach(a=>a.addEventListener('click',()=>{try{sessionStorage.setItem('iit-ret-url','./');sessionStorage.setItem('iit-ret-lbl','Меню')}catch(e){}}))}
+ const ft=m.querySelector('.mfoot');if(ft)ft.textContent='Макс · «Искусство тишины» · сохранение живёт в этом браузере, перенос — через файл';
+ const ff=m.querySelector('.mfoot');if(ff&&ff!==m.lastElementChild)m.appendChild(ff);
+ [...m.children].forEach((el,i)=>el.style.setProperty('--d',(i*.081).toFixed(3)+'s'))
+ setTimeout(()=>{const b=document.getElementById('mn16'),w=m.querySelector('.w9');if(b&&w&&b.parentElement!==m){b.classList.add('mn9');b.textContent='Сохранения и перенос файлом';w.insertAdjacentElement('afterend',b)}},120)
+}
+const _rm9=renderMenu;renderMenu=function(){_rm9.apply(this,arguments);try{decorate()}catch(e){console.warn(e)}};
+/* ---------- φ-поле ---------- */
+const F9={yaw:0,tilt:.62,px:0,py:0,hx:-1,hy:-1,hover:-1,drag:null,pts:[]};
+const DUST=[...Array(70)].map((_,i)=>[Math.random(),Math.random(),.2+Math.random()*.8,Math.random()*6.28]);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lab=document.getElementById('mlab9');if(!lab){lab=document.createElement('div');lab.id='mlab9';document.body.appendChild(lab)}
+menuLoop=function(){const c=$('#menuC');const on=c&&$('#menuS').classList.contains('on');if(!on){lab.classList.remove('on');return}
+ const [x,W,H]=fit(c);const t=RM?0:performance.now()/1000;const wide=W>=900;
+ const cx=wide?W*.69:W*.5,cy=wide?H*.5:H*.16,R=wide?Math.min(W*.3,H*.44):Math.min(W*.44,H*.15);const sc=$('#menuS').scrollTop||0,fade=wide?1:Math.max(.16,1-sc/320);
+ const br=.5+.5*Math.sin(t*Math.PI*2/10);/* дыхание 10 с */
+ // небо
+ const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#050817');sky.addColorStop(1,'#02030a');x.fillStyle=sky;x.fillRect(0,0,W,H);
+ const au=(ax,ay,r,col,a)=>{const g=x.createRadialGradient(ax,ay,0,ax,ay,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));x.fillStyle=g;x.fillRect(0,0,W,H)};
+ au(cx+Math.cos(t*.05)*R*.6,cy-R*.8,R*1.9,'rgba(120,90,255,A)',.16+.05*br);
+ au(cx-R*1.1,cy+R*.6+Math.sin(t*.07)*R*.2,R*1.6,'rgba(60,200,255,A)',.10);
+ au(cx+R*.9,cy+R*.9,R*1.4,'rgba(255,140,120,A)',.08+.04*br);
+ au(cx,cy,R*1.1,'rgba(255,214,150,A)',.10+.08*br);
+ // пыль
+ DUST.forEach(([a,b,s,ph],i)=>{const yy=((b-t*.004*s)%1+1)%1;x.fillStyle=`rgba(235,240,255,${(.08+.3*s)*(.5+.5*Math.sin(t*.8+ph))})`;x.fillRect(a*W+F9.px*8*s,yy*H+F9.py*8*s,1.4,1.4)});
+ // проекция
+ if(!F9.drag)F9.yaw+=RM?0:.0009;F9.px+=((F9.hx>=0?(F9.hx/W-.5):0)-F9.px)*.04;F9.py+=((F9.hy>=0?(F9.hy/H-.5):0)-F9.py)*.04;
+ const tilt=F9.tilt+F9.py*.25,yw=F9.yaw+F9.px*.35;
+ const P=(rr,th)=>{const a=th+yw,X=Math.cos(a)*rr,Z=Math.sin(a)*rr;const y=Z*tilt;const d=1+Z/(R*3.2);return [cx+X*d,cy+y*d,d]};
+ // φ-окружности
+ x.lineWidth=1;for(let k=0;k<6;k++){const rr=R*Math.pow(1/PHI,k);x.strokeStyle=`rgba(255,227,163,${.05+.02*(6-k)/6})`;x.setLineDash(k%2?[2,6]:[]);x.beginPath();for(let s=0;s<=64;s++){const [px,py]=P(rr,s/64*6.2832-yw);s?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}x.setLineDash([]);
+ x.globalAlpha=fade;
+ // точки 108
+ const done=new Set((S&&S.done)||[]);const pos=+(String((S&&S.pos)||'').replace(/\D/g,''))||0;const wave=((t/10)%1)*R*1.15;
+ const pts=[];for(let n=1;n<=108;n++){const rr=R*Math.sqrt(n/108)*.98,th=n*GA,[px,py,d]=P(rr,th);const w=Math.exp(-Math.pow((rr-wave)/(R*.07),2));pts.push({n,px,py,d,rr,w})}
+ F9.pts=pts;
+ // спирали Фибоначчи 13 и 21
+ x.lineWidth=1;[[13,'183,155,255'],[21,'127,214,255']].forEach(([s,col])=>{for(let i=0;i+s<108;i++){const a=pts[i],b=pts[i+s];const al=.05+.22*Math.max(a.w,b.w);x.strokeStyle=`rgba(${col},${al*Math.min(a.d,b.d)})`;x.beginPath();x.moveTo(a.px,a.py);x.lineTo(b.px,b.py);x.stroke()}});
+ x.globalAlpha=fade;
+ // Источник
+ const core=R*(.16+.03*br),g=x.createRadialGradient(cx,cy,0,cx,cy,core*3.4);g.addColorStop(0,'rgba(255,252,240,1)');g.addColorStop(.18,'rgba(255,233,180,.9)');g.addColorStop(.45,'rgba(255,170,130,.25)');g.addColorStop(1,'rgba(255,170,130,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,core*3.4,0,7);x.fill();
+ // точки по глубине
+ pts.slice().sort((a,b)=>a.d-b.d).forEach(p=>{x.globalAlpha=fade;const dn=done.has(p.n),cur=p.n===pos,hov=p.n===F9.hover;const r=(dn?3.2:2)*p.d+p.w*2.2+(hov?3:0);const col=dn?'255,217,138':['255,227,163','183,155,255','127,214,255'][p.n%3];x.globalAlpha=fade*Math.min(1,(.35+.65*p.d)*(dn?1:.75)+p.w*.5);if(dn||p.w>.3||hov){x.fillStyle=`rgba(${col},.18)`;x.beginPath();x.arc(p.px,p.py,r*3.2,0,7);x.fill()}x.fillStyle=`rgb(${col})`;x.beginPath();x.arc(p.px,p.py,r,0,7);x.fill();if(cur){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.4;x.beginPath();x.arc(p.px,p.py,r+5+2*br,0,7);x.stroke()}});x.globalAlpha=1;
+ x.globalAlpha=fade;
+ // 108-я — на краю, особая
+ const last=pts[107];x.strokeStyle='rgba(255,227,163,.6)';x.lineWidth=1;x.beginPath();x.arc(last.px,last.py,9+3*br,0,7);x.stroke();
+ // подпись при наведении
+ if(F9.hover>0){const p=pts[F9.hover-1];let nm='';try{nm=nodeName('c'+p.n)}catch(e){}const r=c.getBoundingClientRect();lab.innerHTML=`<b>${p.n}</b>${nm&&nm!=='c'+p.n?String(nm).replace(/</g,'&lt;'):'глава'}${done.has(p.n)?' · пройдена':''}`;lab.style.left=(r.left+p.px)+'px';lab.style.top=(r.top+p.py)+'px';lab.classList.add('on')}else lab.classList.remove('on');
+ x.globalAlpha=1;requestAnimationFrame(menuLoop)};
+(function(){const c=$('#menuC');if(!c)return;const pick=e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=-1,bd=16;F9.pts.forEach(p=>{const d=Math.hypot(p.px-mx,p.py-my);if(d<bd){bd=d;best=p.n}});return best};
+ c.addEventListener('pointermove',e=>{F9.hx=e.clientX;F9.hy=e.clientY;if(F9.drag){F9.yaw=F9.drag.yaw+(e.clientX-F9.drag.x)*.005;F9.tilt=Math.max(.25,Math.min(.95,F9.drag.t+(e.clientY-F9.drag.y)*.003));F9.hover=-1;return}F9.hover=e.pointerType==='mouse'?pick(e):-1});
+ c.addEventListener('pointerdown',e=>{F9.drag={x:e.clientX,y:e.clientY,yaw:F9.yaw,t:F9.tilt}});
+ c.addEventListener('pointerup',e=>{const moved=F9.drag&&Math.hypot(e.clientX-F9.drag.x,e.clientY-F9.drag.y)>6;F9.drag=null;if(!moved){const n=pick(e);if(n>0){F9.hover=n;setTimeout(()=>{if(F9.hover===n)F9.hover=-1},2200)}}});
+ c.addEventListener('pointerleave',()=>{F9.hx=-1;F9.hy=-1;F9.hover=-1;F9.drag=null})})();
+try{if($('#menuS').classList.contains('on')){renderMenu();requestAnimationFrame(menuLoop)}}catch(e){}
+})();
+
 /*MG25END*/</script></body>
 </html>
