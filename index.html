@@ -3413,7 +3413,7 @@ const PENT=[1,9/8,5/4,3/2,5/3,2,9/4,5/2];const M={a,g,mode,tm:0};
 const bell=(f,t,v)=>{const o=a.createOscillator(),o2=a.createOscillator(),e=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.756;const e2=a.createGain();e2.gain.value=.18;o2.connect(e2);e2.connect(e);o.connect(e);e.connect(g);e.connect(rv);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.02);e.gain.exponentialRampToValueAtTime(.0005,t+4.2);o.start(t);o2.start(t);o.stop(t+4.5);o2.stop(t+4.5)};
 let last=0;const step=()=>{if(MUS7!==M)return;const t=a.currentTime+.05;let i=Math.max(0,Math.min(PENT.length-1,last+Math.round((Math.random()-.5)*3)));last=i;bell(root*PENT[i],t,.05);if(Math.random()<.3)bell(root*PENT[Math.max(0,i-2)],t+.33,.03);if(Math.random()<.12)bell(root*2*PENT[i],t+.9,.02);M.tm=setTimeout(step,2600+Math.random()*4200)};
 MUS7=M;M.tm=setTimeout(step,2500);g.gain.setTargetAtTime(.34,a.currentTime,3);if(a.state==='suspended'){const r=()=>{a.resume();document.removeEventListener('pointerdown',r)};document.addEventListener('pointerdown',r)}}
-(function(){const _sh=setHtml;setHtml=function(){const opt=(k,v,n)=>`<button data-set="${k}:${v}" class="${(SET[k]||'calm')===v?'on':''}">${n}</button>`;return _sh().replace('<div><b>Карта по умолчанию</b>',`<div><b>Частота музыки</b><div class="seg wrap">${Object.entries(MMODE).map(([k,m])=>opt('mmode',k,m[0]+' · '+m[1]))}</div></div><div><b>Карта по умолчанию</b>`)}})();
+(function(){const _sh=setHtml;setHtml=function(){const opt=(k,v,n)=>`<button data-set="${k}:${v}" class="${(SET[k]||'calm')===v?'on':''}">${n}</button>`;return _sh().replace('<div><b>Карта по умолчанию</b>',`<div><b>Частота музыки</b><div class="seg wrap">${Object.entries(MMODE).map(([k,m])=>opt('mmode',k,m[0]+' · '+m[1])).join('')}</div></div><div><b>Карта по умолчанию</b>`)}})();
 if(SET.music&&!MUS7){music(false);music(true)}
 
 /* ---------- 3. Ключевые главы 109–113 ---------- */
@@ -5725,13 +5725,13 @@ if(!document.getElementById('css9m')){const st=document.createElement('style');s
 .mu9 .prime9:hover .go9{transform:translateX(4px)}
 /* остальные пункты */
 .mu9 .mm{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin:0}
-.mu9 .mm button{min-height:72px!important;border-radius:21px!important;background:rgba(255,255,255,.03)!important;border:1px solid var(--line)!important;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);padding:10px 13px!important;gap:10px!important;transition:background .254s,border-color .254s,transform .254s!important}
-.mu9 .mm button:hover{background:rgba(255,255,255,.06)!important;border-color:rgba(255,227,163,.28)!important;transform:translateY(-1px);padding-left:13px!important}
-.mu9 .mm button .pm-ic{width:38px!important;height:38px!important;border-radius:13px!important;background:rgba(255,227,163,.08)!important;color:var(--g1)!important;border:0!important}
-.mu9 .mm button>svg{display:none}
-.mu9 .mm b{font:700 14px Manrope,var(--ui)!important;color:var(--ink)}.mu9 .mm small{font:500 11.5px Manrope,var(--ui)!important;color:var(--mute)!important;line-height:1.3}
-.mu9 .mm .prime9{grid-column:1/-1}
-@media(max-width:560px){.mu9 .mm{grid-template-columns:1fr}.mu9 .mm button{min-height:62px!important}#menuUi.mu9{padding-top:calc(30vh + env(safe-area-inset-top))}.mu9 .k9{font-size:10.5px;letter-spacing:.24em}.mu9 .k9 i{width:21px}.mu9 .q9{font-size:18px}}
+.mu9 .mm>button{min-height:72px!important;border-radius:21px!important;background:rgba(255,255,255,.03)!important;border:1px solid var(--line)!important;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);padding:10px 13px!important;gap:10px!important;transition:background .254s,border-color .254s,transform .254s!important}
+.mu9 .mm>button:hover{background:rgba(255,255,255,.06)!important;border-color:rgba(255,227,163,.28)!important;transform:translateY(-1px);padding-left:13px!important}
+.mu9 .mm>button .pm-ic{width:38px!important;height:38px!important;border-radius:13px!important;background:rgba(255,227,163,.08)!important;color:var(--g1)!important;border:0!important}
+.mu9 .mm>button>svg{display:none}
+.mu9 .mm>button b{font:700 14px Manrope,var(--ui)!important;color:var(--ink)}.mu9 .mm>button small{font:500 11.5px Manrope,var(--ui)!important;color:var(--mute)!important;line-height:1.3}
+.mu9 .mm .prime9{grid-column:1/-1}.mu9 .mm>#menuSub{grid-column:1/-1;margin:0!important}.mu9 .mm>#menuSub:empty{display:none}.mu9 #menuSub .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(220,228,255,.10)}.mu9 #menuSub .seg.wrap{border-radius:21px}.mu9 #menuSub .seg button{min-height:40px!important;height:auto!important;padding:0 16px!important;border-radius:999px!important;font:600 13.5px Manrope,sans-serif!important;background:transparent!important;border:0!important;box-shadow:none!important;color:rgba(238,241,251,.72)!important}.mu9 #menuSub .seg button.on,.mu9 #menuSub .seg button[aria-pressed=true]{background:linear-gradient(135deg,#ffe3a3,#ffb27a)!important;color:#2a1704!important}.mu9 #menuSub .glass>.row button,.mu9 #menuSub [data-n],.mu9 #menuSub [data-close]{min-height:48px!important;border-radius:999px!important;padding:0 26px!important;font:600 14px Manrope,sans-serif!important}.mu9 .mm>button.on9{border-color:rgba(255,227,163,.45)!important;background:rgba(255,227,163,.07)!important}
+@media(max-width:560px){.mu9 .mm{grid-template-columns:1fr}.mu9 .mm>button{min-height:62px!important}#menuUi.mu9{padding-top:calc(30vh + env(safe-area-inset-top))}.mu9 .k9{font-size:10.5px;letter-spacing:.24em}.mu9 .k9 i{width:21px}.mu9 .q9{font-size:18px}}
 #mn16.mn9{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:13px 0 0;min-height:52px;border-radius:21px;background:rgba(255,255,255,.03);border:1px solid rgba(220,228,255,.10);color:#eef1fb;font:600 14px Manrope,sans-serif;backdrop-filter:blur(13px)}
 /* миры */
 .mu9 .w9h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 13px}
@@ -5779,6 +5779,7 @@ function decorate(){
  setTimeout(()=>{const b=document.getElementById('mn16'),w=m.querySelector('.w9');if(b&&w&&b.parentElement!==m){b.classList.add('mn9');b.textContent='Сохранения и перенос файлом';w.insertAdjacentElement('afterend',b)}},120)
 }
 const _rm9=renderMenu;renderMenu=function(){_rm9.apply(this,arguments);try{decorate()}catch(e){console.warn(e)}};
+document.addEventListener('click',e=>{const b=e.target.closest('#menuUi.mu9 .mm>button[data-m]');if(!b)return;setTimeout(()=>{const sub=document.getElementById('menuSub');document.querySelectorAll('#menuUi .mm>button').forEach(x=>x.classList.toggle('on9',x===b&&sub&&sub.innerHTML.trim()!==''));if(sub&&sub.innerHTML.trim())sub.scrollIntoView({behavior:'smooth',block:'nearest'})},60)});
 /* ---------- φ-поле ---------- */
 const F9={yaw:0,tilt:.62,px:0,py:0,hx:-1,hy:-1,hover:-1,drag:null,pts:[]};
 const DUST=[...Array(70)].map((_,i)=>[Math.random(),Math.random(),.2+Math.random()*.8,Math.random()*6.28]);
